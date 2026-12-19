@@ -1,11 +1,16 @@
-# SongGuess — Sincronização da biblioteca entre usuários (desenho, NÃO implementado)
+# SongGuess — Sincronização da biblioteca entre usuários
 
-> **Estado atual:** nada disto existe ainda. Hoje a biblioteca (pacotes +
-> músicas) vive só no aparelho, em IndexedDB. Este documento é o desenho
-> aprovado para a fase Supabase, que vem **antes** dos arquivos DLC de
-> 1.000–2.000 músicas: primeiro o multiplayer real com login e TV, junto
-> com a biblioteca compartilhada; depois os pacotes grandes já nascem
-> sincronizados.
+> **Estado atual (v2.4): parte 1 implementada, aguardando SQL + teste
+> do Fábio.** Login com a conta da casa (e-mail/senha do EMOHOUSE,
+> olhinho, "Esqueci minha senha" com tela de nova senha, convidado,
+> trocar de usuário) e biblioteca compartilhada sincronizada
+> (importar sobe, abrir/conferir desce, preferência de ativo por
+> usuário, excluir da casa só quem importou digitando o nome, zerar
+> sempre local). Schema em `schema-supabase-songguess.sql`, ativação
+> em `SUPABASE-ATIVACAO.md`. **Parte 2** (multiplayer real) e
+> **parte 3** (TV participando) ainda não foram implementadas.
+> PIN local opcional por perfil ficou registrado para a fase de
+> polimento.
 
 ## Objetivo
 
@@ -105,8 +110,9 @@ mesmo projeto e o mesmo login do EMOHOUSE.
 ## Ordem combinada
 
 1. v2.3 (esta): pacotes locais, limites, prévia, IndexedDB.
-2. Fase Supabase, configurada e testada com o Fábio: login, multiplayer
-   real (com/sem TV) e biblioteca compartilhada acima.
+2. Fase Supabase em partes testadas uma a uma: **parte 1** login +
+   biblioteca compartilhada (v2.4, aguardando SQL+teste); **parte 2**
+   multiplayer real; **parte 3** TV participando.
 3. Arquivos DLC de 1.000–2.000 músicas em JSON (pacotes de até 500,
    importações de até 1.000), já nascendo sincronizados.
 

@@ -63,7 +63,7 @@ h3{border-bottom:1px solid var(--border);padding-bottom:8px;margin:24px 0 12px;t
 /* formulários — todos estilizados, nenhum controle cru */
 .input-group{margin-bottom:14px;text-align:left}
 .input-group>label{display:block;margin-bottom:7px;color:var(--muted);font-size:14px;font-weight:600}
-select,input[type="text"],input[type="number"],input[type="password"],input[type="url"],textarea{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--input-bg);color:var(--text);font-size:16px;font-family:inherit;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+select,input[type="text"],input[type="email"],input[type="number"],input[type="password"],input[type="url"],textarea{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--input-bg);color:var(--text);font-size:16px;font-family:inherit;transition:border-color .2s;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px;cursor:pointer}
 select option{background:var(--card);color:var(--text)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
@@ -251,6 +251,16 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;flex-wrap:wrap}
 .pager .btn{width:auto;margin-top:0}
 .storage-meter{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:left;margin-bottom:14px}
+.sync-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:left;margin:14px 0}
+.sync-card .sync-status{font-size:13px;line-height:1.5;margin:0 0 10px}
+.sync-card .btn{width:auto;margin-top:0}
+.badge-shared{background:#2e7cd6;color:#fff}
+.senha-wrap{position:relative}
+.senha-wrap input{padding-right:52px}
+.btn-olhinho{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--surface-2);
+  border:1px solid var(--border);border-radius:10px;width:40px;height:36px;cursor:pointer;font-size:17px}
+.btn-link{background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;
+  padding:6px 2px;font-size:14px;text-align:left}
 details.pack-expand{margin-top:10px}
 details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);padding:6px 0}
 @media (prefers-reduced-motion: reduce){
@@ -266,7 +276,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <section id="screen-home" class="screen active">
   <img class="logo-img" src="Logo_SongGuess.png" alt="Logo do SongGuess">
   <h1><span class="highlight">Song</span>Guess</h1>
-  <div><span class="version-badge">versão <span data-app-version>2.3</span></span></div>
+  <div><span class="version-badge">versão <span data-app-version>2.4</span></span></div>
   <div id="home-welcome" style="display:none">
     <h2>Olá, <b id="home-user-name" class="highlight"></b>! 👋</h2>
     <div class="mode-cards">
@@ -295,6 +305,10 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <button class="btn btn-outline btn-small" id="btn-install" style="display:none">📲 Instalar app</button>
   <p class="small muted" id="ios-install-hint" style="display:none">No iPhone: toque em <b>Compartilhar</b> e depois em <b>“Adicionar à Tela de Início”</b> para instalar. 📲</p>
+  <div class="sync-card">
+    <p class="sync-status">🏠 Conta da casa: não conectado — jogando como convidado, só neste aparelho.</p>
+    <button class="btn btn-outline btn-small btn-conta-casa">🏠 Entrar com a conta da casa (EMOHOUSE)</button>
+  </div>
   <button class="btn btn-outline btn-small" id="btn-home-admin" style="margin-top:22px">⚙️ Acesso Admin</button>
 </section>
 
@@ -424,12 +438,13 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <div class="tab-content" id="setcat-dados">
     <h3 style="margin-top:0">Zerar dados</h3>
     <p class="small muted left">Escolha o que apagar neste aparelho. Antes de zerar, baixe um backup completo — depois de apagar, não tem volta.</p>
+    <p class="small muted left">🏠 Zerar é <b>sempre só neste aparelho</b>: nunca apaga pacotes compartilhados da biblioteca da casa para os outros. (Se você estiver conectado, os pacotes da casa voltam na próxima sincronização.) Apagar um pacote da casa é outra ação, na biblioteca de pacotes, e só quem importou pode.</p>
     <button class="btn btn-outline btn-small" id="btn-backup-completo" style="margin-top:0">📥 Exportar backup completo (JSON)</button>
     <div id="zerar-opcoes" style="margin-top:14px"></div>
     <label class="check-label" style="font-weight:700"><input type="checkbox" id="zerar-tudo"> Marcar tudo</label>
     <button class="btn btn-danger" id="btn-zerar">🗑️ Zerar selecionados</button>
   </div>
-  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.3</span></p>
+  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.4</span></p>
 </section>
 
 <!-- ================= PERFIL ================= -->
@@ -524,6 +539,10 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   
   <div class="tab-content active" id="aba-pacotes">
+    <div class="sync-card" style="margin-top:0">
+      <p class="sync-status">🏠 Conta da casa: não conectado — jogando como convidado, só neste aparelho.</p>
+      <button class="btn btn-outline btn-small btn-conta-casa">🏠 Entrar com a conta da casa (EMOHOUSE)</button>
+    </div>
     <div class="storage-meter" id="storage-meter">Calculando armazenamento…</div>
     <p class="small muted left" style="margin-top:0">Pacotes estilo DLC: cada pacote tem no máximo <b>500 músicas</b> e uma importação aceita até <b>1.000 músicas</b> no total (vários pacotes no mesmo arquivo). Desativar um pacote tira as músicas dele do sorteio sem apagar nada. 📦</p>
     <div id="pack-library"></div>
@@ -736,9 +755,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v2.3 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v2.4 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.3";
+const APP_VERSION = "2.4";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -1581,7 +1600,10 @@ function normalizarPacote(bruto, origemPadrao){
     origem:String(b.origem||origemPadrao||"importado"),
     ativo:b.ativo!==false,
     criadoEm:b.criadoEm||b.criado_em||null,
-    importadoEm:b.importadoEm||b.importado_em||null };
+    importadoEm:b.importadoEm||b.importado_em||null,
+    compartilhado:!!b.compartilhado,
+    pendenteSync:!!b.pendenteSync,
+    importadoPor:b.importadoPor||b.importado_por||null };
 }
 function pacotePorId(id){ return pacotes.find(p=>p.id===id)||null; }
 function garantirPacote(pacote){
@@ -2784,7 +2806,8 @@ function renderizarBibliotecaPacotes(){
       (pacote.capa?'<img class="pack-cover" src="'+esc(pacote.capa)+'" alt="">'
                   :'<span class="pack-cover" style="display:flex;align-items:center;justify-content:center;font-size:26px">📦</span>')+
       '<div style="flex:1;min-width:0"><div class="pack-title">'+esc(pacote.nome)+' '+
-      (pacote.ativo===false?'<span class="badge badge-off">desativado</span>':'<span class="badge badge-pack">ativo</span>')+'</div>'+
+      (pacote.ativo===false?'<span class="badge badge-off">desativado</span>':'<span class="badge badge-pack">ativo</span>')+
+      (pacote.compartilhado?' <span class="badge badge-shared">🏠 da casa</span>':"")+'</div>'+
       '<div class="pack-meta">'+esc(textoResumoPacote(r))+'<br>Origem: '+esc(origem)+
       (pacote.autor?' · '+esc(pacote.autor):"")+' · versão '+esc(pacote.versao)+
       (pacote.descricao?'<br>'+esc(pacote.descricao):"")+'</div></div></div>';
@@ -2795,6 +2818,7 @@ function renderizarBibliotecaPacotes(){
     sw.querySelector("input").addEventListener("change",async e=>{
       pacote.ativo=e.target.checked;
       await salvarBanco();
+      if(pacote.compartilhado) supaSalvarPreferencia(pacote);
       renderizarBibliotecaPacotes(); renderizarListaAdmin();
       toast(pacote.ativo?("Pacote “"+pacote.nome+"” ativado. 📦")
                         :("Pacote “"+pacote.nome+"” desativado — fora do sorteio, sem apagar. 💤"),"success");
@@ -2814,8 +2838,17 @@ function renderizarBibliotecaPacotes(){
     btnRenomear.textContent="✏️ Renomear";
     btnRenomear.onclick=()=>renomearPacote(pacote.id);
     const btnExcluir=document.createElement("button"); btnExcluir.className="btn btn-danger btn-small";
-    btnExcluir.textContent="🗑️ Excluir pacote";
-    btnExcluir.onclick=()=>excluirPacote(pacote.id);
+    if(pacote.compartilhado){
+      const souImportador=supaLogado()&&pacote.importadoPor&&pacote.importadoPor===supaUid();
+      btnExcluir.textContent="🗑️ Excluir da casa";
+      btnExcluir.disabled=!souImportador;
+      btnExcluir.title=souImportador?"Excluir este pacote da biblioteca compartilhada da casa"
+        :"Só quem importou pode excluir este pacote da casa (você pode desativar para você)";
+      btnExcluir.onclick=()=>excluirPacoteCompartilhadoUI(pacote.id);
+    } else {
+      btnExcluir.textContent="🗑️ Excluir pacote";
+      btnExcluir.onclick=()=>excluirPacote(pacote.id);
+    }
     actions.append(sw,swTxt,btnVer,btnExport,btnRenomear,btnExcluir);
     card.appendChild(actions);
     area.appendChild(card);
@@ -2843,6 +2876,10 @@ async function renomearPacote(id){
   pacote.descricao=($("modal-pack-desc")||{}).value?.trim()||"";
   await salvarBanco(); renderizarBibliotecaPacotes();
   toast("Pacote atualizado. 📦","success");
+  if(pacote.compartilhado&&supaLogado()&&supa.casaId){
+    supaEnviarPacotes([pacote.id]).then(()=>definirStatusSync("sincronizado"))
+      .catch(err=>definirStatusSync(supaTabelaAusente(err)?"sem-tabelas":"erro",err.message));
+  }
 }
 let ultimoPacoteExcluido=null;
 async function excluirPacote(id){
@@ -3436,6 +3473,7 @@ async function aplicarImportacao(){
   $("import-progress-wrap").style.display="block";
   importacaoAtual.cancelada=false;
   let feitas=0, novas=0, vinculadas=0, alteradasAplicadas=0, removidasAplicadas=0;
+  const destinosImportados=[];
   const porId=new Map(bancoDeMusicas.map(m=>[m.id,m]));
   for(const pacote of escolhidos){
     if(importacaoAtual.cancelada) break;
@@ -3449,6 +3487,7 @@ async function aplicarImportacao(){
       destino={...pacote.meta,ativo:true,importadoEm:new Date().toISOString()};
       pacotes.push(destino);
     }
+    if(!destinosImportados.includes(destino.id)) destinosImportados.push(destino.id);
     for(const item of pacote.itens){
       if(importacaoAtual.cancelada) break;
       if(!item.selecionada||item.status==="erro") continue;
@@ -3489,6 +3528,11 @@ async function aplicarImportacao(){
       });
     }
   }
+  /* logado na conta da casa: o pacote importado sobe para a biblioteca
+     compartilhada (pendenteSync garante nova tentativa se falhar) */
+  if(supaLogado()&&!importacaoAtual.cancelada){
+    destinosImportados.forEach(id=>{ const p=pacotePorId(id); if(p&&!p.compartilhado) p.pendenteSync=true; });
+  }
   await salvarBanco();
   const cancelada=importacaoAtual.cancelada;
   importacaoAtual=null;
@@ -3500,6 +3544,19 @@ async function aplicarImportacao(){
       (alteradasAplicadas?", "+alteradasAplicadas+" alterada(s)":"")+
       (removidasAplicadas?", "+removidasAplicadas+" removida(s) do pacote":"")+". 📦🎵"),
     cancelada?"error":"success");
+  if(supaLogado()&&!cancelada&&destinosImportados.length){
+    definirStatusSync("sincronizando");
+    try{
+      await supaEnviarPacotes(destinosImportados);
+      definirStatusSync("sincronizado");
+      toast("Pacote(s) na biblioteca da casa — já aparece para os outros. 🏠🎵","success");
+      renderizarBibliotecaPacotes();
+    }catch(err){
+      if(supaTabelaAusente(err)) definirStatusSync("sem-tabelas");
+      else definirStatusSync("erro",err.message||"sem conexão");
+      toast("Importado neste aparelho, mas não subiu para a casa ainda — ele tenta de novo na próxima sincronização. ⚠️","error");
+    }
+  }
 }
 $("btn-import-apply").addEventListener("click",aplicarImportacao);
 function cancelarImportacao(){
@@ -3656,6 +3713,606 @@ $("btn-zerar").addEventListener("click",async()=>{
   toast("Dados zerados nas categorias escolhidas. 🧹","success");
   if(!perfilAtual) mudarTela("screen-home");
 });
+
+/* ================= SUPABASE PARTE 1: LOGIN DA CASA + BIBLIOTECA SINCRONIZADA (v2.4) =================
+   Mesmo projeto/casa do EMOHOUSE, mesmo padrão REST das outras áreas
+   (sem SDK externo). Login é OPCIONAL: deslogado, single player e
+   biblioteca local funcionam como sempre. Logado, pacotes importados
+   sobem para a biblioteca compartilhada da casa e os pacotes da casa
+   descem para o IndexedDB local (cache offline). Veto, marca de
+   problema, perfil e configurações continuam locais. Zerar dados é
+   sempre só neste aparelho — nunca apaga o compartilhado.
+   Multiplayer real (parte 2) e TV (parte 3) NÃO entram aqui.        */
+const SUPA_CFG={
+  url:"https://edjbkmygbmwgpzegwdvl.supabase.co",
+  publishableKey:"sb_publishable_z77XGpTHoXz8FkFANRYCtA_7A9DQ9fD" /* chave pública de cliente, protegida por RLS */
+};
+const SUPA_LS_SESSAO="songguess_supabase_session";
+const supa={ session:null, casaId:null, casaNome:"", nomeMembro:"",
+  status:"deslogado", /* deslogado|sincronizando|sincronizado|erro|sem-tabelas */
+  erro:"", ultimoSync:null, pollTimer:null, sincronizando:false };
+function supaUid(){ return supa.session&&supa.session.user?supa.session.user.id:null; }
+function supaLogado(){ return !!(supa.session&&supa.session.access_token&&supaUid()); }
+function textoStatusSync(){
+  if(!supaLogado()) return "🏠 Conta da casa: não conectado — jogando como convidado, só neste aparelho (sem sincronizar).";
+  const quem=supa.nomeMembro||(supa.session.user.email||"");
+  if(supa.status==="sincronizando") return "🔄 Sincronizando a biblioteca da casa…";
+  if(supa.status==="sem-tabelas")
+    return "⚠️ Logado como "+quem+", mas a biblioteca da casa ainda não foi ativada no servidor: falta rodar o SQL schema-supabase-songguess.sql no Supabase (ver SUPABASE-ATIVACAO.md). O jogo local continua normal.";
+  if(supa.status==="erro")
+    return "⚠️ Logado como "+quem+" — a sincronização falhou ("+(supa.erro||"sem conexão")+
+      "). O jogo continua com a biblioteca deste aparelho; toque em Sincronizar para tentar de novo.";
+  const quando=supa.ultimoSync?(" · última sincronização às "+
+    supa.ultimoSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})):"";
+  return "✅ Biblioteca da casa sincronizada"+(supa.casaNome?(" ("+supa.casaNome+")"):"")+
+    " · "+quem+quando;
+}
+function atualizarStatusSync(){
+  document.querySelectorAll(".sync-status").forEach(el=>{ el.textContent=textoStatusSync(); });
+  document.querySelectorAll(".btn-conta-casa").forEach(b=>{
+    b.textContent=supaLogado()?"🏠 Conta da casa (conectado)":"🏠 Entrar com a conta da casa (EMOHOUSE)";
+  });
+}
+function definirStatusSync(status,erro){
+  supa.status=status; supa.erro=erro||"";
+  if(status==="sincronizado") supa.ultimoSync=new Date();
+  atualizarStatusSync();
+}
+function supaHeaders(extra){
+  const h={ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" };
+  if(supa.session&&supa.session.access_token) h.Authorization="Bearer "+supa.session.access_token;
+  return Object.assign(h,extra||{});
+}
+async function supaRest(path,opts){
+  const r=await fetch(SUPA_CFG.url+path,Object.assign({headers:supaHeaders()},opts||{}));
+  const texto=await r.text();
+  let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
+  if(!r.ok){
+    const detalhe=(data&&(data.message||data.msg||data.error_description||data.error))||("HTTP "+r.status);
+    const err=new Error(String(detalhe));
+    err.status=r.status; err.code=data&&data.code;
+    throw err;
+  }
+  return data;
+}
+function supaTabelaAusente(err){
+  return !!err&&(err.status===404||err.code==="42P01"||err.code==="PGRST205"||err.code==="PGRST202");
+}
+async function supaGarantirSessao(){
+  if(!supa.session){
+    try{ supa.session=JSON.parse(localStorage.getItem(SUPA_LS_SESSAO)||"null"); }
+    catch(e){ supa.session=null; }
+  }
+  if(!supa.session||!supa.session.refresh_token) return false;
+  if(supa.session.expires_at&&supa.session.expires_at*1000>Date.now()+60000) return true;
+  try{
+    const r=await fetch(SUPA_CFG.url+"/auth/v1/token?grant_type=refresh_token",{
+      method:"POST",
+      headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
+      body:JSON.stringify({ refresh_token:supa.session.refresh_token }) });
+    if(!r.ok) return false;
+    supa.session=await r.json();
+    supa.session.expires_at=supa.session.expires_at||
+      Math.floor(Date.now()/1000)+(supa.session.expires_in||3600);
+    localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
+    return true;
+  }catch(e){ return !!supa.session.access_token; /* offline: mantém a sessão guardada */ }
+}
+async function supaDescobrirCasa(){
+  const uid=supaUid(); if(!uid) return null;
+  const vinculos=await supaRest("/rest/v1/house_members?select=house_id,display_name&user_id=eq."+
+    encodeURIComponent(uid));
+  if(!vinculos||!vinculos.length){ supa.casaId=null; return null; }
+  supa.casaId=vinculos[0].house_id;
+  const meta=(supa.session.user&&supa.session.user.user_metadata)||{};
+  supa.nomeMembro=vinculos[0].display_name||meta.display_name||meta.name||
+    String(supa.session.user.email||"").split("@")[0]||"Membro da casa";
+  try{
+    const casas=await supaRest("/rest/v1/house_state?select=name&id=eq."+
+      encodeURIComponent(supa.casaId));
+    supa.casaNome=(casas&&casas[0]&&casas[0].name)||"";
+  }catch(e){ supa.casaNome=""; }
+  return supa.casaId;
+}
+/* Baixa tudo paginando (PostgREST devolve no máximo ~1000 linhas por vez). */
+async function supaBaixarTabela(tabela,query){
+  const linhas=[]; const LOTE=1000;
+  for(let inicio=0;;inicio+=LOTE){
+    const parte=await supaRest("/rest/v1/"+tabela+"?"+query+
+      "&limit="+LOTE+"&offset="+inicio);
+    if(!Array.isArray(parte)||!parte.length) break;
+    linhas.push(...parte);
+    if(parte.length<LOTE) break;
+  }
+  return linhas;
+}
+function musicaDoServidor(row){
+  return normalizarMusica({ id:row.id, titulo:row.titulo, artista:row.artista,
+    genero:row.genero, ano:row.ano, idioma:row.idioma, tags:row.tags||[],
+    provedor:row.provedor, audio_url:row.audio_url,
+    inicio_segundos:row.inicio_segundos, imagem_capa:row.imagem_capa,
+    opcoes_erradas:row.opcoes_erradas||[] });
+}
+function musicaParaServidor(m,idServidor){
+  return { casa_id:supa.casaId, id:idServidor||m.id, titulo:m.titulo, artista:m.artista,
+    genero:m.genero||"Mix", ano:m.ano||null, idioma:m.idioma||"", tags:m.tags||[],
+    provedor:m.provedor||"youtube", audio_url:m.audio_url,
+    inicio_segundos:m.inicio_segundos||0, imagem_capa:m.imagem_capa||"",
+    opcoes_erradas:m.opcoes_erradas||[], chave_duplicada:chaveDuplicada(m),
+    criado_por:supaUid(), atualizado_em:new Date().toISOString() };
+}
+function pacoteParaServidor(p,importadoPor){
+  return { casa_id:supa.casaId, id:p.id, nome:p.nome, descricao:p.descricao||"",
+    autor:p.autor||"", versao:String(p.versao||"1"), capa:p.capa||"",
+    origem:p.origem||"importado",
+    importado_por:importadoPor||p.importadoPor||supaUid(),
+    importado_em:p.importadoEm||new Date().toISOString(),
+    atualizado_em:new Date().toISOString() };
+}
+/* Mescla a biblioteca da casa na local, sem duplicar (identidade pela
+   chave de duplicada). Pacotes compartilhados que sumiram do servidor
+   (excluídos por quem importou) somem daqui; pacotes só locais ficam. */
+async function supaBaixarBiblioteca(){
+  const casa=encodeURIComponent(supa.casaId);
+  const [pacsServidor,musServidor,vinculos,prefs]=await Promise.all([
+    supaBaixarTabela("songguess_pacotes","select=*&casa_id=eq."+casa),
+    supaBaixarTabela("songguess_musicas","select=*&casa_id=eq."+casa),
+    supaBaixarTabela("songguess_pacote_musicas","select=pacote_id,musica_id&casa_id=eq."+casa),
+    supaBaixarTabela("songguess_pacote_preferencias",
+      "select=pacote_id,ativo&casa_id=eq."+casa+"&usuario_id=eq."+encodeURIComponent(supaUid()))
+  ]);
+  const prefPorPacote={}; prefs.forEach(p=>{ prefPorPacote[p.pacote_id]=p.ativo!==false; });
+  const idsServidor=new Set(pacsServidor.map(p=>p.id));
+  const idsCompartilhadosLocais=new Set(pacotes.filter(p=>p.compartilhado).map(p=>p.id));
+  /* pacotes: cria/atualiza os da casa; remove compartilhado que sumiu */
+  pacsServidor.forEach(row=>{
+    let local=pacotePorId(row.id);
+    const meta={ id:row.id, nome:row.nome, descricao:row.descricao||"",
+      autor:row.autor||"", versao:String(row.versao||"1"), capa:row.capa||"",
+      origem:row.origem||"importado", compartilhado:true, pendenteSync:false,
+      importadoPor:row.importado_por||null, importadoEm:row.importado_em||null,
+      criadoEm:row.criado_em||null };
+    if(local) Object.assign(local,meta);
+    else { local=normalizarPacote(meta); pacotes.push(local); }
+    /* sem preferência salva, o pacote nasce ativo para este usuário */
+    local.ativo=(row.id in prefPorPacote)?prefPorPacote[row.id]:true;
+  });
+  pacotes=pacotes.filter(p=>!p.compartilhado||idsServidor.has(p.id));
+  /* músicas: identidade pela chave de duplicada; problema/veto locais ficam.
+     Primeiro junta duplicadas que já existam neste aparelho. */
+  const juntas=new Map();
+  bancoDeMusicas.forEach(m=>{
+    const chave=chaveDuplicada(m);
+    const existente=juntas.get(chave);
+    if(existente){
+      (m.pacotes||[]).forEach(id=>{ if(!existente.pacotes.includes(id)) existente.pacotes.push(id); });
+      if(!existente.problema&&m.problema) existente.problema=m.problema;
+    } else juntas.set(chave,m);
+  });
+  bancoDeMusicas=[...juntas.values()];
+  const localPorChave=new Map(bancoDeMusicas.map(m=>[chaveDuplicada(m),m]));
+  const localPorIdServidor=new Map();
+  musServidor.forEach(row=>{
+    const doServidor=musicaDoServidor(row); if(!doServidor) return;
+    const chave=chaveDuplicada(doServidor);
+    let local=localPorChave.get(chave);
+    if(local){
+      const problema=local.problema, pacotesLocais=local.pacotes;
+      Object.assign(local,doServidor,{ id:local.id, problema, pacotes:pacotesLocais });
+    } else {
+      local=doServidor; local.pacotes=[];
+      bancoDeMusicas.push(local); localPorChave.set(chave,local);
+    }
+    localPorIdServidor.set(row.id,local);
+  });
+  /* vínculos: para pacotes compartilhados, o servidor manda */
+  const escopoCompartilhado=new Set([...idsServidor,...idsCompartilhadosLocais]);
+  bancoDeMusicas.forEach(m=>{
+    m.pacotes=(m.pacotes||[]).filter(id=>!escopoCompartilhado.has(id));
+  });
+  vinculos.forEach(v=>{
+    const local=localPorIdServidor.get(v.musica_id);
+    if(local&&idsServidor.has(v.pacote_id)&&!local.pacotes.includes(v.pacote_id))
+      local.pacotes.push(v.pacote_id);
+  });
+  /* música que só existia em pacote compartilhado excluído sai daqui;
+     música local sem pacote nenhum volta para "Minhas músicas" */
+  const vieramDoServidor=new Set(localPorIdServidor.values());
+  bancoDeMusicas=bancoDeMusicas.filter(m=>{
+    if(m.pacotes.length) return true;
+    return !vieramDoServidor.has(m);
+  });
+  bancoDeMusicas.forEach(m=>{ if(!m.pacotes.length) m.pacotes=[PACOTE_MANUAL_ID]; });
+  if(bancoDeMusicas.some(m=>m.pacotes.includes(PACOTE_MANUAL_ID)))
+    garantirPacote(pacoteManual());
+  if(bancoDeMusicas.some(m=>m.pacotes.includes(PACOTE_PADRAO_ID)))
+    garantirPacote(pacotePadrao());
+  await salvarBanco();
+  return { pacotes:pacsServidor.length, musicas:musServidor.length };
+}
+/* Sobe pacotes locais para a casa (upsert por id/chave, sem duplicar).
+   Preserva quem importou originalmente se o pacote já existe lá. */
+async function supaEnviarPacotes(idsPacotes){
+  const alvos=idsPacotes.map(id=>pacotePorId(id)).filter(Boolean);
+  if(!alvos.length) return 0;
+  const casa=encodeURIComponent(supa.casaId);
+  const existentes=await supaBaixarTabela("songguess_pacotes",
+    "select=id,importado_por&casa_id=eq."+casa);
+  const importadorAtual={}; existentes.forEach(p=>{ importadorAtual[p.id]=p.importado_por; });
+  await supaRest("/rest/v1/songguess_pacotes?on_conflict=casa_id,id",{
+    method:"POST",
+    headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+    body:JSON.stringify(alvos.map(p=>pacoteParaServidor(p,
+      p.id in importadorAtual?importadorAtual[p.id]:supaUid()))) });
+  for(const pacote of alvos){
+    const musicas=musicasDoPacote(pacote.id);
+    /* resolve id no servidor pela chave (duplicada de outro usuário
+       reaproveita a linha existente, sem copiar) */
+    const idPorChave=new Map();
+    for(let i=0;i<musicas.length;i+=40){
+      const lote=musicas.slice(i,i+40);
+      const chaves=lote.map(m=>'"'+chaveDuplicada(m).replace(/"/g,"")+'"').join(",");
+      const achadas=await supaRest("/rest/v1/songguess_musicas?select=id,chave_duplicada"+
+        "&casa_id=eq."+casa+"&chave_duplicada=in.("+encodeURIComponent(chaves)+")");
+      (achadas||[]).forEach(r=>idPorChave.set(r.chave_duplicada,r.id));
+    }
+    for(let i=0;i<musicas.length;i+=200){
+      const lote=musicas.slice(i,i+200);
+      await supaRest("/rest/v1/songguess_musicas?on_conflict=casa_id,id",{
+        method:"POST",
+        headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+        body:JSON.stringify(lote.map(m=>musicaParaServidor(m,idPorChave.get(chaveDuplicada(m))))) });
+    }
+    /* vínculos do pacote passam a ser exatamente os atuais */
+    await supaRest("/rest/v1/songguess_pacote_musicas?casa_id=eq."+casa+
+      "&pacote_id=eq."+encodeURIComponent(pacote.id),{ method:"DELETE",
+      headers:supaHeaders({ Prefer:"return=minimal" }) });
+    const vinculos=musicas.map(m=>({ casa_id:supa.casaId, pacote_id:pacote.id,
+      musica_id:idPorChave.get(chaveDuplicada(m))||m.id }));
+    for(let i=0;i<vinculos.length;i+=200){
+      await supaRest("/rest/v1/songguess_pacote_musicas?on_conflict=casa_id,pacote_id,musica_id",{
+        method:"POST",
+        headers:supaHeaders({ Prefer:"resolution=ignore-duplicates,return=minimal" }),
+        body:JSON.stringify(vinculos.slice(i,i+200)) });
+    }
+    pacote.compartilhado=true; pacote.pendenteSync=false;
+    if(!(pacote.id in importadorAtual)) pacote.importadoPor=supaUid();
+    else pacote.importadoPor=importadorAtual[pacote.id];
+  }
+  await salvarBanco();
+  return alvos.length;
+}
+async function supaSincronizar(motivo){
+  if(!supaLogado()||supa.sincronizando) return false;
+  supa.sincronizando=true; definirStatusSync("sincronizando");
+  try{
+    await supaGarantirSessao();
+    if(!supa.casaId) await supaDescobrirCasa();
+    if(!supa.casaId){
+      definirStatusSync("erro","esta conta não está vinculada a uma casa do EMOHOUSE");
+      return false;
+    }
+    const pendentes=pacotes.filter(p=>p.pendenteSync).map(p=>p.id);
+    if(pendentes.length) await supaEnviarPacotes(pendentes);
+    await supaBaixarBiblioteca();
+    definirStatusSync("sincronizado");
+    if(telaAtual==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); }
+    return true;
+  }catch(err){
+    if(supaTabelaAusente(err)) definirStatusSync("sem-tabelas");
+    else definirStatusSync("erro",err.message||"sem conexão");
+    return false;
+  }finally{ supa.sincronizando=false; atualizarStatusSync(); }
+}
+async function supaSalvarPreferencia(pacote){
+  if(!supaLogado()||!supa.casaId||!pacote.compartilhado) return;
+  try{
+    await supaRest("/rest/v1/songguess_pacote_preferencias?on_conflict=casa_id,usuario_id,pacote_id",{
+      method:"POST",
+      headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+      body:JSON.stringify([{ casa_id:supa.casaId, usuario_id:supaUid(),
+        pacote_id:pacote.id, ativo:pacote.ativo!==false,
+        atualizado_em:new Date().toISOString() }]) });
+  }catch(err){
+    if(supaTabelaAusente(err)) definirStatusSync("sem-tabelas");
+    else definirStatusSync("erro",err.message||"sem conexão");
+  }
+}
+async function supaExcluirPacoteCompartilhado(pacote){
+  const casa=encodeURIComponent(supa.casaId);
+  const apagados=await supaRest("/rest/v1/songguess_pacotes?casa_id=eq."+casa+
+    "&id=eq."+encodeURIComponent(pacote.id),{ method:"DELETE",
+    headers:supaHeaders({ Prefer:"return=representation" }) });
+  if(!apagados||!apagados.length)
+    throw new Error("o servidor não apagou (só quem importou pode excluir da casa)");
+  bancoDeMusicas=bancoDeMusicas.map(m=>({...m,
+    pacotes:(m.pacotes||[]).filter(id=>id!==pacote.id)})).filter(m=>m.pacotes.length);
+  pacotes=pacotes.filter(p=>p.id!==pacote.id);
+  await salvarBanco();
+}
+function supaIniciarPolling(){
+  clearInterval(supa.pollTimer);
+  if(!supaLogado()) return;
+  supa.pollTimer=setInterval(()=>{
+    if(document.visibilityState==="visible") supaSincronizar("polling");
+  },60000);
+}
+function traduzirErroAuth(mensagem){
+  const m=String(mensagem||"").toLowerCase();
+  if(m.includes("invalid login")||m.includes("invalid credentials"))
+    return "e-mail ou senha não conferem. Confira e tente de novo.";
+  if(m.includes("email not confirmed")||m.includes("not confirmed"))
+    return "este e-mail ainda não foi confirmado. Abra o e-mail de confirmação do EMOHOUSE e toque no link.";
+  if(m.includes("rate limit")||m.includes("too many"))
+    return "muitas tentativas seguidas. Espere um pouquinho e tente de novo.";
+  if(m.includes("weak")||m.includes("password should")||m.includes("at least"))
+    return "a nova senha é fraca demais. Use pelo menos 6 caracteres, misturando letras e números.";
+  if(m.includes("same password")||m.includes("different from the old"))
+    return "a nova senha precisa ser diferente da atual.";
+  if(m.includes("expired")||m.includes("invalid")&&m.includes("token"))
+    return "o link expirou. Peça um novo em \u201cEsqueci minha senha\u201d.";
+  if(m.includes("failed to fetch")||m.includes("network")||m.includes("load failed"))
+    return "sem internet por aqui. Confira a conexão e tente de novo.";
+  return mensagem||"não consegui completar. Tente de novo.";
+}
+async function supaFetchAuth(path,opts){
+  let r;
+  try{ r=await fetch(SUPA_CFG.url+path,opts); }
+  catch(e){ throw new Error(traduzirErroAuth("failed to fetch")); }
+  const data=await r.json().catch(()=>null);
+  if(!r.ok) throw new Error(traduzirErroAuth(
+    (data&&(data.error_description||data.msg||data.message))||("HTTP "+r.status)));
+  return data;
+}
+async function supaEsqueciSenha(email){
+  await supaFetchAuth("/auth/v1/recover?redirect_to="+encodeURIComponent(APP_URL),{
+    method:"POST",
+    headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
+    body:JSON.stringify({ email }) });
+}
+function ligarOlhinho(idInput,idBotao){
+  const input=$(idInput), botao=$(idBotao);
+  if(!input||!botao) return;
+  botao.addEventListener("click",()=>{
+    const mostrar=input.type==="password";
+    input.type=mostrar?"text":"password";
+    botao.textContent=mostrar?"🙈":"👁️";
+    botao.setAttribute("aria-label",mostrar?"Esconder a senha":"Mostrar a senha");
+    input.focus();
+  });
+}
+function campoSenhaHTML(id,label,placeholder,autocomplete){
+  return '<div class="input-group"><label for="'+id+'">'+label+'</label>'+
+    '<div class="senha-wrap"><input type="password" id="'+id+'" autocomplete="'+
+    (autocomplete||"current-password")+'" placeholder="'+placeholder+'">'+
+    '<button type="button" class="btn-olhinho" id="'+id+'-olho" aria-label="Mostrar a senha">👁️</button></div></div>';
+}
+/* Volta do link "Esqueci minha senha": o Supabase devolve os tokens no
+   fragmento da URL (#access_token=...&type=recovery). Mostra a tela de
+   definir nova senha e já deixa a pessoa logada. */
+async function supaTratarRecovery(){
+  const hash=String(location.hash||"").replace(/^#/,"");
+  if(!hash) return false;
+  const params=new URLSearchParams(hash);
+  if(params.get("error")||params.get("error_code")){
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+    toast("O link de redefinição não vale mais: "+
+      traduzirErroAuth(params.get("error_description")||"expired"),"error");
+    return true;
+  }
+  if(params.get("type")!=="recovery"||!params.get("access_token")) return false;
+  supa.session={ access_token:params.get("access_token"),
+    refresh_token:params.get("refresh_token")||"",
+    expires_at:Math.floor(Date.now()/1000)+(parseInt(params.get("expires_in"))||3600),
+    user:null };
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  try{
+    supa.session.user=await supaFetchAuth("/auth/v1/user",{ headers:supaHeaders() });
+  }catch(err){
+    supa.session=null;
+    toast("Não consegui validar o link: "+err.message,"error");
+    return true;
+  }
+  const html='<p class="small muted" style="margin-top:0">Você voltou pelo link do e-mail. '+
+    'Defina a <b>nova senha</b> da sua conta da casa (vale para o EMOHOUSE inteiro).</p>'+
+    campoSenhaHTML("modal-nova-senha","Nova senha","Pelo menos 6 caracteres","new-password")+
+    campoSenhaHTML("modal-nova-senha2","Repita a nova senha","Digite de novo","new-password");
+  const promessa=abrirModal("🔑 Definir nova senha",html,[
+    {rotulo:"Salvar nova senha",valor:true},
+    {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+  ligarOlhinho("modal-nova-senha","modal-nova-senha-olho");
+  ligarOlhinho("modal-nova-senha2","modal-nova-senha2-olho");
+  const ok=await promessa;
+  if(!ok){
+    supa.session=null; definirStatusSync("deslogado");
+    toast("Senha não alterada. Se precisar, peça um novo link em \u201cEsqueci minha senha\u201d. 🙂","error");
+    return true;
+  }
+  const nova=($("modal-nova-senha")||{}).value||"";
+  const repete=($("modal-nova-senha2")||{}).value||"";
+  if(nova.length<6){ supa.session=null; definirStatusSync("deslogado");
+    toast("A nova senha precisa de pelo menos 6 caracteres. Peça um novo link e tente de novo.","error");
+    return true; }
+  if(nova!==repete){ supa.session=null; definirStatusSync("deslogado");
+    toast("As duas senhas não são iguais. Peça um novo link e tente de novo.","error");
+    return true; }
+  try{
+    await supaFetchAuth("/auth/v1/user",{ method:"PUT", headers:supaHeaders(),
+      body:JSON.stringify({ password:nova }) });
+    localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
+    supa.casaId=null;
+    await supaDescobrirCasa();
+    supaIniciarPolling();
+    await supaSincronizar("recovery");
+    toast("Senha nova salva e você já está conectado à casa! 🏠🎵","success");
+  }catch(err){
+    supa.session=null; definirStatusSync("deslogado");
+    toast("Não consegui salvar a nova senha: "+err.message,"error");
+  }
+  atualizarStatusSync();
+  return true;
+}
+async function supaEntrar(email,senha){
+  const data=await supaFetchAuth("/auth/v1/token?grant_type=password",{
+    method:"POST",
+    headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
+    body:JSON.stringify({ email, password:senha }) });
+  supa.session=data;
+  supa.session.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);
+  localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
+  supa.casaId=null;
+  await supaDescobrirCasa();
+  supaIniciarPolling();
+  await supaSincronizar("login");
+}
+async function supaSair(){
+  try{
+    await fetch(SUPA_CFG.url+"/auth/v1/logout",{ method:"POST", headers:supaHeaders() });
+  }catch(e){}
+  supa.session=null; supa.casaId=null; supa.casaNome=""; supa.nomeMembro="";
+  localStorage.removeItem(SUPA_LS_SESSAO);
+  clearInterval(supa.pollTimer);
+  definirStatusSync("deslogado");
+  toast("Você saiu da conta da casa. O jogo e a biblioteca deste aparelho continuam aqui. 🏠","success");
+}
+async function abrirContaCasa(){
+  if(!supaLogado()){
+    const html='<p class="small muted" style="margin-top:0">Entre com o <b>mesmo e-mail e senha do EMOHOUSE</b> para a biblioteca de pacotes ser compartilhada com a casa: se um importa, aparece para o outro. É opcional — sem login, você joga como <b>convidado</b>, só com nome/perfil neste aparelho, sem sincronizar.</p>'+
+      '<div class="input-group"><label for="modal-casa-email">E-mail</label>'+
+      '<input type="email" id="modal-casa-email" autocomplete="username" placeholder="seu@email.com"></div>'+
+      campoSenhaHTML("modal-casa-senha","Senha","Sua senha do EMOHOUSE")+
+      '<button type="button" class="btn-link" id="modal-casa-esqueci">Esqueci minha senha</button>'+
+      '<p class="small muted sync-status">'+esc(textoStatusSync())+'</p>';
+    const promessaLogin=abrirModal("🏠 Conta da casa (EMOHOUSE)",html,[
+      {rotulo:"Entrar",valor:true},
+      {rotulo:"Jogar como convidado",valor:"convidado",classe:"btn-outline"}]);
+    ligarOlhinho("modal-casa-senha","modal-casa-senha-olho");
+    $("modal-casa-esqueci").addEventListener("click",async()=>{
+      const emailEsqueci=($("modal-casa-email")||{}).value?.trim()||"";
+      if(!emailEsqueci){
+        toast("Digite seu e-mail aqui em cima e toque de novo em \u201cEsqueci minha senha\u201d. 🙂","error");
+        $("modal-casa-email").focus(); return;
+      }
+      try{
+        await supaEsqueciSenha(emailEsqueci);
+        toast("Se esse e-mail tiver conta na casa, o link para redefinir a senha já foi enviado. Confira a caixa de entrada e o spam. 📧","success");
+      }catch(err){ toast("Não consegui enviar o e-mail: "+err.message,"error"); }
+    });
+    const ok=await promessaLogin;
+    if(ok==="convidado"){
+      toast("Jogando como convidado neste aparelho, sem sincronizar. Quando quiser, entre com a conta da casa. 🎧","success");
+      return;
+    }
+    if(!ok) return;
+    const email=($("modal-casa-email")||{}).value?.trim()||"";
+    const senha=($("modal-casa-senha")||{}).value||"";
+    if(!email||!senha){ toast("Preencha e-mail e senha para entrar. 🙂","error"); return; }
+    definirStatusSync("sincronizando");
+    try{
+      await supaEntrar(email,senha);
+      if(!supa.casaId)
+        toast("Entrou, mas esta conta não está vinculada a uma casa do EMOHOUSE. Confira o cadastro. ⚠️","error");
+      else if(supa.status==="sem-tabelas")
+        toast("Login feito! Falta ativar a biblioteca no servidor (rodar o SQL) — ver SUPABASE-ATIVACAO.md. ⚠️","error");
+      else if(supa.status==="sincronizado")
+        toast("Conectado à casa! Biblioteca sincronizada. 🏠🎵","success");
+      else toast("Login feito, mas a sincronização falhou por enquanto. ⚠️","error");
+    }catch(err){
+      definirStatusSync("deslogado");
+      toast("Não consegui entrar: "+err.message,"error");
+    }
+    atualizarStatusSync();
+    if(telaAtual==="screen-admin") renderizarBibliotecaPacotes();
+    return;
+  }
+  const html='<p style="margin-top:0">Conectado como <b>'+esc(supa.nomeMembro||supa.session.user.email||"")+
+    '</b>'+(supa.casaNome?(" · casa <b>"+esc(supa.casaNome)+"</b>"):"")+'</p>'+
+    '<p class="small muted sync-status">'+esc(textoStatusSync())+'</p>'+
+    '<p class="small muted">Pacotes importados sobem para a casa; ativar/desativar vale só para você. Veto, perfil e configurações ficam neste aparelho.</p>';
+  const acao=await abrirModal("🏠 Conta da casa",html,[
+    {rotulo:"🔄 Sincronizar agora",valor:"sync"},
+    {rotulo:"📤 Enviar pacotes deste aparelho",valor:"enviar",classe:"btn-outline"},
+    {rotulo:"🔄 Trocar de usuário",valor:"trocar",classe:"btn-outline"},
+    {rotulo:"Sair da conta",valor:"sair",classe:"btn-outline"},
+    {rotulo:"Fechar",valor:false,classe:"btn-outline"}]);
+  if(acao==="sync"){
+    const ok=await supaSincronizar("manual");
+    toast(ok?"Biblioteca sincronizada. ✅":"Não sincronizou — veja o aviso na tela. ⚠️",
+      ok?"success":"error");
+    if(telaAtual==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); }
+  } else if(acao==="enviar"){
+    const locais=pacotes.filter(p=>p.origem==="importado"&&!p.compartilhado).map(p=>p.id);
+    if(!locais.length){ toast("Nenhum pacote importado só neste aparelho para enviar. 📦","success"); return; }
+    definirStatusSync("sincronizando");
+    try{
+      await supaEnviarPacotes(locais);
+      await supaBaixarBiblioteca();
+      definirStatusSync("sincronizado");
+      toast(locais.length+" pacote(s) enviado(s) para a biblioteca da casa. 📤🏠","success");
+    }catch(err){
+      if(supaTabelaAusente(err)) definirStatusSync("sem-tabelas");
+      else definirStatusSync("erro",err.message||"sem conexão");
+      toast("Não consegui enviar: "+err.message,"error");
+    }
+    if(telaAtual==="screen-admin") renderizarBibliotecaPacotes();
+  } else if(acao==="trocar"){
+    await supaSair();
+    abrirContaCasa();
+    return;
+  } else if(acao==="sair"){
+    await supaSair();
+    if(telaAtual==="screen-admin") renderizarBibliotecaPacotes();
+  }
+  atualizarStatusSync();
+}
+async function supaIniciar(){
+  atualizarStatusSync();
+  if(await supaTratarRecovery()) return;
+  const temSessao=await supaGarantirSessao();
+  if(temSessao&&supaLogado()){
+    atualizarStatusSync();
+    supaIniciarPolling();
+    supaSincronizar("abertura");
+  }
+}
+document.querySelectorAll(".btn-conta-casa").forEach(b=>
+  b.addEventListener("click",abrirContaCasa));
+
+
+async function excluirPacoteCompartilhadoUI(id){
+  const pacote=pacotePorId(id); if(!pacote) return;
+  if(!supaLogado()||pacote.importadoPor!==supaUid()){
+    toast("Só quem importou pode excluir este pacote da casa. Você pode desativar para você. 🏠","error");
+    return;
+  }
+  const musicas=musicasDoPacote(id);
+  const html="<p>Excluir o pacote <b>"+esc(pacote.nome)+"</b> ("+musicas.length+
+    " música(s)) da <b>biblioteca compartilhada da casa</b>?</p>"+
+    "<p class='muted'>Ele some para todo mundo na próxima sincronização. "+
+    "Músicas que também estão em outros pacotes continuam. Isso é diferente de zerar dados, que é só neste aparelho.</p>"+
+    '<div class="input-group"><label for="modal-excluir-nome">Para confirmar, digite o nome do pacote</label>'+
+    '<input type="text" id="modal-excluir-nome" autocomplete="off" placeholder="'+esc(pacote.nome)+'"></div>';
+  const ok=await abrirModal("🗑️ Excluir pacote da casa?",html,[
+    {rotulo:"Excluir da casa",valor:true,classe:"btn-danger"},
+    {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+  if(!ok) return;
+  const digitado=($("modal-excluir-nome")||{}).value?.trim()||"";
+  if(normalizarTexto(digitado)!==normalizarTexto(pacote.nome)){
+    toast("O nome digitado não confere — nada foi excluído. 🙂","error");
+    return;
+  }
+  definirStatusSync("sincronizando");
+  try{
+    await supaExcluirPacoteCompartilhado(pacote);
+    definirStatusSync("sincronizado");
+    renderizarBibliotecaPacotes(); renderizarListaAdmin();
+    toast("Pacote \u201c"+pacote.nome+"\u201d excluído da biblioteca da casa. 🏠","success");
+  }catch(err){
+    if(supaTabelaAusente(err)) definirStatusSync("sem-tabelas");
+    else definirStatusSync("erro",err.message||"sem conexão");
+    toast("Não consegui excluir da casa: "+err.message,"error");
+  }
+}
 
 /* ================= MULTIPLAYER (prévia local, sem servidor) =================
    Camada de transporte abstraída: hoje ligada à simulação local abaixo.
@@ -4235,6 +4892,7 @@ function tratarSalaPendente(){
 }
 (async function iniciar(){
   await carregarDados();
+  supaIniciar();
   aplicarVolume();
   atualizarHome();
   detectarIOS();

@@ -1,12 +1,12 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.3, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.4, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
 Repositório: `Fabinhooh/SongGuess`
 
-É um web app sem backend por enquanto: perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta nem servidor para jogar. A sincronização da biblioteca entre usuários está desenhada em [`SINCRONIZACAO.md`](SINCRONIZACAO.md) para a fase Supabase.
+Perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta para jogar: sem login, você joga como **convidado**, só neste aparelho. Desde a **2.4 (Supabase parte 1)**, quem entra com a **conta da casa (mesmo e-mail/senha do EMOHOUSE)** sincroniza a biblioteca de pacotes com a casa — se um importa, aparece para o outro. Ativação passo a passo em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md); desenho completo em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Multiplayer real entre aparelhos é a parte 2 e a TV participando é a parte 3.
 
 ## Como jogar
 
@@ -173,3 +173,12 @@ O desenho completo do multiplayer — papéis, código de sala, máquina de esta
 - **Veto pessoal 🚫**: no reveal e na lista do Admin, “não quero esta” tira a música do sorteio **daquele perfil**, sem apagar do pacote. Rever e desvetar em Meu Perfil → Músicas vetadas.
 - **Link quebrado ⚠️**: se o vídeo/MP3 falhar ou não começar em 8 segundos, o jogo avisa, marca a música **com problema** na biblioteca (selo no Admin, botão ✔️ para desmarcar) e **pula para outra sem contar como erro** — no multiplayer, na tela que toca o áudio. Nas configurações, “Ocultar músicas com problema” (ligado por padrão) tira essas do sorteio.
 - **Zerar dados** cobre tudo, por categoria com contagens: biblioteca inteira (volta ao pacote padrão), só pacotes importados, só músicas manuais, vetos, marcas de problema, histórico, perfis e conquistas, configurações/temas, regras/conquistas do Admin e “tudo”. Backup completo antes, confirmação em modal.
+
+
+### Conta da casa e biblioteca sincronizada (2.4 — Supabase parte 1)
+
+- **Login opcional** com e-mail/senha do EMOHOUSE, com olhinho de mostrar/esconder a senha, **"Esqueci minha senha"** (e-mail com link que volta para o jogo para definir a nova senha), **convidado** sem conta, **trocar de usuário**/sair sem apagar dados locais e sessão lembrada no aparelho. Erros em português claro, sem diálogos nativos.
+- Logado, **pacote importado sobe para a biblioteca compartilhada da casa** e os pacotes da casa descem para o aparelho (abertura do jogo + conferência a cada ~1 minuto + botão Sincronizar). Duplicadas mesclam sem copiar.
+- **Ativar/desativar pacote é preferência de cada usuário**; veto, marca de problema, perfil e configurações continuam locais.
+- **Excluir pacote da casa**: só quem importou, digitando o nome para confirmar. **Zerar dados continua 100% local** e nunca apaga o compartilhado.
+- Se o SQL ainda não foi rodado no Supabase, o jogo avisa o passo que falta e segue funcionando local. Ativação: [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md) + [`schema-supabase-songguess.sql`](schema-supabase-songguess.sql).
