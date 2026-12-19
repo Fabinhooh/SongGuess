@@ -230,6 +230,29 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 .podium-bar{width:84px;border-radius:12px 12px 0 0;background:var(--surface-2);border:1.5px solid var(--border);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:24px}
 .offline-banner{display:none;background:#8a6d00;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;font-weight:600}
 .offline-banner.show{display:block}
+
+/* pacotes DLC / biblioteca / prévia de importação (v2.3) */
+.pack-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;text-align:left}
+.pack-card.inactive{opacity:.62}
+.pack-head{display:flex;gap:12px;align-items:flex-start}
+.pack-cover{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:none;background:var(--surface-2)}
+.pack-title{font-weight:800;font-size:16px}
+.pack-meta{font-size:12.5px;color:var(--muted);line-height:1.5}
+.pack-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pack-actions .btn{width:auto;margin-top:0}
+.badge-pack{background:var(--primary);color:var(--on-primary)}
+.badge-off{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.progress-wrap{background:var(--surface-2);border-radius:999px;height:12px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:var(--primary);width:0%;transition:width .15s}
+.preview-song{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--border);font-size:13.5px;text-align:left}
+.preview-song:last-child{border-bottom:none}
+.preview-song .info{flex:1;min-width:0}
+.status-new{color:var(--correct);font-weight:700}.status-dup{color:#d99a16;font-weight:700}.status-err{color:var(--wrong);font-weight:700}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.pager .btn{width:auto;margin-top:0}
+.storage-meter{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:left;margin-bottom:14px}
+details.pack-expand{margin-top:10px}
+details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);padding:6px 0}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -243,7 +266,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 <section id="screen-home" class="screen active">
   <img class="logo-img" src="Logo_SongGuess.png" alt="Logo do SongGuess">
   <h1><span class="highlight">Song</span>Guess</h1>
-  <div><span class="version-badge">versão <span data-app-version>2.1</span></span></div>
+  <div><span class="version-badge">versão <span data-app-version>2.3</span></span></div>
   <div id="home-welcome" style="display:none">
     <h2>Olá, <b id="home-user-name" class="highlight"></b>! 👋</h2>
     <div class="mode-cards">
@@ -299,6 +322,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <option value="decada">Por década</option>
       <option value="idioma">Por idioma</option>
       <option value="tag">Por playlist/tag</option>
+      <option value="pacote">Por pacote (DLC)</option>
     </select>
   </div>
   <div class="input-group" id="group-subcategory" style="display:none">
@@ -312,8 +336,8 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <input type="number" id="input-rounds" value="10" min="1" max="100"></div>
   </div>
   <div class="grid-2">
-    <div class="input-group"><label for="input-duration">Trecho (segundos)</label>
-      <input type="number" id="input-duration" value="12" min="3" max="60"></div>
+    <div class="input-group"><label for="input-duration">Trecho (5 a 15 segundos)</label>
+      <input type="number" id="input-duration" value="15" min="5" max="15"></div>
     <div class="input-group"><label for="select-replays">Ouvir de novo</label>
       <select id="select-replays">
         <option value="0">Só uma vez</option><option value="1">+1 vez</option>
@@ -352,6 +376,8 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <p class="small muted" style="margin:6px 0 0" id="cover-mode-desc"></p></div>
     <div class="input-group" id="blur-level-group"><label for="set-blur-level">Intensidade do borrão</label>
       <select id="set-blur-level"><option value="soft">Leve</option><option value="normal">Normal</option><option value="hard">Forte</option></select></div>
+    <div class="switch-row"><div class="txt"><b>⚠️ Ocultar músicas com problema</b><span>Link quebrado sai do sorteio (selo na biblioteca)</span></div>
+      <label class="switch"><input type="checkbox" id="set-hide-broken"><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏷️ Dica de gênero</b><span>Mostra o gênero da música na rodada</span></div>
       <label class="switch"><input type="checkbox" id="set-genre-hint"><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
@@ -403,7 +429,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <label class="check-label" style="font-weight:700"><input type="checkbox" id="zerar-tudo"> Marcar tudo</label>
     <button class="btn btn-danger" id="btn-zerar">🗑️ Zerar selecionados</button>
   </div>
-  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.1</span></p>
+  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.3</span></p>
 </section>
 
 <!-- ================= PERFIL ================= -->
@@ -420,6 +446,9 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <input type="file" id="prof-avatar-file" accept="image/*" aria-label="Escolher foto da galeria"></div>
   </div>
   <button id="btn-save-profile" class="btn">💾 Salvar perfil</button>
+  <h3>🚫 Músicas vetadas por mim</h3>
+  <p class="small muted left" style="margin-top:0">Vetadas saem do seu sorteio, sem apagar do pacote. Só vale para o seu perfil.</p>
+  <div id="profile-veto-list" class="song-list"></div>
   <h3 id="title-achievements-profile">🏆 Conquistas</h3>
   <div id="profile-achievements-grid" class="achievements-grid"></div>
   <h3>Backup do perfil (JSON)</h3>
@@ -461,6 +490,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <div class="era" id="reveal-era"></div>
     <div class="pts-line" id="reveal-points" style="display:none"></div>
     <div class="pts-detail" id="reveal-points-detail" style="display:none"></div>
+    <button id="btn-veto-reveal" class="btn btn-outline btn-small">🚫 Não quero esta música</button>
     <button id="btn-next" class="btn">Próxima ▶</button>
   </div>
 </section>
@@ -487,17 +517,28 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <h1>⚙️ <span class="highlight">Admin</span></h1><span style="width:44px"></span>
   </div>
   <div class="tabs" id="admin-tabs">
-    <button class="tab-btn active" data-aba="aba-playlist">🎵 Músicas</button>
+    <button class="tab-btn active" data-aba="aba-pacotes">📦 Pacotes</button>
+    <button class="tab-btn" data-aba="aba-playlist">🎵 Músicas</button>
     <button class="tab-btn" data-aba="aba-regras">🏆 Regras &amp; conquistas</button>
     <button class="tab-btn" data-aba="aba-banco">💾 Import/Export</button>
   </div>
-  <div class="tab-content active" id="aba-playlist">
+  
+  <div class="tab-content active" id="aba-pacotes">
+    <div class="storage-meter" id="storage-meter">Calculando armazenamento…</div>
+    <p class="small muted left" style="margin-top:0">Pacotes estilo DLC: cada pacote tem no máximo <b>500 músicas</b> e uma importação aceita até <b>1.000 músicas</b> no total (vários pacotes no mesmo arquivo). Desativar um pacote tira as músicas dele do sorteio sem apagar nada. 📦</p>
+    <div id="pack-library"></div>
+  </div>
+  <div class="tab-content" id="aba-playlist">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <h3 style="margin:0;border:none">Músicas (<span id="admin-count">0</span>)</h3>
       <button class="btn btn-danger btn-small" id="btn-admin-delete-selected" style="width:auto;margin-top:0">🗑️ Excluir seleção</button>
     </div>
-    <div class="input-group" style="margin-top:12px"><input type="text" id="admin-search" placeholder="🔎 Buscar por título, artista, gênero, tag…"></div>
-    <div class="song-list" id="admin-music-list"></div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="input-group"><input type="text" id="admin-search" placeholder="🔎 Buscar título, artista, gênero, tag…"></div>
+      <div class="input-group"><select id="admin-pack-filter" aria-label="Filtrar por pacote"><option value="">Todos os pacotes</option></select></div>
+    </div>
+    <div class="song-list" id="admin-music-list" style="max-height:340px"></div>
+    <div class="pager" id="admin-pager"></div>
     <h3 id="admin-form-title">➕ Adicionar nova música</h3>
     <input type="hidden" id="edit-id" value="">
     <div class="input-group"><label for="add-link">Link do YouTube ou MP3</label>
@@ -549,7 +590,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
   </div>
   <div class="tab-content" id="aba-banco">
     <h3>Banco de músicas</h3>
-    <p class="small muted left">Importar mostra uma <b>prévia com validação</b> antes de aplicar: o que entra, duplicadas e erros. Formato completo no README do repositório.</p>
+    <p class="small muted left">Importar mostra uma <b>prévia em dois níveis</b> antes de aplicar: você escolhe os <b>pacotes</b> (máx. 500 músicas cada, até 1.000 por importação) e, dentro de cada um, quais músicas entram. Formato completo no README do repositório.</p>
     <div class="grid-2">
       <button class="btn btn-outline btn-small" id="btn-export-json" style="margin-top:0">📥 Exportar JSON</button>
       <div class="file-btn"><button type="button" class="btn btn-outline btn-small" style="margin-top:0">📤 Importar JSON</button>
@@ -566,8 +607,28 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <div class="file-btn"><button type="button" class="btn btn-outline btn-small" style="margin-top:0">📤 Importar regras</button>
       <input type="file" id="import-config-file" accept=".json,application/json" aria-label="Importar regras"></div>
     </div>
-    <h3>Voltar ao banco padrão</h3>
-    <button class="btn btn-outline btn-small" id="btn-reset-bank" style="margin-top:0">↩️ Restaurar as 30 músicas padrão</button>
+    <h3>Voltar à biblioteca padrão</h3>
+    <button class="btn btn-outline btn-small" id="btn-reset-bank" style="margin-top:0">↩️ Restaurar o pacote padrão (30 músicas)</button>
+  </div>
+</section>
+
+
+<!-- ================= PRÉVIA DE IMPORTAÇÃO (pacotes DLC) ================= -->
+<section id="screen-import-preview" class="screen">
+  <div class="top-bar">
+    <button class="icon-btn" id="btn-import-cancel-top" aria-label="Cancelar importação">←</button>
+    <h1>📦 Importar pacotes</h1><span style="width:44px"></span>
+  </div>
+  <p class="small muted left" id="import-summary" style="margin-top:0"></p>
+  <div id="import-progress-wrap" style="display:none">
+    <div class="progress-wrap"><div class="progress-fill" id="import-progress-fill"></div></div>
+    <p class="small muted" id="import-progress-text"></p>
+    <button class="btn btn-outline btn-small" id="btn-import-cancel-progress">Cancelar</button>
+  </div>
+  <div id="import-packs"></div>
+  <div id="import-actions" style="display:none">
+    <button class="btn" id="btn-import-apply">Importar selecionados</button>
+    <button class="btn btn-outline" id="btn-import-cancel">Cancelar</button>
   </div>
 </section>
 
@@ -609,7 +670,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <h3>Opções da partida <span class="small muted">(anfitrião)</span></h3>
     <div class="grid-2">
       <div class="input-group"><label for="mp-opt-rounds">Músicas</label><input type="number" id="mp-opt-rounds" value="5" min="1" max="30"></div>
-      <div class="input-group"><label for="mp-opt-duration">Trecho (s)</label><input type="number" id="mp-opt-duration" value="12" min="3" max="60"></div>
+      <div class="input-group"><label for="mp-opt-duration">Trecho (5 a 15s)</label><input type="number" id="mp-opt-duration" value="15" min="5" max="15"></div>
     </div>
     <div class="input-group"><label for="mp-opt-filter-type">Filtrar músicas</label>
       <select id="mp-opt-filter-type">
@@ -619,6 +680,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
         <option value="decada">Por década</option>
         <option value="idioma">Por idioma</option>
         <option value="tag">Por playlist/tag</option>
+        <option value="pacote">Por pacote (DLC)</option>
       </select>
     </div>
     <div class="input-group" id="mp-group-subcategory" style="display:none">
@@ -674,11 +736,11 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v2.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v2.3 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.2";
+const APP_VERSION = "2.3";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
  {
   "id": "1",
@@ -1415,16 +1477,16 @@ function lerLS(chave, padrao){
 function salvarLS(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify(valor)); }catch(e){ toast("Não consegui salvar (armazenamento cheio?).","error"); } }
 
 const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted:false,
-  coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, scoring:true, autoAdvance:5,
-  preset:"normal", mode:"alternativas", rounds:10, duration:12, replays:3, autoplay:true,
+  coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
+  preset:"normal", mode:"alternativas", rounds:10, duration:15, replays:3, autoplay:true,
   filterType:"tudo", filterValues:[] };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 15s, capa visível, dica de gênero e ouvir de novo sem limite. 😌",
           duration:15, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99 },
-  normal:{ rotulo:"Normal", desc:"Trecho de 12s, capa borrada que revela ao responder, dica de gênero e até 3 replays. 🎵",
-          duration:12, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3 },
-  hardcore:{ rotulo:"Hardcore", desc:"Trecho de 6s, sem capa, sem dica de gênero e só uma ouvida. 🔥",
-          duration:6, coverMode:"none", blurLevel:"hard", genreHint:false, replays:0 },
+  normal:{ rotulo:"Normal", desc:"Trecho de 10s, capa borrada que revela ao responder, dica de gênero e até 3 replays. 🎵",
+          duration:10, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3 },
+  hardcore:{ rotulo:"Hardcore", desc:"Trecho de 5s, sem capa, sem dica de gênero e só uma ouvida. 🔥",
+          duration:5, coverMode:"none", blurLevel:"hard", genreHint:false, replays:0 },
   personalizado:{ rotulo:"Personalizado", desc:"Você ajusta cada detalhe do seu jeito. 🎛️" }
 };
 const COVER_MODES=["visible","blur-reveal","blur-always","none"];
@@ -1445,8 +1507,12 @@ function normalizarSettings(bruto){
      (inclusive Manual=0) mantém; só quem nunca configurou nasce com 5s. */
   s.autoAdvance=(bruto&&"autoAdvance" in bruto)
     ? Math.min(10,Math.max(0,parseInt(bruto.autoAdvance)||0)) : 5;
+  /* Duração do trecho (v2.3): faixa de 5 a 15s, padrão 15s.
+     Valor salvo dentro da faixa é mantido; fora dela, é trazido para dentro. */
+  s.duration=limitarDuracao(bruto&&"duration" in bruto ? bruto.duration : 15);
   return s;
 }
+function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(15,Math.max(5,n)):15; }
 function classeCapa(revelado){
   const modo=COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal";
   const nivel=settings.blurLevel==="soft"?"-soft":settings.blurLevel==="hard"?"-hard":"";
@@ -1476,37 +1542,226 @@ function normalizarMusica(m, indice){
     titulo, artista, genero:String(m.genero||m.genre||"Mix").trim()||"Mix",
     ano, idioma:String(m.idioma||m.language||"").trim(), tags,
     provedor, audio_url:link, inicio_segundos:Math.max(0,parseInt(m.inicio_segundos??m.inicio??0)||0),
-    imagem_capa:String(m.imagem_capa||m.capa||"").trim(), opcoes_erradas:erradas };
+    imagem_capa:String(m.imagem_capa||m.capa||"").trim(), opcoes_erradas:erradas,
+    pacotes:Array.isArray(m.pacotes)?[...new Set(m.pacotes.map(String).filter(Boolean))]:[],
+    problema:m.problema?{motivo:String(m.problema.motivo||m.problema||"link quebrado"),
+      em:m.problema.em||null}:null };
 }
 function chaveDuplicada(m){
   return (m.provedor==="youtube" ? "yt:"+(extrairYoutubeId(m.audio_url)||m.audio_url) : "mp3:"+m.audio_url)
        + "|" + normalizarTexto(m.titulo+" "+m.artista);
 }
 
-let bancoDeMusicas, perfis, gameConfig, perfilAtual=null, settings={...SETTINGS_PADRAO};
+/* ================= PACOTES DE MÚSICAS (DLC) + INDEXEDDB (v2.3) =================
+   Biblioteca = pacotes (metadados) + músicas vinculadas a 1+ pacotes.
+   A biblioteca vive no IndexedDB (localStorage estoura com vários pacotes:
+   ~350-500 bytes/música em JSON => 2.000 músicas ≈ 0,8-1 MB só de texto,
+   e o teto do localStorage é ~5 MB dividido com perfis/fotos).
+   Perfis/configurações continuam no localStorage. Sem IndexedDB, cai para
+   o localStorage com aviso. Modelo pronto para a sincronização futura:
+   pacote tem id estável, versão, autor e datas (ver SINCRONIZACAO.md). */
+const PACOTE_PADRAO_ID="pacote-padrao", PACOTE_MANUAL_ID="pacote-minhas-musicas";
+const LIMITE_PACOTE=500, LIMITE_IMPORTACAO=1000;
+let pacotes=[];
+let bibliotecaOrigem="localstorage"; // "indexeddb" | "localstorage"
+function pacotePadrao(){ return {id:PACOTE_PADRAO_ID,nome:"Pacote padrão",descricao:"As 30 músicas que já vêm com o SongGuess.",
+  autor:"SongGuess",versao:"1",capa:"",origem:"padrao",ativo:true,
+  criadoEm:null,importadoEm:null}; }
+function pacoteManual(){ return {id:PACOTE_MANUAL_ID,nome:"Minhas músicas",descricao:"Músicas cadastradas ou importadas avulsas neste aparelho.",
+  autor:"",versao:"1",capa:"",origem:"manual",ativo:true,criadoEm:null,importadoEm:null}; }
+function slugPacote(nome){ return "pacote-"+(normalizarTexto(nome).replace(/ /g,"-")||"avulso")+"-"+Math.random().toString(36).slice(2,7); }
+function normalizarPacote(bruto, origemPadrao){
+  const b=bruto||{};
+  return { id:String(b.id||slugPacote(b.nome||b.name||"pacote")),
+    nome:String(b.nome||b.name||"Pacote sem nome").trim()||"Pacote sem nome",
+    descricao:String(b.descricao||b.description||"").trim(),
+    autor:String(b.autor||b.author||b.fonte||"").trim(),
+    versao:String(b.versao||b.version||"1"),
+    capa:String(b.capa||b.cover||b.imagem_capa||"").trim(),
+    origem:String(b.origem||origemPadrao||"importado"),
+    ativo:b.ativo!==false,
+    criadoEm:b.criadoEm||b.criado_em||null,
+    importadoEm:b.importadoEm||b.importado_em||null };
+}
+function pacotePorId(id){ return pacotes.find(p=>p.id===id)||null; }
+function garantirPacote(pacote){
+  let existente=pacotePorId(pacote.id);
+  if(!existente){ pacotes.push(pacote); existente=pacote; }
+  return existente;
+}
+function musicasDoPacote(pacoteId){ return bancoDeMusicas.filter(m=>(m.pacotes||[]).includes(pacoteId)); }
+function pacoteAtivo(id){ const p=pacotePorId(id); return !p||p.ativo!==false; }
+function musicaAtiva(m){ return !(m.pacotes&&m.pacotes.length) || m.pacotes.some(pacoteAtivo); }
+function musicaVetada(m){ return !!(perfilAtual&&Array.isArray(perfilAtual.vetos)&&perfilAtual.vetos.includes(m.id)); }
+function alternarVeto(id){
+  if(!perfilAtual){ toast("Entre com um perfil para vetar músicas. 🙂","error"); return false; }
+  if(!Array.isArray(perfilAtual.vetos)) perfilAtual.vetos=[];
+  const i=perfilAtual.vetos.indexOf(id);
+  if(i>=0) perfilAtual.vetos.splice(i,1); else perfilAtual.vetos.push(id);
+  salvarPerfis();
+  return i<0;
+}
+function musicasAtivas(){ return bancoDeMusicas.filter(m=>musicaAtiva(m)&&!musicaVetada(m)&&
+  !(m.problema&&settings.ocultarProblema!==false)); }
+function nomesPacotesDaMusica(m){
+  return (m.pacotes||[]).map(id=>{ const p=pacotePorId(id); return p?p.nome:id; });
+}
+function resumoPacote(pacoteId, lista){
+  const musicas=lista||musicasDoPacote(pacoteId);
+  const anos=musicas.map(m=>m.ano).filter(Boolean);
+  const contar=campo=>{ const c={}; musicas.forEach(m=>{ const v=m[campo]; if(v)c[v]=(c[v]||0)+1; });
+    return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([v])=>v); };
+  const decadas=[...new Set(anos.map(a=>rotuloDecada(a)))].sort();
+  return { total:musicas.length,
+    anoMin:anos.length?Math.min(...anos):null, anoMax:anos.length?Math.max(...anos):null,
+    decadas, generos:contar("genero"), idiomas:contar("idioma") };
+}
+function textoResumoPacote(r){
+  const partes=[r.total+(r.total===1?" música":" músicas")];
+  if(r.anoMin) partes.push(r.anoMin===r.anoMax?String(r.anoMin):r.anoMin+"–"+r.anoMax);
+  if(r.decadas.length) partes.push(r.decadas.join(", "));
+  if(r.generos.length) partes.push(r.generos.join(", "));
+  if(r.idiomas.length) partes.push(r.idiomas.join(", "));
+  return partes.join(" · ");
+}
+/* --- IndexedDB: stores "musicas" e "pacotes" --- */
+let idbPromise=null;
+function abrirIDB(){
+  if(idbPromise) return idbPromise;
+  idbPromise=new Promise(resolve=>{
+    if(!("indexedDB" in window)) return resolve(null);
+    let req;
+    try{ req=indexedDB.open("songguess-biblioteca",1); }catch(e){ return resolve(null); }
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains("musicas")) db.createObjectStore("musicas",{keyPath:"id"});
+      if(!db.objectStoreNames.contains("pacotes")) db.createObjectStore("pacotes",{keyPath:"id"});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>resolve(null);
+    req.onblocked=()=>resolve(null);
+  });
+  return idbPromise;
+}
+function idbTransacao(db,modo,fn){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(["musicas","pacotes"],modo);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
+    fn(tx.objectStore("musicas"),tx.objectStore("pacotes"));
+  });
+}
+async function idbLerBiblioteca(){
+  const db=await abrirIDB(); if(!db) return null;
+  try{
+    const ler=store=>new Promise((res,rej)=>{
+      const r=store.getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error);
+    });
+    const tx=db.transaction(["musicas","pacotes"],"readonly");
+    const [musicas,pacs]=await Promise.all([ler(tx.objectStore("musicas")),ler(tx.objectStore("pacotes"))]);
+    return {musicas,pacotes:pacs};
+  }catch(e){ return null; }
+}
+let salvarBancoTimer=null, salvarBancoPendente=null;
+function salvarBanco(){
+  /* Persiste a biblioteca (debounce curto). Retorna Promise para quem
+     precisa confirmar (importação/zerar/testes). */
+  if(salvarBancoPendente) return salvarBancoPendente;
+  salvarBancoPendente=new Promise(resolve=>{
+    clearTimeout(salvarBancoTimer);
+    salvarBancoTimer=setTimeout(async()=>{
+      salvarBancoPendente=null;
+      const db=await abrirIDB();
+      if(db){
+        try{
+          await idbTransacao(db,"readwrite",(sm,sp)=>{
+            sm.clear(); sp.clear();
+            bancoDeMusicas.forEach(m=>sm.put(m));
+            pacotes.forEach(p=>sp.put(p));
+          });
+          bibliotecaOrigem="indexeddb";
+          /* espelho no localStorage só se couber folgado (rede de segurança);
+             biblioteca grande fica só no IndexedDB para não estourar a cota */
+          try{
+            const json=JSON.stringify(bancoDeMusicas);
+            if(json.length<1500000) localStorage.setItem(LS.musicas,json);
+            else localStorage.removeItem(LS.musicas);
+            localStorage.setItem("songguess_pacotes",JSON.stringify(pacotes));
+          }catch(e){}
+          resolve(true); return;
+        }catch(e){ /* cai para o localStorage abaixo */ }
+      }
+      bibliotecaOrigem="localstorage";
+      try{
+        localStorage.setItem(LS.musicas,JSON.stringify(bancoDeMusicas));
+        localStorage.setItem("songguess_pacotes",JSON.stringify(pacotes));
+        resolve(true);
+      }catch(e){
+        toast("Armazenamento cheio: não consegui salvar a biblioteca. Exporte um backup e apague pacotes. ⚠️","error");
+        resolve(false);
+      }
+    },60);
+  });
+  return salvarBancoPendente;
+}
+function tamanhoBibliotecaBytes(){
+  try{ return new Blob([JSON.stringify({pacotes,musicas:bancoDeMusicas})]).size; }
+  catch(e){ return JSON.stringify(bancoDeMusicas).length; }
+}
+function formatarBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(0)+" KB";
+  return (n/1024/1024).toFixed(2).replace(".",",")+" MB";
+}
+
+let bancoDeMusicas=[], perfis, gameConfig, perfilAtual=null, settings={...SETTINGS_PADRAO};
 let adminDesbloqueado=false;
 
-function carregarDados(){
-  const musicasSalvas=lerLS(LS.musicas,null);
-  if(Array.isArray(musicasSalvas) && musicasSalvas.length){
-    bancoDeMusicas=musicasSalvas.map(normalizarMusica).filter(Boolean);
-    // completa ano/idioma/tags das músicas padrão antigas sem apagar edições do usuário
-    const padraoPorId={}; BANCO_PADRAO.forEach(m=>padraoPorId[m.id]=m);
-    bancoDeMusicas.forEach(m=>{
-      const p=padraoPorId[m.id];
-      if(p && normalizarTexto(m.titulo)===normalizarTexto(p.titulo)){
-        if(!m.ano) m.ano=p.ano;
-        if(!m.idioma) m.idioma=p.idioma;
-        if(!m.tags.length) m.tags=[...p.tags];
-      }
-    });
-    if(!bancoDeMusicas.length) bancoDeMusicas=BANCO_PADRAO.map(m=>normalizarMusica(m));
+async function carregarDados(){
+  /* 1) biblioteca: IndexedDB primeiro; senão migra do localStorage (2.2) */
+  const doIDB=await idbLerBiblioteca();
+  if(doIDB && (doIDB.musicas.length||doIDB.pacotes.length)){
+    bibliotecaOrigem="indexeddb";
+    pacotes=doIDB.pacotes.map(p=>normalizarPacote(p));
+    bancoDeMusicas=doIDB.musicas.map(normalizarMusica).filter(Boolean);
   } else {
-    bancoDeMusicas=BANCO_PADRAO.map(m=>normalizarMusica(m));
+    const musicasSalvas=lerLS(LS.musicas,null);
+    const pacotesSalvos=lerLS("songguess_pacotes",null);
+    if(Array.isArray(pacotesSalvos)&&pacotesSalvos.length)
+      pacotes=pacotesSalvos.map(p=>normalizarPacote(p));
+    if(Array.isArray(musicasSalvas) && musicasSalvas.length){
+      bancoDeMusicas=musicasSalvas.map(normalizarMusica).filter(Boolean);
+      const padraoPorId={}; BANCO_PADRAO.forEach(m=>padraoPorId[m.id]=m);
+      bancoDeMusicas.forEach(m=>{
+        const p=padraoPorId[m.id];
+        if(p && normalizarTexto(m.titulo)===normalizarTexto(p.titulo)){
+          if(!m.ano) m.ano=p.ano;
+          if(!m.idioma) m.idioma=p.idioma;
+          if(!m.tags.length) m.tags=[...p.tags];
+          if(!m.pacotes.length) m.pacotes=[PACOTE_PADRAO_ID];
+        } else if(!m.pacotes.length){
+          m.pacotes=[PACOTE_MANUAL_ID];
+        }
+      });
+    }
+    if(!bancoDeMusicas.length){
+      bancoDeMusicas=BANCO_PADRAO.map(m=>{ const n=normalizarMusica(m); n.pacotes=[PACOTE_PADRAO_ID]; return n; });
+    }
   }
+  /* garante metadados de todos os pacotes citados pelas músicas */
+  if(bancoDeMusicas.some(m=>(m.pacotes||[]).includes(PACOTE_PADRAO_ID))) garantirPacote(pacotePadrao());
+  if(bancoDeMusicas.some(m=>(m.pacotes||[]).includes(PACOTE_MANUAL_ID))) garantirPacote(pacoteManual());
+  bancoDeMusicas.forEach(m=>{
+    if(!m.pacotes||!m.pacotes.length) m.pacotes=[PACOTE_MANUAL_ID];
+    m.pacotes.forEach(id=>{ if(!pacotePorId(id))
+      pacotes.push(normalizarPacote({id,nome:id},"importado")); });
+  });
+  if(!pacotes.length) pacotes=[pacotePadrao()];
   perfis=lerLS(LS.perfis,{})||{};
   Object.values(perfis).forEach(p=>{
     p.desbloqueios=Array.isArray(p.desbloqueios)?p.desbloqueios:[];
+    p.vetos=Array.isArray(p.vetos)?p.vetos:[];
     p.partidasJogadas=p.partidasJogadas||0;
     p.avatar=p.avatar||"";
     p.settings=normalizarSettings({...(lerLS(LS.settings,{})||{}), ...(p.settings||{})});
@@ -1516,12 +1771,11 @@ function carregarDados(){
   if(!Array.isArray(gameConfig.achievements) || !gameConfig.achievements.length)
     gameConfig.achievements=[{id:"a1",nome:"Mestre da Precisão",tipo:"consecutive",target:10,img:"https://cdn-icons-png.flaticon.com/512/3113/3113054.png"}];
   salvarLS(LS.schema,SCHEMA_VERSION);
-  salvarBanco(); salvarPerfis(); salvarConfig();
+  await salvarBanco(); salvarPerfis(); salvarConfig();
   const nomeAtual=lerLS(LS.perfilAtual,null);
   if(nomeAtual && perfis[nomeAtual]) selecionarPerfil(nomeAtual,false);
   else aplicarTema(settings.theme);
 }
-function salvarBanco(){ salvarLS(LS.musicas,bancoDeMusicas); }
 function salvarPerfis(){ salvarLS(LS.perfis,perfis); }
 function salvarConfig(){ salvarLS(LS.config,gameConfig); }
 function salvarSettings(){
@@ -1549,7 +1803,7 @@ function mudarTela(id){
   if(id==="screen-setup") prepararSetup();
   if(id==="screen-settings") prepararSettings();
   if(id==="screen-profile") prepararPerfil();
-  if(id==="screen-admin"){ renderizarListaAdmin(); renderizarAdminConfig(); }
+  if(id==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); renderizarAdminConfig(); }
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>mudarTela(b.dataset.go)));
 function aplicarTema(tema){
@@ -1638,7 +1892,12 @@ $("btn-home-admin").addEventListener("click",()=>abrirAdmin());
 /* ================= PREPARAÇÃO (SINGLE PLAYER) ================= */
 function valoresFiltro(tipo){
   const vals=new Set();
-  bancoDeMusicas.forEach(m=>{
+  if(tipo==="pacote"){
+    pacotes.filter(p=>p.ativo!==false && musicasDoPacote(p.id).length)
+      .forEach(p=>vals.add(p.id));
+    return [...vals];
+  }
+  musicasAtivas().forEach(m=>{
     if(tipo==="genero"&&m.genero) vals.add(m.genero);
     if(tipo==="artista"&&m.artista) vals.add(m.artista);
     if(tipo==="decada"&&m.ano) vals.add(rotuloDecada(m.ano));
@@ -1648,7 +1907,9 @@ function valoresFiltro(tipo){
   return [...vals].sort((a,b)=>a.localeCompare(b,"pt-BR"));
 }
 function musicaPassaFiltro(m,tipo,selecionados){
+  if(!musicaAtiva(m)) return false;
   if(tipo==="tudo"||!selecionados.length) return true;
+  if(tipo==="pacote") return (m.pacotes||[]).some(id=>selecionados.includes(id));
   if(tipo==="genero") return selecionados.includes(m.genero);
   if(tipo==="artista") return selecionados.includes(m.artista);
   if(tipo==="decada") return m.ano && selecionados.includes(rotuloDecada(m.ano));
@@ -1658,8 +1919,10 @@ function musicaPassaFiltro(m,tipo,selecionados){
 }
 function rotuloFiltro(tipo,selecionados){
   if(tipo==="tudo"||!selecionados.length) return "Tudo misturado";
-  const nomes={genero:"Gênero",artista:"Artista",decada:"Década",idioma:"Idioma",tag:"Playlist"};
-  return (nomes[tipo]||tipo)+": "+selecionados.join(", ");
+  const nomes={genero:"Gênero",artista:"Artista",decada:"Década",idioma:"Idioma",tag:"Playlist",pacote:"Pacote"};
+  const rotulos=tipo==="pacote"
+    ? selecionados.map(id=>{ const p=pacotePorId(id); return p?p.nome:id; }) : selecionados;
+  return (nomes[tipo]||tipo)+": "+rotulos.join(", ");
 }
 function prepararSetup(){
   document.querySelectorAll("#preset-chips .chip").forEach(c=>
@@ -1683,7 +1946,7 @@ function atualizarSubcategorias(){
   const selecionados=new Set(settings.filterType===tipo?settings.filterValues:[]);
   valoresFiltro(tipo).forEach(v=>{
     const b=document.createElement("button"); b.className="chip"+(selecionados.has(v)?" selected":"");
-    b.textContent=v; b.dataset.valor=v;
+    b.textContent=tipo==="pacote"?((pacotePorId(v)||{}).nome||v):v; b.dataset.valor=v;
     b.onclick=()=>b.classList.toggle("selected");
     area.appendChild(b);
   });
@@ -1720,6 +1983,7 @@ function prepararSettings(){
   $("set-blur-level").value=settings.blurLevel;
   atualizarControlesCapa();
   $("set-genre-hint").checked=!!settings.genreHint;
+  $("set-hide-broken").checked=settings.ocultarProblema!==false;
   $("set-scoring").checked=!!settings.scoring;
   $("set-auto-advance").value=settings.autoAdvance??5;
   atualizarRotuloAvanco();
@@ -1749,6 +2013,7 @@ function ligarSetting(id,chave,transformar){
   });
 }
 ligarSetting("set-genre-hint","genreHint");
+ligarSetting("set-hide-broken","ocultarProblema");
 ligarSetting("set-scoring","scoring"); ligarSetting("set-sfx","sfx"); ligarSetting("set-vibration","vibration");
 ligarSetting("set-blur-level","blurLevel",el=>el.value);
 function atualizarControlesCapa(){
@@ -1835,6 +2100,26 @@ function prepararPerfil(){
   $("prof-avatar").value=(perfilAtual.avatar||"").startsWith("data:")?"":(perfilAtual.avatar||"");
   $("profile-avatar-preview").innerHTML=avatarHTML(perfilAtual.nome,perfilAtual.avatar,112);
   renderizarConquistasPerfil();
+  renderizarVetosPerfil();
+}
+function renderizarVetosPerfil(){
+  const area=$("profile-veto-list"); if(!area||!perfilAtual) return;
+  const vetadas=(perfilAtual.vetos||[]).map(id=>bancoDeMusicas.find(m=>m.id===id)).filter(Boolean);
+  if(!vetadas.length){
+    area.innerHTML='<p class="small muted" style="margin:8px">Nenhuma música vetada. No reveal ou na lista do Admin, toque em 🚫 para vetar.</p>';
+    return;
+  }
+  area.innerHTML="";
+  vetadas.forEach(m=>{
+    const item=document.createElement("div"); item.className="song-item";
+    item.innerHTML='<div class="info"><b>'+esc(m.titulo)+'</b> — '+esc(m.artista)+
+      '<br><small class="muted">📦 '+esc(nomesPacotesDaMusica(m).join(", ")||"—")+'</small></div>';
+    const btn=document.createElement("button"); btn.className="btn-action";
+    btn.textContent="↩️ Desvetar";
+    btn.onclick=()=>{ alternarVeto(m.id); renderizarVetosPerfil();
+      toast("“"+m.titulo+"” voltou ao seu sorteio. 🎵","success"); };
+    item.appendChild(btn); area.appendChild(item);
+  });
 }
 $("prof-avatar-file").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -1928,9 +2213,16 @@ const sfxWrong=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short
 function onYouTubeIframeAPIReady(){
   ytPlayer=new YT.Player("youtube-player",{height:"1",width:"1",
     playerVars:{autoplay:0,controls:0,playsinline:1,rel:0},
-    events:{onReady:()=>{ ytPronto=true; aplicarVolume(); }}});
+    events:{onReady:()=>{ ytPronto=true; aplicarVolume(); },
+            onStateChange:e=>{ if(e.data===1) audioMotor._comecou(); },
+            onError:e=>{ audioMotor._erro("vídeo indisponível no YouTube (erro "+e.data+")"); }}});
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
+mp3Player.addEventListener("error",()=>{
+  if(audioMotor.musica&&(audioMotor.musica.provedor||"youtube")==="mp3"&&audioMotor.tocando)
+    audioMotor._erro("MP3 não carregou");
+});
+mp3Player.addEventListener("playing",()=>audioMotor._comecou());
 function volumeEfetivo(){ return settings.muted?0:(settings.volume??80)/100; }
 function aplicarVolume(){
   const v=volumeEfetivo();
@@ -1947,8 +2239,26 @@ function tocarSfx(acertou){
    No reveal, chamar continuarTocando() cancela o corte e deixa a música seguir. */
 const audioMotor={
   musica:null, timer:null, tocando:false, restante:0, inicioEm:0, duracao:0, aoTerminar:null, livre:false,
+  aoErro:null, _comecouFlag:false, _watchdog:null, _erroDisparado:false,
+  _comecou(){ this._comecouFlag=true; clearTimeout(this._watchdog); },
+  _erro(motivo){
+    if(this._erroDisparado||!this.musica) return;
+    this._erroDisparado=true;
+    clearTimeout(this._watchdog);
+    const m=this.musica;
+    this.parar();
+    const salva=bancoDeMusicas.find(x=>x.id===m.id);
+    if(salva&&!salva.problema){
+      salva.problema={motivo,em:new Date().toISOString()};
+      salvarBanco();
+    }
+    toast("⚠️ Link quebrado: “"+m.titulo+"” não tocou ("+motivo+"). Marcada com problema e pulando, sem contar como erro seu.",
+      "error");
+    if(this.aoErro) this.aoErro(m,motivo);
+  },
   preparar(musica){
     this.parar(); this.musica=musica; this.livre=false;
+    this._comecouFlag=false; this._erroDisparado=false;
     if((musica.provedor||"youtube")==="mp3"){
       mp3Player.src=musica.audio_url;
       try{ mp3Player.currentTime=musica.inicio_segundos||0; }catch(e){}
@@ -1969,7 +2279,8 @@ const audioMotor={
       if((m.provedor||"youtube")==="mp3"){
         if(Math.abs(mp3Player.currentTime-(m.inicio_segundos||0))>1.5 && this.restante>=this.duracao)
           mp3Player.currentTime=m.inicio_segundos||0;
-        const p=mp3Player.play(); if(p) p.catch(()=>{});
+        const p=mp3Player.play();
+        if(p) p.then(()=>this._comecou()).catch(()=>this._erro("MP3 não carregou"));
       } else {
         if(!ytPlayer||!ytPlayer.playVideo) return false;
         if(this.restante>=this.duracao) ytPlayer.seekTo(m.inicio_segundos||0,true);
@@ -1977,6 +2288,14 @@ const audioMotor={
       }
     }catch(e){ return false; }
     this.tocando=true; this.inicioEm=performance.now();
+    /* watchdog: se nada começar a tocar em 8s, é link quebrado */
+    clearTimeout(this._watchdog);
+    if(!this._comecouFlag&&!this.livre){
+      this._watchdog=setTimeout(()=>{
+        if(this.tocando&&!this._comecouFlag&&!this.livre)
+          this._erro("o áudio não começou em 8 segundos");
+      },8000);
+    }
     clearInterval(this.timer);
     this.timer=setInterval(()=>{
       const decorrido=(performance.now()-this.inicioEm)/1000;
@@ -2019,6 +2338,7 @@ const audioMotor={
   },
   parar(){
     this._pausarMidia(); this.tocando=false; clearInterval(this.timer);
+    clearTimeout(this._watchdog);
     this.restante=0; this.livre=false;
   }
 };
@@ -2029,7 +2349,7 @@ function opcoesErradasPara(musica, banco){
   const certas=new Set([normalizarTexto(musica.titulo+" - "+musica.artista)]);
   let erradas=(musica.opcoes_erradas||[]).filter(x=>!certas.has(normalizarTexto(x)));
   if(erradas.length<3){
-    const candidatas=(banco||bancoDeMusicas).filter(m=>m.id!==musica.id)
+    const candidatas=(banco||musicasAtivas()).filter(m=>m.id!==musica.id)
       .map(m=>({m, peso:(m.genero===musica.genero?2:0)+
                         (decadaDe(m.ano)&&decadaDe(m.ano)===decadaDe(musica.ano)?1:0)+
                         (m.idioma&&m.idioma===musica.idioma?1:0)}))
@@ -2048,11 +2368,11 @@ $("btn-start").addEventListener("click",()=>{
   const tipo=$("select-category-type").value;
   const selecionados=[...document.querySelectorAll("#subcategory-chips .chip.selected")].map(c=>c.dataset.valor);
   if(tipo!=="tudo"&&!selecionados.length){ toast("Escolha pelo menos uma opção do filtro. 🙂","error"); return; }
-  const filtradas=bancoDeMusicas.filter(m=>musicaPassaFiltro(m,tipo,selecionados));
+  const filtradas=musicasAtivas().filter(m=>musicaPassaFiltro(m,tipo,selecionados));
   if(!filtradas.length){ toast("Não há músicas nesse filtro.","error"); return; }
   settings.mode=$("select-mode").value;
   settings.rounds=Math.max(1,parseInt($("input-rounds").value)||10);
-  settings.duration=Math.min(60,Math.max(3,parseInt($("input-duration").value)||12));
+  settings.duration=limitarDuracao($("input-duration").value); $("input-duration").value=settings.duration;
   settings.replays=parseInt($("select-replays").value);
   settings.scoring=$("check-scoring").checked;
   settings.autoplay=$("check-autoplay").checked;
@@ -2121,8 +2441,22 @@ function carregarRodada(){
   }
   if(settings.autoplay) setTimeout(()=>{ if(partida&&!partida.respondeu&&!partida.pausada) ouvirTrecho(); },700);
 }
+function pularRodadaProblema(){
+  if(!partida||partida.respondeu) return;
+  const idsNaPartida=new Set(partida.playlist.map(m=>m.id));
+  const substituta=shuffle(musicasAtivas().filter(m=>!idsNaPartida.has(m.id)))[0];
+  if(substituta){
+    partida.playlist[partida.rodada]=substituta;
+    carregarRodada();
+    $("status-text").textContent="Troquei por outra música — essa vale! 🎵";
+  } else {
+    partida.respondeu=true;
+    avancarRodada();
+  }
+}
 function ouvirTrecho(){
   if(!partida||partida.respondeu||partida.pausada) return;
+  audioMotor.aoErro=()=>pularRodadaProblema();
   const btnPlay=$("btn-play");
   const jaOuviu=partida.primeiraOuvidaEm>0;
   if(jaOuviu && partida.replaysUsados>=settings.replays){
@@ -2180,7 +2514,7 @@ $("input-answer").addEventListener("input",()=>{
   const box=$("answer-suggestions");
   if(q.length<2){ box.style.display="none"; return; }
   const sugestoes=[];
-  for(const m of bancoDeMusicas){
+  for(const m of musicasAtivas()){
     const txt=m.titulo+" - "+m.artista;
     if(normalizarTexto(txt).includes(q)&&!sugestoes.includes(txt)) sugestoes.push(txt);
     if(sugestoes.length>=6) break;
@@ -2273,6 +2607,7 @@ function finalizarRodada(acertou, indiceEscolhido){
     partida.contagemAvanco=setInterval(()=>{ restante--; if(restante>0) atualizar(); },1000);
     partida.timerAvanco=setTimeout(avancarRodada,auto*1000);
   }
+  $("btn-veto-reveal").textContent=musicaVetada(m)?"↩️ Desvetar esta música":"🚫 Não quero esta música";
   $("btn-next").focus({preventScroll:true});
 }
 function avancarRodada(){
@@ -2284,6 +2619,14 @@ function avancarRodada(){
   else finalizarJogo();
 }
 $("btn-next").addEventListener("click",avancarRodada);
+$("btn-veto-reveal").addEventListener("click",()=>{
+  if(!partida) return;
+  const m=partida.playlist[partida.rodada];
+  const vetou=alternarVeto(m.id);
+  $("btn-veto-reveal").textContent=vetou?"↩️ Desvetar esta música":"🚫 Não quero esta música";
+  toast(vetou?("“"+m.titulo+"” vetada para o seu perfil. 🚫")
+             :("“"+m.titulo+"” desvetada. 🎵"),"success");
+});
 function finalizarJogo(){
   audioMotor.parar();
   const acertos=partida.historico.filter(h=>h.acertou).length;
@@ -2405,28 +2748,207 @@ document.querySelectorAll("#admin-tabs .tab-btn").forEach(b=>b.addEventListener(
   document.querySelectorAll("#screen-admin .tab-content").forEach(c=>
     c.classList.toggle("active",c.id===b.dataset.aba));
 }));
+/* ================= BIBLIOTECA DE PACOTES (Admin) ================= */
+let adminPagina=0; const ADMIN_POR_PAGINA=50;
+async function atualizarMedidorArmazenamento(){
+  const el=$("storage-meter"); if(!el) return;
+  const bytes=tamanhoBibliotecaBytes();
+  const ativas=musicasAtivas().length;
+  let extra="";
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      if(est.quota) extra=" · aparelho: "+formatarBytes(est.usage||0)+" de "+formatarBytes(est.quota);
+    }
+  }catch(e){}
+  el.innerHTML="💾 <b>Biblioteca:</b> "+pacotes.length+" pacote(s) · "+bancoDeMusicas.length+
+    " música(s) ("+ativas+" ativa(s)) · ≈ "+formatarBytes(bytes)+
+    "<br><small class='muted'>Guardada no "+(bibliotecaOrigem==="indexeddb"?"IndexedDB":"localStorage (IndexedDB indisponível)")+extra+"</small>";
+}
+function renderizarBibliotecaPacotes(){
+  const area=$("pack-library"); if(!area) return;
+  atualizarMedidorArmazenamento();
+  area.innerHTML="";
+  if(!pacotes.length){
+    area.innerHTML='<p class="small muted">Nenhum pacote instalado. Importe um arquivo na aba Import/Export. 📦</p>';
+    return;
+  }
+  pacotes.forEach(pacote=>{
+    const musicas=musicasDoPacote(pacote.id);
+    const r=resumoPacote(pacote.id,musicas);
+    const card=document.createElement("div");
+    card.className="pack-card"+(pacote.ativo===false?" inactive":"");
+    card.dataset.pacoteId=pacote.id;
+    const origem={padrao:"padrão",manual:"manual",importado:"importado"}[pacote.origem]||pacote.origem;
+    card.innerHTML='<div class="pack-head">'+
+      (pacote.capa?'<img class="pack-cover" src="'+esc(pacote.capa)+'" alt="">'
+                  :'<span class="pack-cover" style="display:flex;align-items:center;justify-content:center;font-size:26px">📦</span>')+
+      '<div style="flex:1;min-width:0"><div class="pack-title">'+esc(pacote.nome)+' '+
+      (pacote.ativo===false?'<span class="badge badge-off">desativado</span>':'<span class="badge badge-pack">ativo</span>')+'</div>'+
+      '<div class="pack-meta">'+esc(textoResumoPacote(r))+'<br>Origem: '+esc(origem)+
+      (pacote.autor?' · '+esc(pacote.autor):"")+' · versão '+esc(pacote.versao)+
+      (pacote.descricao?'<br>'+esc(pacote.descricao):"")+'</div></div></div>';
+    const actions=document.createElement("div"); actions.className="pack-actions";
+    const sw=document.createElement("label"); sw.className="switch";
+    sw.innerHTML='<input type="checkbox" '+(pacote.ativo===false?"":"checked")+
+      ' aria-label="Ativar pacote '+esc(pacote.nome)+'"><span class="track"></span>';
+    sw.querySelector("input").addEventListener("change",async e=>{
+      pacote.ativo=e.target.checked;
+      await salvarBanco();
+      renderizarBibliotecaPacotes(); renderizarListaAdmin();
+      toast(pacote.ativo?("Pacote “"+pacote.nome+"” ativado. 📦")
+                        :("Pacote “"+pacote.nome+"” desativado — fora do sorteio, sem apagar. 💤"),"success");
+    });
+    const swTxt=document.createElement("span"); swTxt.className="small muted";
+    swTxt.textContent=pacote.ativo===false?"Desativado":"Ativo no jogo";
+    const btnVer=document.createElement("button"); btnVer.className="btn btn-outline btn-small";
+    btnVer.textContent="🎵 Ver músicas";
+    btnVer.onclick=()=>{
+      document.querySelector('#admin-tabs .tab-btn[data-aba="aba-playlist"]').click();
+      $("admin-pack-filter").value=pacote.id; adminPagina=0; renderizarListaAdmin();
+    };
+    const btnExport=document.createElement("button"); btnExport.className="btn btn-outline btn-small";
+    btnExport.textContent="📥 Exportar";
+    btnExport.onclick=()=>exportarPacoteJSON(pacote.id);
+    const btnRenomear=document.createElement("button"); btnRenomear.className="btn btn-outline btn-small";
+    btnRenomear.textContent="✏️ Renomear";
+    btnRenomear.onclick=()=>renomearPacote(pacote.id);
+    const btnExcluir=document.createElement("button"); btnExcluir.className="btn btn-danger btn-small";
+    btnExcluir.textContent="🗑️ Excluir pacote";
+    btnExcluir.onclick=()=>excluirPacote(pacote.id);
+    actions.append(sw,swTxt,btnVer,btnExport,btnRenomear,btnExcluir);
+    card.appendChild(actions);
+    area.appendChild(card);
+  });
+  /* filtro por pacote na lista de músicas */
+  const sel=$("admin-pack-filter");
+  if(sel){
+    const atual=sel.value;
+    sel.innerHTML='<option value="">Todos os pacotes</option>'+pacotes.map(p=>
+      '<option value="'+esc(p.id)+'">'+esc(p.nome)+' ('+musicasDoPacote(p.id).length+')</option>').join("");
+    sel.value=pacotes.some(p=>p.id===atual)?atual:"";
+  }
+}
+async function renomearPacote(id){
+  const pacote=pacotePorId(id); if(!pacote) return;
+  const html='<div class="input-group"><label for="modal-pack-name">Nome do pacote</label>'+
+    '<input type="text" id="modal-pack-name" value="'+esc(pacote.nome)+'" maxlength="80"></div>'+
+    '<div class="input-group"><label for="modal-pack-desc">Descrição</label>'+
+    '<input type="text" id="modal-pack-desc" value="'+esc(pacote.descricao||"")+'" maxlength="160"></div>';
+  const ok=await abrirModal("✏️ Editar pacote",html,[
+    {rotulo:"Salvar",valor:true},{rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+  if(!ok) return;
+  const nome=($("modal-pack-name")||{}).value?.trim();
+  if(nome) pacote.nome=nome;
+  pacote.descricao=($("modal-pack-desc")||{}).value?.trim()||"";
+  await salvarBanco(); renderizarBibliotecaPacotes();
+  toast("Pacote atualizado. 📦","success");
+}
+let ultimoPacoteExcluido=null;
+async function excluirPacote(id){
+  const pacote=pacotePorId(id); if(!pacote) return;
+  const musicas=musicasDoPacote(id);
+  const soNeste=musicas.filter(m=>(m.pacotes||[]).length<=1);
+  const ok=await abrirModal("Excluir pacote?",
+    "<p>Excluir o pacote <b>"+esc(pacote.nome)+"</b> ("+musicas.length+" música(s))?</p>"+
+    "<p class='muted'>"+soNeste.length+" música(s) só existem neste pacote e serão apagadas. "+
+    (musicas.length-soNeste.length)+" também estão em outros pacotes e continuam na biblioteca. Dá pra desfazer logo depois.</p>",
+    [{rotulo:"Excluir pacote",valor:true,classe:"btn-danger"},
+     {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+  if(!ok) return;
+  ultimoPacoteExcluido={ pacote:{...pacote},
+    musicas:JSON.parse(JSON.stringify(musicas)) };
+  bancoDeMusicas=bancoDeMusicas.filter(m=>!(m.pacotes||[]).includes(id)||(m.pacotes||[]).length>1);
+  bancoDeMusicas.forEach(m=>{ m.pacotes=(m.pacotes||[]).filter(x=>x!==id); });
+  pacotes=pacotes.filter(p=>p.id!==id);
+  await salvarBanco(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
+  toast("Pacote “"+pacote.nome+"” excluído.","success",{rotulo:"Desfazer",fn:async()=>{
+    pacotes.push(ultimoPacoteExcluido.pacote);
+    ultimoPacoteExcluido.musicas.forEach(salva=>{
+      const atual=bancoDeMusicas.find(m=>m.id===salva.id);
+      if(atual){ if(!atual.pacotes.includes(id)) atual.pacotes.push(id); }
+      else bancoDeMusicas.push(salva);
+    });
+    await salvarBanco(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
+    toast("Exclusão desfeita. ↩️","success");
+  }});
+}
+function pacoteParaExportar(pacote){
+  return { id:pacote.id, nome:pacote.nome, descricao:pacote.descricao, autor:pacote.autor,
+    versao:pacote.versao, capa:pacote.capa, origem:pacote.origem,
+    musicas:musicasDoPacote(pacote.id).map(({pacotes:_,...m})=>m) };
+}
+function exportarPacoteJSON(id){
+  const pacote=pacotePorId(id); if(!pacote) return;
+  baixarArquivo("songguess_pacote_"+normalizarTexto(pacote.nome).replace(/ /g,"-")+".json",
+    JSON.stringify({pacotes:[pacoteParaExportar(pacote)]},null,2));
+  toast("Pacote exportado. 📥","success");
+}
 function renderizarListaAdmin(){
   const busca=normalizarTexto($("admin-search").value);
-  $("admin-count").textContent=bancoDeMusicas.length;
-  const lista=bancoDeMusicas.filter(m=>!busca||
-    normalizarTexto(m.titulo+" "+m.artista+" "+m.genero+" "+m.tags.join(" ")+" "+(m.ano||"")).includes(busca));
+  const filtroPacote=$("admin-pack-filter")?$("admin-pack-filter").value:"";
+  $ ("admin-count").textContent=bancoDeMusicas.length;
+  const lista=bancoDeMusicas.filter(m=>
+    (!filtroPacote||(m.pacotes||[]).includes(filtroPacote)) &&
+    (!busca||normalizarTexto(m.titulo+" "+m.artista+" "+m.genero+" "+m.tags.join(" ")+" "+
+      (m.ano||"")+" "+nomesPacotesDaMusica(m).join(" ")).includes(busca)));
+  const totalPaginas=Math.max(1,Math.ceil(lista.length/ADMIN_POR_PAGINA));
+  if(adminPagina>=totalPaginas) adminPagina=totalPaginas-1;
+  if(adminPagina<0) adminPagina=0;
+  const pagina=lista.slice(adminPagina*ADMIN_POR_PAGINA,(adminPagina+1)*ADMIN_POR_PAGINA);
   const div=$("admin-music-list");
-  if(!lista.length){ div.innerHTML='<p class="small muted" style="margin:8px">Nenhuma música encontrada.</p>'; return; }
-  div.innerHTML="";
-  lista.forEach(m=>{
-    const item=document.createElement("div"); item.className="song-item";
-    const prov=m.provedor==="mp3"?'<span class="badge badge-mp3">MP3</span>':'<span class="badge badge-yt">YT</span>';
-    item.innerHTML='<label class="check-label" style="padding:0"><input type="checkbox" class="check-delete" value="'+esc(m.id)+'"></label>'+
-      '<div class="info"><b>'+esc(m.titulo)+"</b> — "+esc(m.artista)+" "+prov+
-      '<br><small class="muted">'+esc(m.genero)+(m.ano?" · "+m.ano:"")+(m.idioma?" · "+esc(m.idioma):"")+
-      (m.tags.length?" · "+esc(m.tags.join(", ")):"")+"</small></div>";
-    const btn=document.createElement("button"); btn.className="btn-action"; btn.textContent="✏️";
-    btn.title="Editar"; btn.onclick=()=>prepararEdicao(m.id);
-    item.appendChild(btn);
-    div.appendChild(item);
-  });
+  if(!lista.length){
+    div.innerHTML='<p class="small muted" style="margin:8px">Nenhuma música encontrada.</p>';
+  } else {
+    div.innerHTML="";
+    pagina.forEach(m=>{
+      const item=document.createElement("div"); item.className="song-item";
+      const prov=m.provedor==="mp3"?'<span class="badge badge-mp3">MP3</span>':'<span class="badge badge-yt">YT</span>';
+      item.innerHTML='<label class="check-label" style="padding:0"><input type="checkbox" class="check-delete" value="'+esc(m.id)+'"></label>'+
+        '<div class="info"><b>'+esc(m.titulo)+"</b> — "+esc(m.artista)+" "+prov+
+        '<br><small class="muted">'+esc(m.genero)+(m.ano?" · "+m.ano:"")+(m.idioma?" · "+esc(m.idioma):"")+
+        (m.tags.length?" · "+esc(m.tags.join(", ")):"")+
+        '<br>📦 '+esc(nomesPacotesDaMusica(m).join(", ")||"—")+
+        (musicaAtiva(m)?"":" · 💤 fora do jogo (pacote desativado)")+
+        (m.problema?' · <span class="status-err">⚠️ com problema: '+esc(m.problema.motivo)+'</span>':"")+
+        (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+"</small></div>";
+      const btnVeto=document.createElement("button"); btnVeto.className="btn-action";
+      btnVeto.textContent=musicaVetada(m)?"↩️":"🚫";
+      btnVeto.title=musicaVetada(m)?"Desvetar":"Não quero esta (vetar para o meu perfil)";
+      btnVeto.onclick=()=>{ const v=alternarVeto(m.id); renderizarListaAdmin();
+        toast(v?("“"+m.titulo+"” vetada para o seu perfil. 🚫"):("“"+m.titulo+"” desvetada. 🎵"),"success"); };
+      item.appendChild(btnVeto);
+      if(m.problema){
+        const btnOk=document.createElement("button"); btnOk.className="btn-action";
+        btnOk.textContent="✔️"; btnOk.title="Marcar link como funcionando de novo";
+        btnOk.onclick=async()=>{ m.problema=null; await salvarBanco(); renderizarListaAdmin();
+          toast("“"+m.titulo+"” marcada como funcionando. ✔️","success"); };
+        item.appendChild(btnOk);
+      }
+      const btn=document.createElement("button"); btn.className="btn-action"; btn.textContent="✏️";
+      btn.title="Editar"; btn.onclick=()=>prepararEdicao(m.id);
+      item.appendChild(btn);
+      div.appendChild(item);
+    });
+  }
+  const pager=$("admin-pager");
+  if(pager){
+    pager.innerHTML="";
+    if(lista.length>ADMIN_POR_PAGINA){
+      const info=document.createElement("span"); info.className="small muted";
+      info.textContent="Página "+(adminPagina+1)+" de "+totalPaginas+" · "+lista.length+" música(s)";
+      const ant=document.createElement("button"); ant.className="btn btn-outline btn-small";
+      ant.textContent="← Anterior"; ant.disabled=adminPagina===0;
+      ant.onclick=()=>{ adminPagina--; renderizarListaAdmin(); };
+      const prox=document.createElement("button"); prox.className="btn btn-outline btn-small";
+      prox.textContent="Próxima →"; prox.disabled=adminPagina>=totalPaginas-1;
+      prox.onclick=()=>{ adminPagina++; renderizarListaAdmin(); };
+      pager.append(ant,info,prox);
+    }
+  }
 }
-$("admin-search").addEventListener("input",renderizarListaAdmin);
+$("admin-search").addEventListener("input",()=>{ adminPagina=0; renderizarListaAdmin(); });
+$("admin-pack-filter").addEventListener("change",()=>{ adminPagina=0; renderizarListaAdmin(); });
 let ultimoExcluido=null;
 $("btn-admin-delete-selected").addEventListener("click",async()=>{
   const marcados=[...document.querySelectorAll(".check-delete:checked")].map(cb=>cb.value);
@@ -2437,9 +2959,9 @@ $("btn-admin-delete-selected").addEventListener("click",async()=>{
   if(!ok) return;
   ultimoExcluido=bancoDeMusicas.filter(m=>marcados.includes(m.id));
   bancoDeMusicas=bancoDeMusicas.filter(m=>!marcados.includes(m.id));
-  salvarBanco(); renderizarListaAdmin();
+  salvarBanco(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
   toast(marcados.length+" música(s) excluída(s).","success",{rotulo:"Desfazer",fn:()=>{
-    bancoDeMusicas.push(...ultimoExcluido); salvarBanco(); renderizarListaAdmin();
+    bancoDeMusicas.push(...ultimoExcluido); salvarBanco(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
     toast("Exclusão desfeita. ↩️","success");
   }});
 });
@@ -2560,9 +3082,11 @@ $("btn-save-music").addEventListener("click",async()=>{
   }
   if(obj.opcoes_erradas.length<3) obj.opcoes_erradas=opcoesErradasPara(obj);
   const idx=bancoDeMusicas.findIndex(m=>m.id===obj.id);
-  if(idx>=0){ bancoDeMusicas[idx]=obj; toast("Música atualizada! 🔄","success"); }
-  else { bancoDeMusicas.push(obj); toast("Música adicionada! 🎵","success"); }
-  salvarBanco(); limparFormularioAdmin(); renderizarListaAdmin();
+  if(idx>=0){ obj.pacotes=bancoDeMusicas[idx].pacotes; bancoDeMusicas[idx]=obj;
+    toast("Música atualizada! 🔄","success"); }
+  else { garantirPacote(pacoteManual()); obj.pacotes=[PACOTE_MANUAL_ID];
+    bancoDeMusicas.push(obj); toast("Música adicionada em “Minhas músicas”! 🎵","success"); }
+  salvarBanco(); limparFormularioAdmin(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
 });
 function renderizarAdminConfig(){
   $("admin-check-achievements").checked=!!gameConfig.achievementsEnabled;
@@ -2593,23 +3117,30 @@ $("btn-create-achievement").addEventListener("click",()=>{
 });
 $("btn-reset-bank").addEventListener("click",async()=>{
   const ok=await abrirModal("Restaurar banco padrão?",
-    "<p>Substituir as <b>"+bancoDeMusicas.length+"</b> músicas atuais pelas 30 padrão? "+
-    "Exporte um backup antes se quiser guardar as suas.</p>",
+    "<p>Substituir a biblioteca atual ("+pacotes.length+" pacote(s), <b>"+bancoDeMusicas.length+
+    "</b> música(s)) pelo pacote padrão de 30 músicas? "+
+    "Exporte um backup antes se quiser guardar os seus pacotes.</p>",
     [{rotulo:"Restaurar padrão",valor:true},{rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
   if(!ok) return;
-  bancoDeMusicas=BANCO_PADRAO.map(m=>normalizarMusica(m));
-  salvarBanco(); renderizarListaAdmin(); toast("Banco padrão restaurado. ↩️","success");
+  restaurarBibliotecaPadrao();
+  salvarBanco(); renderizarBibliotecaPacotes(); renderizarListaAdmin();
+  toast("Pacote padrão restaurado. ↩️","success");
 });
 
 /* ================= IMPORT / EXPORT ================= */
+function restaurarBibliotecaPadrao(){
+  pacotes=[pacotePadrao()];
+  bancoDeMusicas=BANCO_PADRAO.map(m=>{ const n=normalizarMusica(m); n.pacotes=[PACOTE_PADRAO_ID]; return n; });
+}
 function exportarMusicasJSON(){
-  baixarArquivo("songguess_musicas.json",JSON.stringify(bancoDeMusicas,null,2));
-  toast("JSON exportado. 📥","success");
+  baixarArquivo("songguess_pacotes.json",
+    JSON.stringify({pacotes:pacotes.map(pacoteParaExportar)},null,2));
+  toast("Pacotes exportados em JSON. 📥","success");
 }
 function celulaCSV(v){ return String(v??"").replace(/;/g,",").replace(/\n/g," "); }
 function exportarMusicasCSV(){
-  const cab="id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3";
-  const linhas=bancoDeMusicas.map(m=>[m.id,m.titulo,m.artista,m.genero,m.ano||"",m.idioma,
+  const cab="pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3";
+  const linhas=bancoDeMusicas.map(m=>[nomesPacotesDaMusica(m)[0]||"",m.id,m.titulo,m.artista,m.genero,m.ano||"",m.idioma,
     m.tags.join(","),m.provedor,m.audio_url,m.inicio_segundos,m.imagem_capa,
     m.opcoes_erradas[0]||"",m.opcoes_erradas[1]||"",m.opcoes_erradas[2]||""].map(celulaCSV).join(";"));
   baixarArquivo("songguess_musicas.csv","﻿"+cab+"\n"+linhas.join("\n"),"text/csv;charset=utf-8");
@@ -2621,49 +3152,365 @@ $("btn-export-config").addEventListener("click",()=>{
   baixarArquivo("songguess_regras.json",JSON.stringify(gameConfig,null,2));
   toast("Regras exportadas. 📥","success");
 });
-function analisarImportacao(brutas){
-  const validas=[], erros=[], duplicadas=[];
-  const chavesExistentes=new Set(bancoDeMusicas.map(chaveDuplicada));
-  const chavesNovas=new Set();
-  brutas.forEach((bruta,i)=>{
-    const m=normalizarMusica(bruta,i);
-    if(!m){ erros.push("Item "+(i+1)+": faltou título, artista ou link."); return; }
-    const chave=chaveDuplicada(m);
-    if(chavesExistentes.has(chave)||chavesNovas.has(chave)){
-      duplicadas.push(m.titulo+" — "+m.artista); return;
-    }
-    chavesNovas.add(chave); validas.push(m);
+/* ---------- Importação de pacotes DLC (v2.3) ----------
+   Limites: cada pacote até 500 músicas; uma importação até 1.000 no total.
+   Duplicada (mesmo vídeo/link + título/artista) não cria cópia: a música
+   existente ganha o vínculo com o novo pacote, e a prévia avisa onde ela
+   já está. */
+let importacaoAtual=null; // {pacotes:[{meta,itens:[{musica,status,detalhe,selecionada}]}], cancelada}
+function pacotesDoJSON(obj, nomeArquivo){
+  if(obj && Array.isArray(obj.pacotes))
+    return obj.pacotes.map(p=>({ meta:p, musicas:Array.isArray(p.musicas)?p.musicas:(p.songs||[]) }));
+  if(obj && obj.pacote && Array.isArray(obj.musicas))
+    return [{meta:obj.pacote, musicas:obj.musicas}];
+  const brutas=Array.isArray(obj)?obj:(obj&&(obj.musicas||obj.songs)||[]);
+  if(!brutas.length) return [];
+  const nome=(nomeArquivo||"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+  return [{ meta:{nome:nome?("Pacote "+nome):"Pacote importado",
+                   descricao:"Importado de arquivo no formato antigo (sem pacotes).",
+                   origem:"importado"}, musicas:brutas }];
+}
+function pacotesDoCSV(texto, nomeArquivo){
+  const linhas=String(texto).replace(/^﻿/,"").split(/\r?\n/).filter(l=>l.trim().length);
+  if(linhas.length<2) return [];
+  const cab=linhas[0].split(";").map(c=>normalizarTexto(c).replace(/ /g,"_"));
+  const grupos=new Map();
+  const nomeArquivoLimpo=(nomeArquivo||"").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+  linhas.slice(1).forEach(linha=>{
+    const cols=linha.split(";");
+    const obj={};
+    cab.forEach((nome,i)=>{ obj[nome]=(cols[i]||"").trim(); });
+    obj.opcoes_erradas=[obj.erro1,obj.erro2,obj.erro3].filter(Boolean);
+    const nomePacote=(obj.pacote||obj.pacote_nome||"").trim() ||
+      (nomeArquivoLimpo?("Pacote "+nomeArquivoLimpo):"Pacote importado");
+    if(!grupos.has(nomePacote))
+      grupos.set(nomePacote,{meta:{nome:nomePacote,origem:"importado",
+        descricao:"Importado de CSV."},musicas:[]});
+    grupos.get(nomePacote).musicas.push(obj);
   });
-  return {validas,erros,duplicadas};
+  return [...grupos.values()];
 }
-async function previaImportacao(brutas, formato){
-  if(!Array.isArray(brutas)||!brutas.length){
-    toast("Nenhuma música encontrada nesse arquivo.","error"); return;
+function analisarCSV(texto){ // compat: lista achatada
+  return pacotesDoCSV(texto,"").flatMap(p=>p.musicas);
+}
+const proximoFrame=()=>new Promise(r=>setTimeout(r,0));
+async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
+  const total=pacotesBrutos.reduce((s,p)=>s+(p.musicas?p.musicas.length:0),0);
+  if(!total){ toast("Nenhuma música encontrada nesse arquivo.","error"); return; }
+  if(total>LIMITE_IMPORTACAO){
+    await abrirModal("Arquivo grande demais 📦",
+      "<p>Esse arquivo tem <b>"+total.toLocaleString("pt-BR")+" músicas</b>, e o limite é "+
+      "<b>"+LIMITE_IMPORTACAO.toLocaleString("pt-BR")+" por importação</b> (cada pacote, no máximo "+
+      LIMITE_PACOTE+").</p><p>Divida o arquivo em partes menores e importe uma de cada vez — "+
+      "os pacotes vão se somando na biblioteca. 🙂</p>",
+      [{rotulo:"Entendi",valor:true}]);
+    return;
   }
-  const {validas,erros,duplicadas}=analisarImportacao(brutas);
-  const lista=(titulo,itens)=>itens.length
-    ? "<p><b>"+titulo+" ("+itens.length+"):</b></p><ul>"+
-      itens.slice(0,12).map(x=>"<li>"+esc(x)+"</li>").join("")+
-      (itens.length>12?"<li>… e mais "+(itens.length-12)+"</li>":"")+"</ul>" : "";
-  const html='<div class="import-report">'+
-    "<p>Arquivo "+formato+" com <b>"+brutas.length+"</b> item(ns). Banco atual: <b>"+bancoDeMusicas.length+"</b> músicas.</p>"+
-    lista("✅ Entram como novas",validas.map(m=>m.titulo+" — "+m.artista))+
-    lista("♻️ Duplicadas (ignoradas ao adicionar)",duplicadas)+
-    lista("⚠️ Com erro (ignoradas)",erros)+
-    "<p class='muted'>Adicionar mantém seu banco e soma as novas. Substituir troca o banco inteiro pelas válidas do arquivo.</p></div>";
-  const escolha=await abrirModal("Prévia da importação",html,[
-    {rotulo:"➕ Adicionar "+validas.length+" nova(s)",valor:"adicionar"},
-    {rotulo:"🔁 Substituir banco ("+validas.length+")",valor:"substituir",classe:"btn-outline"},
-    {rotulo:"Cancelar",valor:null,classe:"btn-outline"}]);
-  if(!escolha) return;
-  if(!validas.length){ toast("Nada válido para importar.","error"); return; }
-  validas.forEach(m=>{ if(m.opcoes_erradas.length<3)
-    m.opcoes_erradas=opcoesErradasPara(m,[...bancoDeMusicas,...validas]); });
-  if(escolha==="adicionar") bancoDeMusicas.push(...validas);
-  else bancoDeMusicas=validas;
-  salvarBanco(); renderizarListaAdmin();
-  toast("Importação concluída: "+validas.length+" música(s). 🎵","success");
+  importacaoAtual={ pacotes:[], cancelada:false, formato, nomeArquivo };
+  mudarTela("screen-import-preview");
+  $("import-packs").innerHTML="";
+  $("import-actions").style.display="none";
+  $("import-progress-wrap").style.display="block";
+  $("import-summary").textContent="Analisando "+total+" música(s) de "+nomeArquivo+"…";
+  const existentes=new Map(); // chave -> música existente
+  bancoDeMusicas.forEach(m=>existentes.set(chaveDuplicada(m),m));
+  const vistasNoArquivo=new Map(); // chave -> {pacoteNome, musica}
+  let processadas=0;
+  for(const bruto of pacotesBrutos){
+    if(importacaoAtual.cancelada) break;
+    const meta=normalizarPacote(bruto.meta,"importado");
+    const itens=[];
+    const musicasBrutas=bruto.musicas||[];
+    for(let i=0;i<musicasBrutas.length;i++){
+      if(importacaoAtual.cancelada) break;
+      const m=normalizarMusica(musicasBrutas[i],i);
+      if(!m){
+        itens.push({musica:null,bruta:musicasBrutas[i],status:"erro",
+          detalhe:"Faltou título, artista ou link.",selecionada:false});
+      } else {
+        const chave=chaveDuplicada(m);
+        if(existentes.has(chave)){
+          const existente=existentes.get(chave);
+          itens.push({musica:m,status:"duplicada",existenteId:existente.id,
+            detalhe:"Já existe em: "+(nomesPacotesDaMusica(existente).join(", ")||"biblioteca")+
+              " — importar só vincula ao pacote, sem duplicar.",
+            selecionada:true});
+        } else if(vistasNoArquivo.has(chave)){
+          const vista=vistasNoArquivo.get(chave);
+          itens.push({musica:m,status:"duplicada",existenteId:vista.musica.id,
+            detalhe:"Repetida neste arquivo (pacote “"+vista.pacoteNome+"”) — vincula sem duplicar.",
+            selecionada:true});
+        } else {
+          vistasNoArquivo.set(chave,{pacoteNome:meta.nome,musica:m});
+          itens.push({musica:m,status:"nova",detalhe:"",selecionada:true});
+        }
+      }
+      processadas++;
+      if(processadas%100===0){
+        $("import-progress-fill").style.width=Math.round(processadas/total*100)+"%";
+        $("import-progress-text").textContent="Analisando… "+processadas+" de "+total;
+        await proximoFrame();
+      }
+    }
+    importacaoAtual.pacotes.push({ meta, itens,
+      selecionado:musicasBrutas.length<=LIMITE_PACOTE,
+      expandido:false, mostrar:50, busca:"",
+      acimaDoLimite:musicasBrutas.length>LIMITE_PACOTE });
+  }
+  if(importacaoAtual.cancelada){
+    importacaoAtual=null; mudarTela("screen-admin");
+    toast("Importação cancelada."); return;
+  }
+  /* diff de atualização: pacote com mesmo id já instalado */
+  const camposDiff=["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url"];
+  importacaoAtual.pacotes.forEach(pac=>{
+    const instalado=pacotePorId(pac.meta.id);
+    pac.jaExiste=!!instalado; pac.atualizar=true;
+    if(!instalado){ pac.diff=null; return; }
+    const doArquivo=new Set(pac.itens.filter(i=>i.musica).map(i=>chaveDuplicada(i.musica)));
+    const removidas=musicasDoPacote(instalado.id).filter(m=>!doArquivo.has(chaveDuplicada(m)));
+    const alteradas=[];
+    pac.itens.forEach(it=>{
+      if(it.status!=="duplicada"||!it.existenteId) return;
+      const atual=bancoDeMusicas.find(m=>m.id===it.existenteId);
+      if(!atual||!atual.pacotes.includes(instalado.id)) return;
+      if(camposDiff.some(c=>String(atual[c]??"")!==String(it.musica[c]??""))){
+        it.alterada=true; alteradas.push(it);
+        it.detalhe="Alterada nesta versão do pacote — aplicar a atualização troca os dados dela.";
+      }
+    });
+    pac.diff={novas:pac.itens.filter(i=>i.status==="nova"),removidas,alteradas};
+  });
+  $("import-progress-wrap").style.display="none";
+  $("import-actions").style.display="block";
+  renderizarPreviaImportacao();
 }
+function contagensPacotePrevia(pacote){
+  const c={novas:0,duplicadas:0,erros:0,selecionadas:0};
+  pacote.itens.forEach(i=>{
+    if(i.status==="nova")c.novas++; else if(i.status==="duplicada")c.duplicadas++; else c.erros++;
+    if(i.selecionada&&i.status!=="erro")c.selecionadas++;
+  });
+  return c;
+}
+function renderizarPreviaImportacao(){
+  if(!importacaoAtual) return;
+  const totalItens=importacaoAtual.pacotes.reduce((s,p)=>s+p.itens.length,0);
+  const totalSel=importacaoAtual.pacotes.filter(p=>p.selecionado)
+    .reduce((s,p)=>s+contagensPacotePrevia(p).selecionadas,0);
+  $("import-summary").innerHTML="Arquivo <b>"+esc(importacaoAtual.nomeArquivo)+"</b> ("+
+    importacaoAtual.formato+"): <b>"+importacaoAtual.pacotes.length+" pacote(s)</b>, "+
+    totalItens+" música(s). Escolha os pacotes e, dentro de cada um, as músicas. "+
+    "Limites: "+LIMITE_PACOTE+" por pacote, "+LIMITE_IMPORTACAO.toLocaleString("pt-BR")+" por importação.";
+  $("btn-import-apply").textContent="📥 Importar selecionados ("+totalSel+" música(s))";
+  $("btn-import-apply").disabled=totalSel===0;
+  const area=$("import-packs"); area.innerHTML="";
+  importacaoAtual.pacotes.forEach((pacote,pi)=>{
+    const c=contagensPacotePrevia(pacote);
+    const validas=pacote.itens.filter(i=>i.musica).map(i=>i.musica);
+    const r=resumoPacote(null,validas);
+    const jaExiste=pacotePorId(pacote.meta.id);
+    const card=document.createElement("div");
+    card.className="pack-card"+(pacote.selecionado?"":" inactive");
+    card.dataset.packIndex=pi;
+    card.innerHTML='<div class="pack-head">'+
+      (pacote.meta.capa?'<img class="pack-cover" src="'+esc(pacote.meta.capa)+'" alt="">'
+        :'<span class="pack-cover" style="display:flex;align-items:center;justify-content:center;font-size:26px">📦</span>')+
+      '<div style="flex:1;min-width:0"><div class="pack-title">'+esc(pacote.meta.nome)+'</div>'+
+      '<div class="pack-meta">'+esc(textoResumoPacote(r))+
+      (pacote.meta.autor?'<br>Autor/fonte: '+esc(pacote.meta.autor):"")+
+      ' · versão '+esc(pacote.meta.versao)+
+      (jaExiste?'<br>♻️ Já existe na biblioteca (versão '+esc(jaExiste.versao)+' → arquivo: '+esc(pacote.meta.versao)+')':"")+
+      (pacote.diff?'<br>🔄 Atualização: <b>'+pacote.diff.novas.length+' nova(s)</b> · <b>'+
+        pacote.diff.alteradas.length+' alterada(s)</b> · <b>'+pacote.diff.removidas.length+
+        ' removida(s)</b>'+
+        (pacote.diff.novas.length?'<br><small>➕ Novas: '+esc(pacote.diff.novas.slice(0,12).map(i=>i.musica.titulo).join(", "))+
+          (pacote.diff.novas.length>12?" … e mais "+(pacote.diff.novas.length-12):"")+'</small>':"")+
+        (pacote.diff.alteradas.length?'<br><small>✏️ Alteradas: '+esc(pacote.diff.alteradas.slice(0,12).map(i=>i.musica.titulo).join(", "))+'</small>':"")+
+        (pacote.diff.removidas.length?'<br><small>➖ Saem do pacote: '+esc(pacote.diff.removidas.slice(0,12).map(m=>m.titulo).join(", "))+
+          (pacote.diff.removidas.length>12?" … e mais "+(pacote.diff.removidas.length-12):"")+
+          ' (se estiverem só neste pacote, saem da biblioteca)</small>':""):"")+
+      '<br>✅ '+c.novas+' nova(s) · ♻️ '+c.duplicadas+' duplicada(s) · ⚠️ '+c.erros+' com erro'+
+      (pacote.acimaDoLimite?'<br><span class="status-err">⛔ Pacote com '+pacote.itens.length+
+        ' músicas: passa do limite de '+LIMITE_PACOTE+' por pacote. Divida este pacote para importar.</span>':"")+
+      '</div></div></div>';
+    const actions=document.createElement("div"); actions.className="pack-actions";
+    const label=document.createElement("label"); label.className="check-label";
+    label.innerHTML='<input type="checkbox" class="pack-check" '+(pacote.selecionado?"checked":"")+
+      (pacote.acimaDoLimite?" disabled":"")+'><span>Importar este pacote</span>';
+    label.querySelector("input").addEventListener("change",e=>{
+      pacote.selecionado=e.target.checked; renderizarPreviaImportacao();
+    });
+    const btnExpandir=document.createElement("button");
+    btnExpandir.className="btn btn-outline btn-small";
+    btnExpandir.textContent=pacote.expandido?"▲ Esconder músicas":"🎵 Escolher músicas ("+c.selecionadas+"/"+(c.novas+c.duplicadas)+")";
+    btnExpandir.onclick=()=>{ pacote.expandido=!pacote.expandido; renderizarPreviaImportacao(); };
+    actions.append(label);
+    if(pacote.jaExiste){
+      const labelUpd=document.createElement("label"); labelUpd.className="check-label";
+      labelUpd.innerHTML='<input type="checkbox" '+(pacote.atualizar?"checked":"")+
+        '><span>Aplicar a atualização (desmarcado = manter a atual)</span>';
+      labelUpd.querySelector("input").addEventListener("change",e=>{
+        pacote.atualizar=e.target.checked;
+        pacote.selecionado=e.target.checked;
+        renderizarPreviaImportacao();
+      });
+      actions.append(labelUpd);
+    }
+    actions.append(btnExpandir);
+    card.appendChild(actions);
+    if(pacote.expandido) card.appendChild(renderizarMusicasPrevia(pacote,pi));
+    area.appendChild(card);
+  });
+}
+function renderizarMusicasPrevia(pacote,pi){
+  const wrap=document.createElement("div");
+  wrap.style.marginTop="10px";
+  const busca=document.createElement("input");
+  busca.type="text"; busca.placeholder="🔎 Buscar neste pacote…"; busca.value=pacote.busca||"";
+  busca.setAttribute("aria-label","Buscar músicas do pacote "+pacote.meta.nome);
+  busca.addEventListener("input",()=>{
+    pacote.busca=busca.value; pacote.mostrar=50;
+    const novo=renderizarMusicasPrevia(pacote,pi);
+    wrap.replaceWith(novo);
+    const campo=novo.querySelector("input[type=text]");
+    if(campo){ campo.focus(); campo.setSelectionRange(campo.value.length,campo.value.length); }
+  });
+  wrap.appendChild(busca);
+  const botoes=document.createElement("div"); botoes.className="pack-actions";
+  const btnTodas=document.createElement("button"); btnTodas.className="btn btn-outline btn-small";
+  btnTodas.textContent="Marcar todas";
+  btnTodas.onclick=()=>{ pacote.itens.forEach(i=>{ if(i.status!=="erro") i.selecionada=true; });
+    renderizarPreviaImportacao(); };
+  const btnNenhuma=document.createElement("button"); btnNenhuma.className="btn btn-outline btn-small";
+  btnNenhuma.textContent="Desmarcar todas";
+  btnNenhuma.onclick=()=>{ pacote.itens.forEach(i=>i.selecionada=false); renderizarPreviaImportacao(); };
+  botoes.append(btnTodas,btnNenhuma);
+  wrap.appendChild(botoes);
+  const q=normalizarTexto(pacote.busca||"");
+  const filtrados=pacote.itens.filter(i=>!q||(i.musica&&
+    normalizarTexto(i.musica.titulo+" "+i.musica.artista+" "+i.musica.genero).includes(q)));
+  const visiveis=filtrados.slice(0,pacote.mostrar);
+  const lista=document.createElement("div");
+  visiveis.forEach(item=>{
+    const row=document.createElement("div"); row.className="preview-song";
+    const rotulo=item.alterada?'<span class="status-dup">alterada</span>'
+      :item.status==="nova"?'<span class="status-new">nova</span>'
+      :item.status==="duplicada"?'<span class="status-dup">duplicada</span>'
+      :'<span class="status-err">erro</span>';
+    row.innerHTML='<label class="check-label" style="padding:0"><input type="checkbox" '+
+      (item.selecionada?"checked":"")+(item.status==="erro"?" disabled":"")+'></label>'+
+      '<div class="info"><b>'+esc(item.musica?item.musica.titulo:"(sem título)")+"</b> — "+
+      esc(item.musica?item.musica.artista:"")+" "+rotulo+
+      (item.musica&&(item.musica.ano||item.musica.genero)
+        ?'<br><small class="muted">'+esc(item.musica.genero||"")+(item.musica.ano?" · "+item.musica.ano:"")+"</small>":"")+
+      (item.detalhe?'<br><small class="muted">'+esc(item.detalhe)+"</small>":"")+"</div>";
+    row.querySelector("input").addEventListener("change",e=>{
+      item.selecionada=e.target.checked;
+      /* atualiza só o resumo/botão, sem redesenhar a lista inteira */
+      const totalSel=importacaoAtual.pacotes.filter(p=>p.selecionado)
+        .reduce((s,p)=>s+contagensPacotePrevia(p).selecionadas,0);
+      $("btn-import-apply").textContent="📥 Importar selecionados ("+totalSel+" música(s))";
+      $("btn-import-apply").disabled=totalSel===0;
+    });
+    lista.appendChild(row);
+  });
+  if(!filtrados.length)
+    lista.innerHTML='<p class="small muted">Nenhuma música com essa busca.</p>';
+  wrap.appendChild(lista);
+  if(filtrados.length>visiveis.length){
+    const mais=document.createElement("button"); mais.className="btn btn-outline btn-small";
+    mais.textContent="Mostrar mais ("+visiveis.length+" de "+filtrados.length+")";
+    mais.onclick=()=>{ pacote.mostrar+=100; renderizarPreviaImportacao(); };
+    wrap.appendChild(mais);
+  }
+  return wrap;
+}
+async function aplicarImportacao(){
+  if(!importacaoAtual) return;
+  const escolhidos=importacaoAtual.pacotes.filter(p=>p.selecionado&&!p.acimaDoLimite&&
+    !(p.jaExiste&&!p.atualizar));
+  const totalSel=escolhidos.reduce((s,p)=>s+contagensPacotePrevia(p).selecionadas,0);
+  if(!totalSel){ toast("Nada selecionado para importar.","error"); return; }
+  $("import-actions").style.display="none";
+  $("import-progress-wrap").style.display="block";
+  importacaoAtual.cancelada=false;
+  let feitas=0, novas=0, vinculadas=0, alteradasAplicadas=0, removidasAplicadas=0;
+  const porId=new Map(bancoDeMusicas.map(m=>[m.id,m]));
+  for(const pacote of escolhidos){
+    if(importacaoAtual.cancelada) break;
+    let destino=pacotePorId(pacote.meta.id);
+    if(destino){
+      destino.nome=pacote.meta.nome; destino.descricao=pacote.meta.descricao||destino.descricao;
+      destino.autor=pacote.meta.autor||destino.autor; destino.versao=pacote.meta.versao;
+      destino.capa=pacote.meta.capa||destino.capa;
+      destino.importadoEm=new Date().toISOString();
+    } else {
+      destino={...pacote.meta,ativo:true,importadoEm:new Date().toISOString()};
+      pacotes.push(destino);
+    }
+    for(const item of pacote.itens){
+      if(importacaoAtual.cancelada) break;
+      if(!item.selecionada||item.status==="erro") continue;
+      if(item.status==="duplicada"){
+        const existente=porId.get(item.existenteId);
+        if(existente){
+          if(item.alterada&&pacote.jaExiste&&pacote.atualizar){
+            ["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url","tags","opcoes_erradas"]
+              .forEach(c=>{ existente[c]=item.musica[c]; });
+            alteradasAplicadas++;
+          }
+          if(!existente.pacotes.includes(destino.id)){
+            existente.pacotes.push(destino.id); vinculadas++;
+          }
+        }
+      } else {
+        const m=item.musica;
+        if(porId.has(m.id)) m.id=m.id+"_"+Math.random().toString(36).slice(2,7);
+        m.pacotes=[destino.id];
+        bancoDeMusicas.push(m); porId.set(m.id,m); novas++;
+      }
+      feitas++;
+      if(feitas%100===0){
+        $("import-progress-fill").style.width=Math.round(feitas/totalSel*100)+"%";
+        $("import-progress-text").textContent="Importando… "+feitas+" de "+totalSel;
+        await proximoFrame();
+      }
+    }
+    if(pacote.jaExiste&&pacote.atualizar&&pacote.diff&&!importacaoAtual.cancelada){
+      pacote.diff.removidas.forEach(m=>{
+        const salva=porId.get(m.id); if(!salva) return;
+        salva.pacotes=salva.pacotes.filter(id=>id!==destino.id);
+        removidasAplicadas++;
+        if(!salva.pacotes.length){
+          bancoDeMusicas=bancoDeMusicas.filter(x=>x.id!==salva.id);
+          porId.delete(salva.id);
+        }
+      });
+    }
+  }
+  await salvarBanco();
+  const cancelada=importacaoAtual.cancelada;
+  importacaoAtual=null;
+  mudarTela("screen-admin");
+  renderizarBibliotecaPacotes(); renderizarListaAdmin();
+  toast(cancelada?"Importação cancelada no meio — o que já entrou ficou na biblioteca."
+    :("Importação concluída: "+novas+" nova(s)"+
+      (vinculadas?", "+vinculadas+" vinculada(s) sem duplicar":"")+
+      (alteradasAplicadas?", "+alteradasAplicadas+" alterada(s)":"")+
+      (removidasAplicadas?", "+removidasAplicadas+" removida(s) do pacote":"")+". 📦🎵"),
+    cancelada?"error":"success");
+}
+$("btn-import-apply").addEventListener("click",aplicarImportacao);
+function cancelarImportacao(){
+  if(importacaoAtual&&$("import-progress-wrap").style.display!=="none"){
+    importacaoAtual.cancelada=true; return;
+  }
+  importacaoAtual=null; mudarTela("screen-admin");
+}
+$("btn-import-cancel").addEventListener("click",cancelarImportacao);
+$("btn-import-cancel-top").addEventListener("click",cancelarImportacao);
+$("btn-import-cancel-progress").addEventListener("click",cancelarImportacao);
 function lerArquivoTexto(file){
   return new Promise((resolve,reject)=>{
     const r=new FileReader();
@@ -2674,25 +3521,12 @@ $("import-json-file").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{
     const obj=JSON.parse(await lerArquivoTexto(f));
-    const brutas=Array.isArray(obj)?obj:(obj.musicas||obj.songs||[]);
-    await previaImportacao(brutas,"JSON");
+    await iniciarImportacao(pacotesDoJSON(obj,f.name),"JSON",f.name);
   }catch(err){ toast("Não consegui ler esse JSON.","error"); }
 });
-function analisarCSV(texto){
-  const linhas=String(texto).replace(/^﻿/,"").split(/\r?\n/).filter(l=>l.trim().length);
-  if(linhas.length<2) return [];
-  const cab=linhas[0].split(";").map(c=>normalizarTexto(c).replace(/ /g,"_"));
-  return linhas.slice(1).map(linha=>{
-    const cols=linha.split(";");
-    const obj={};
-    cab.forEach((nome,i)=>{ obj[nome]=(cols[i]||"").trim(); });
-    obj.opcoes_erradas=[obj.erro1,obj.erro2,obj.erro3].filter(Boolean);
-    return obj;
-  });
-}
 $("import-csv-file").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
-  try{ await previaImportacao(analisarCSV(await lerArquivoTexto(f)),"CSV"); }
+  try{ await iniciarImportacao(pacotesDoCSV(await lerArquivoTexto(f),f.name),"CSV",f.name); }
   catch(err){ toast("Não consegui ler esse CSV.","error"); }
 });
 $("import-config-file").addEventListener("change",async e=>{
@@ -2714,11 +3548,24 @@ $("import-config-file").addEventListener("change",async e=>{
 function categoriasZerar(){
   const totalPartidas=Object.values(perfis).reduce((s,p)=>s+(p.partidasJogadas||0),0);
   const totalConquistas=Object.values(perfis).reduce((s,p)=>s+(p.desbloqueios||[]).length,0);
+  const importados=pacotes.filter(p=>p.origem==="importado");
+  const manuais=musicasDoPacote(PACOTE_MANUAL_ID);
+  const totalVetos=Object.values(perfis).reduce((s,p)=>s+(p.vetos||[]).length,0);
+  const comProblema=bancoDeMusicas.filter(m=>m.problema);
   return [
     {id:"perfis", rotulo:"Perfis e conquistas",
      desc:Object.keys(perfis).length+" perfil(is), "+totalConquistas+" conquista(s) desbloqueada(s)"},
-    {id:"musicas", rotulo:"Músicas cadastradas/importadas",
-     desc:bancoDeMusicas.length+" música(s) — volta para as 30 padrão"},
+    {id:"musicas", rotulo:"Pacotes e biblioteca de músicas",
+     desc:pacotes.length+" pacote(s), "+bancoDeMusicas.length+" música(s) ("+
+       formatarBytes(tamanhoBibliotecaBytes())+") — volta para o pacote padrão de 30"},
+    {id:"importados", rotulo:"Só os pacotes importados",
+     desc:importados.length+" pacote(s) importado(s) — padrão e manuais ficam"},
+    {id:"manuais", rotulo:"Só as músicas manuais",
+     desc:manuais.length+" música(s) do pacote “Minhas músicas”"},
+    {id:"vetos", rotulo:"Vetos (não quero esta)",
+     desc:totalVetos+" veto(s) em todos os perfis"},
+    {id:"problemas", rotulo:"Marcas de link com problema",
+     desc:comProblema.length+" música(s) marcada(s) com problema"},
     {id:"configuracoes", rotulo:"Configurações e temas",
      desc:"Ajustes de jogo, tema, volume e preferências de todos os perfis"},
     {id:"historico", rotulo:"Histórico de partidas",
@@ -2747,7 +3594,7 @@ $("zerar-tudo").addEventListener("change",e=>{
 $("btn-backup-completo").addEventListener("click",()=>{
   const backup={ app:APP_NAME, versao:APP_VERSION, schema:SCHEMA_VERSION,
     exportadoEm:new Date().toISOString(),
-    musicas:bancoDeMusicas, perfis, config:gameConfig, settings };
+    pacotes, musicas:bancoDeMusicas, perfis, config:gameConfig, settings };
   baixarArquivo("songguess_backup_completo.json",JSON.stringify(backup,null,2));
   toast("Backup completo exportado. 📥","success");
 });
@@ -2768,12 +3615,31 @@ $("btn-zerar").addEventListener("click",async()=>{
     localStorage.removeItem(LS.perfis); localStorage.removeItem(LS.perfilAtual);
   }
   if(selecionadas.includes("musicas")){
-    bancoDeMusicas=BANCO_PADRAO.map(m=>normalizarMusica(m)); salvarBanco();
+    restaurarBibliotecaPadrao(); await salvarBanco();
   }
   if(selecionadas.includes("configuracoes")){
     settings={...SETTINGS_PADRAO};
     Object.values(perfis).forEach(p=>p.settings={...SETTINGS_PADRAO});
     salvarPerfis(); salvarLS(LS.settings,settings); aplicarTema(settings.theme); aplicarVolume();
+  }
+  if(selecionadas.includes("importados")){
+    const ids=new Set(pacotes.filter(p=>p.origem==="importado").map(p=>p.id));
+    pacotes=pacotes.filter(p=>!ids.has(p.id));
+    bancoDeMusicas=bancoDeMusicas.map(m=>({...m,pacotes:m.pacotes.filter(id=>!ids.has(id))}))
+      .filter(m=>m.pacotes.length);
+    await salvarBanco();
+  }
+  if(selecionadas.includes("manuais")){
+    bancoDeMusicas=bancoDeMusicas.map(m=>({...m,
+      pacotes:m.pacotes.filter(id=>id!==PACOTE_MANUAL_ID)})).filter(m=>m.pacotes.length);
+    pacotes=pacotes.filter(p=>p.id!==PACOTE_MANUAL_ID);
+    await salvarBanco();
+  }
+  if(selecionadas.includes("vetos")){
+    Object.values(perfis).forEach(p=>{ p.vetos=[]; }); salvarPerfis();
+  }
+  if(selecionadas.includes("problemas")){
+    bancoDeMusicas.forEach(m=>{ m.problema=null; }); await salvarBanco();
   }
   if(selecionadas.includes("historico")){
     Object.values(perfis).forEach(p=>p.partidasJogadas=0); salvarPerfis();
@@ -2802,7 +3668,7 @@ const REACOES=[
   {id:"dancando",emoji:"💃",rotulo:"Dançando"},{id:"duvida",emoji:"🤔",rotulo:"Dúvida"}
 ];
 const mp={ modo:null, codigo:"", estado:"lobby", jogadores:[], rodada:0, playlist:[],
-  opcoes:{rounds:5,duration:12,mode:"alternativas",revealTime:5,replays:3,
+  opcoes:{rounds:5,duration:15,mode:"alternativas",revealTime:5,replays:3,
           filterType:"tudo",filterValues:[]},
   visao:"phone", souAnfitriao:true, timers:[], ultimaReacao:0, musicaAtual:null,
   replaysUsados:0 };
@@ -2902,7 +3768,7 @@ function musicasFiltradasMp(){
   const selecionados=[...document.querySelectorAll("#mp-subcategory-chips .chip.selected")]
     .map(c=>c.dataset.valor);
   return { tipo, selecionados,
-           lista:bancoDeMusicas.filter(m=>musicaPassaFiltro(m,tipo,selecionados)) };
+           lista:musicasAtivas().filter(m=>musicaPassaFiltro(m,tipo,selecionados)) };
 }
 function atualizarContagemFiltroMp(){
   const {lista}=musicasFiltradasMp();
@@ -2923,7 +3789,7 @@ function atualizarFiltroMp(){
   valoresFiltro(tipo).forEach(v=>{
     const b=document.createElement("button");
     b.className="chip"+(selecionados.has(v)?" selected":"");
-    b.textContent=v; b.dataset.valor=v;
+    b.textContent=tipo==="pacote"?((pacotePorId(v)||{}).nome||v):v; b.dataset.valor=v;
     b.onclick=()=>{ b.classList.toggle("selected"); atualizarContagemFiltroMp(); };
     area.appendChild(b);
   });
@@ -2999,7 +3865,7 @@ $("btn-mp-start").addEventListener("click",()=>{
   if(tipo!=="tudo"&&!selecionados.length){ toast("Escolha pelo menos uma opção do filtro. 🙂","error"); return; }
   if(!lista.length){ toast("Não há músicas nesse filtro.","error"); return; }
   mp.opcoes.rounds=Math.min(30,Math.max(1,parseInt($("mp-opt-rounds").value)||5));
-  mp.opcoes.duration=Math.min(60,Math.max(3,parseInt($("mp-opt-duration").value)||12));
+  mp.opcoes.duration=limitarDuracao($("mp-opt-duration").value); $("mp-opt-duration").value=mp.opcoes.duration;
   mp.opcoes.mode=$("mp-opt-mode").value;
   mp.opcoes.revealTime=Math.min(10,Math.max(1,parseInt($("mp-opt-reveal").value)||5));
   mp.opcoes.replays=parseInt($("mp-opt-replays").value);
@@ -3051,7 +3917,7 @@ function mostrarReacao(jogadorId,reacaoId){
 }
 function iniciarPartidaMp(){
   mpLimparTimers();
-  const filtradas=bancoDeMusicas.filter(m=>
+  const filtradas=musicasAtivas().filter(m=>
     musicaPassaFiltro(m,mp.opcoes.filterType||"tudo",mp.opcoes.filterValues||[]));
   const total=Math.min(mp.opcoes.rounds,filtradas.length);
   mp.playlist=shuffle(filtradas).slice(0,total);
@@ -3097,6 +3963,14 @@ function rodadaMp(){
   });
   mp.inicioRodada=performance.now();
   audioMotor.preparar(m);
+  audioMotor.aoErro=()=>{
+    if(mp.estado!=="tocando") return;
+    mpLimparTimers();
+    const idsNaPartida=new Set(mp.playlist.map(x=>x.id));
+    const substituta=shuffle(musicasAtivas().filter(x=>!idsNaPartida.has(x.id)))[0];
+    if(substituta){ mp.playlist[mp.rodada]=substituta; rodadaMp(); }
+    else proximaRodadaMp();
+  };
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
   renderizarPartidaMp();
   // jogadores de exemplo respondem sozinhos (prévia)
@@ -3359,8 +4233,8 @@ function tratarSalaPendente(){
   mudarTela("screen-mp");
   toast("Código da sala preenchido: "+codigo+" 👥","success");
 }
-(function iniciar(){
-  carregarDados();
+(async function iniciar(){
+  await carregarDados();
   aplicarVolume();
   atualizarHome();
   detectarIOS();

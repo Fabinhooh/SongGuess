@@ -24,7 +24,7 @@ A partida avança por estados, e **todos os aparelhos avançam ao mesmo tempo** 
 lobby → contagem → tocando → respondendo → reveal → placar parcial → próxima rodada → … → pódio → revanche
 ```
 
-1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações: quantidade de rodadas (1–30), duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma ou playlist/tag, com seleção de valores — a partida sorteia só do filtro e, se houver menos músicas que rodadas, usa só as do filtro sem repetir), modo de resposta, **tempo de reveal de 1 a 10 segundos (padrão 5)** e **repetições do trecho por rodada** (0, +1, +3 ou sem limite).
+1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações: quantidade de rodadas (1–30), duração do trecho (**5 a 15 segundos, padrão 15s**), **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou **pacote DLC** — só pacotes ativos, com seleção de valores — a partida sorteia só do filtro e, se houver menos músicas que rodadas, usa só as do filtro sem repetir), modo de resposta, **tempo de reveal de 1 a 10 segundos (padrão 5)** e **repetições do trecho por rodada** (0, +1, +3 ou sem limite).
 2. **Contagem** — contagem regressiva curta e sincronizada antes da rodada começar.
 3. **Tocando** — o trecho da música toca (na TV, ou no celular do anfitrião sem TV), com a capa no modo escolhido (visível, borrada que revela, borrada sempre ou sem capa) na tela de exibição.
 4. **Respondendo** — as alternativas aparecem nos celulares e cada jogador responde dentro do tempo da rodada.
@@ -100,6 +100,16 @@ Pontos do desenho proposto:
 - **Entrada atrasada como espectador** — quem entrar com a partida já em andamento assiste como espectador até a próxima partida/revanche, sem bagunçar a rodada atual.
 - **Saída do anfitrião e migração** — se o anfitrião sair ou cair, o papel de anfitrião migra para outro jogador presente (ou a sala é encerrada de forma limpa, a decidir), para a partida não travar.
 - **Limpeza de salas expiradas** — salas abandonadas/expiradas são apagadas automaticamente depois de um tempo, para não acumular lixo no banco.
+
+## Biblioteca de pacotes e sincronização
+
+Desde a v2.3 a biblioteca local é organizada em **pacotes estilo DLC**
+(máx. 500 músicas por pacote, importação de até 1.000 por vez, prévia
+escolhendo pacotes e músicas, ativar/desativar sem apagar), guardada em
+IndexedDB. O desenho da **biblioteca compartilhada** no Supabase — se um
+importa, aparece para o outro, com login do EMOHOUSE e TV entrando pelo
+código sem logar — está em [`SINCRONIZACAO.md`](SINCRONIZACAO.md) e entra
+na mesma fase do multiplayer real, antes dos arquivos DLC grandes.
 
 ## Resumo do que falta
 

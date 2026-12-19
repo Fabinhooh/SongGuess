@@ -1,19 +1,19 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.2, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.3, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
 Repositório: `Fabinhooh/SongGuess`
 
-É um web app sem backend por enquanto: perfis, banco de músicas, configurações e conquistas ficam salvos no navegador, em `localStorage`. Não é preciso conta nem servidor para jogar.
+É um web app sem backend por enquanto: perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta nem servidor para jogar. A sincronização da biblioteca entre usuários está desenhada em [`SINCRONIZACAO.md`](SINCRONIZACAO.md) para a fase Supabase.
 
 ## Como jogar
 
 ### Single player
 
-1. Escolha o filtro das músicas: tudo misturado, por gênero, por artista, por década, idioma ou playlist/tag.
-2. Ajuste a quantidade de músicas, a duração do trecho e, se quiser, um preset de dificuldade.
+1. Escolha o filtro das músicas: tudo misturado, por gênero, por artista, por década, idioma, playlist/tag ou **pacote (DLC)** — só entram músicas de pacotes ativos.
+2. Ajuste a quantidade de músicas, a **duração do trecho (5 a 15 segundos, padrão 15s)** e, se quiser, um preset de dificuldade (Fácil 15s, Normal 10s, Hardcore 5s).
 3. Ouça o trecho e tente adivinhar.
 
 Há dois modos de resposta:
@@ -36,7 +36,7 @@ A tela de multiplayer já existe no cliente como **prévia local, sem servidor**
 
 O desenho previsto: uma TV como tela de exibição/anfitriã visual e o celular de cada jogador como controle; sem TV, o anfitrião também joga e a música toca no celular dele.
 
-No lobby, o anfitrião escolhe: quantidade de rodadas, duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma ou playlist/tag), modo de resposta, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite). **Com TV, o áudio sai na TV** e o celular de cada um é só alternativas e reações — o botão “🔁 Tocar de novo” fica na tela da TV. **Sem TV, o áudio sai no celular do anfitrião** e o botão de repetir fica nele; nos outros celulares aparece só o aviso de que o anfitrião pode repetir. Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir.
+No lobby, o anfitrião escolhe: quantidade de rodadas, duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou pacote), **duração do trecho de 5 a 15 segundos (padrão 15s)**, modo de resposta, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite). **Com TV, o áudio sai na TV** e o celular de cada um é só alternativas e reações — o botão “🔁 Tocar de novo” fica na tela da TV. **Sem TV, o áudio sai no celular do anfitrião** e o botão de repetir fica nele; nos outros celulares aparece só o aviso de que o anfitrião pode repetir. Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir.
 
 ## PWA instalável
 
@@ -44,9 +44,42 @@ O SongGuess é um PWA: no celular ou no computador, use a opção **“Adicionar
 
 ## Importação de músicas
 
-Na área Admin é possível importar músicas em **JSON** ou **CSV**, além de exportar o banco atual nos mesmos formatos.
+Na área Admin é possível importar pacotes/músicas em **JSON** ou **CSV**, além de exportar a biblioteca nos mesmos formatos (JSON sai no formato de pacotes; CSV sai com a coluna `pacote`).
 
-A importação sempre mostra uma **prévia com validação** antes de gravar: linhas com erro são apontadas e não entram, e músicas **duplicadas são detectadas pelo mesmo vídeo/link** (`audio_url`) — importar a mesma música de novo não cria cópia.
+A importação sempre mostra uma **prévia em dois níveis** antes de gravar: primeiro a lista de **pacotes** do arquivo (quantidade, anos/décadas, gêneros/idiomas, novas/duplicadas/erros), com checkbox para escolher quais pacotes entram; dentro de cada pacote, dá para expandir, buscar e **escolher quais músicas entram**. Músicas **duplicadas são detectadas pelo mesmo vídeo/link** — importar de novo não cria cópia: a música existente só ganha o vínculo com o novo pacote, e a prévia mostra em qual pacote ela já está.
+
+### Pacotes (DLC)
+
+A biblioteca é organizada em **pacotes de músicas**, como DLCs: as 30 músicas iniciais são o *Pacote padrão*, músicas cadastradas na mão vão para *Minhas músicas*, e cada importação traz um ou mais pacotes novos. Na aba **Admin → 📦 Pacotes** dá para ver a biblioteca (quantidade, anos, gêneros, origem), **ativar/desativar** um pacote sem apagar (desativado sai do sorteio e dos filtros), excluir com desfazer, renomear e exportar o pacote em JSON. A lista de músicas tem busca, filtro por pacote e paginação.
+
+**Limites:** cada pacote tem no máximo **500 músicas** e uma importação aceita até **1.000 músicas no total** (vários pacotes no mesmo arquivo). Arquivo maior que isso é recusado com aviso para dividir em partes — os pacotes se somam na biblioteca a cada importação.
+
+Formato JSON de pacotes (um arquivo pode trazer vários):
+
+```json
+{
+  "pacotes": [
+    {
+      "id": "emocore-anos-2000",
+      "nome": "Emocore Anos 2000",
+      "descricao": "Clássicos do emocore dos anos 2000",
+      "autor": "Fábio",
+      "versao": "1",
+      "capa": "https://exemplo.com/capa-do-pacote.jpg",
+      "musicas": [
+        { "titulo": "Exemplo", "artista": "Banda Exemplo", "genero": "Emocore",
+          "ano": 2003, "idioma": "en", "tags": ["emocore"],
+          "provedor": "youtube", "audio_url": "https://www.youtube.com/watch?v=ID_DO_VIDEO",
+          "inicio_segundos": 42, "imagem_capa": "https://exemplo.com/capa.jpg" }
+      ]
+    }
+  ]
+}
+```
+
+Campos do pacote: `id` (estável; reimportar o mesmo `id` atualiza o pacote e soma as músicas escolhidas), `nome`, `descricao`, `autor`, `versao`, `capa` e `musicas`. Todos opcionais exceto `nome`/`musicas` na prática — sem `id`, o jogo gera um.
+
+**Compatibilidade:** o JSON antigo (array de músicas ou `{ "musicas": [...] }`) e o CSV antigo continuam importando — viram um pacote avulso com nome derivado do arquivo, que dá para renomear depois. No CSV, a coluna opcional **`pacote`** agrupa as linhas em pacotes pelo nome.
 
 ### Campos de uma música
 
@@ -67,9 +100,9 @@ Todos os campos são opcionais, **exceto `titulo`, `artista` e `audio_url`** (o 
 | `imagem_capa` | texto | URL da imagem da capa (exibida conforme o modo da capa escolhido). |
 | `opcoes_erradas` | array de 3 textos | Alternativas erradas no formato `"Título - Artista"`. Se faltar, o jogo gera as opções erradas a partir do próprio banco. |
 
-### JSON
+### JSON (formato antigo, sem pacotes)
 
-O JSON aceito é um **array de músicas** ou um **objeto** com a chave `musicas`:
+Além do formato de pacotes acima, o JSON aceito continua sendo um **array de músicas** ou um **objeto** com a chave `musicas` (vira um pacote avulso):
 
 ```json
 {
@@ -114,8 +147,10 @@ Na segunda música, sem `id`, `imagem_capa` e `opcoes_erradas`, o jogo gera o `i
 O CSV usa **ponto e vírgula (`;`)** como separador, com esta linha de cabeçalho:
 
 ```
-id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
+pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
 ```
+
+- `pacote` (opcional): nome do pacote daquela linha; linhas com o mesmo nome formam um pacote. Sem a coluna, o arquivo inteiro vira um pacote avulso.
 
 - `tags`: várias tags na mesma célula, separadas por **vírgula** (ex.: `favoritas,anos-90`).
 - `erro1`, `erro2`, `erro3`: as três opções erradas, cada uma no formato `Título - Artista`. Podem ficar vazias; nesse caso o jogo gera do banco.
@@ -124,11 +159,17 @@ id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imag
 Exemplo:
 
 ```csv
-id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
-exemplo-1;Exemplo Nacional;Artista Exemplo;MPB;1998;pt-BR;favoritas,anos-90;youtube;https://www.youtube.com/watch?v=ID_DO_VIDEO;42;https://exemplo.com/capa.jpg;Outra Música - Outro Artista;Mais Uma - Alguém;Terceira Opção - Banda Exemplo
-;International Example;Example Artist;Pop;2015;en;festa;mp3;https://exemplo.com/musica.mp3;10;;;;
+pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
+MPB Clássica;exemplo-1;Exemplo Nacional;Artista Exemplo;MPB;1998;pt-BR;favoritas,anos-90;youtube;https://www.youtube.com/watch?v=ID_DO_VIDEO;42;https://exemplo.com/capa.jpg;Outra Música - Outro Artista;Mais Uma - Alguém;Terceira Opção - Banda Exemplo
+Pop Internacional;;International Example;Example Artist;Pop;2015;en;festa;mp3;https://exemplo.com/musica.mp3;10;;;;
 ```
 
 ## Multiplayer
 
-O desenho completo do multiplayer — papéis, código de sala, máquina de estados, reações, camada de transporte e a proposta de servidor — está em [`MULTIPLAYER.md`](MULTIPLAYER.md). Resumo honesto: **ainda não existe servidor**; o que há hoje é a prévia local no cliente.
+O desenho completo do multiplayer — papéis, código de sala, máquina de estados, reações, camada de transporte e a proposta de servidor — está em [`MULTIPLAYER.md`](MULTIPLAYER.md). A sincronização da biblioteca de pacotes entre usuários (se um importa, aparece para o outro) está desenhada em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Resumo honesto: **ainda não existe servidor**; o que há hoje é a prévia local no cliente.
+
+### Atualização de pacote, veto e link quebrado (2.3)
+- **Reimportar pacote com o mesmo `id`** mostra o **diff** na prévia: músicas novas, alteradas (mesmo link, dados diferentes) e removidas em relação ao instalado, com a versão instalada → versão do arquivo. Você escolhe **aplicar a atualização** ou **manter a atual**; nada duplica. Removida sai do pacote e, se só estava nele, sai da biblioteca.
+- **Veto pessoal 🚫**: no reveal e na lista do Admin, “não quero esta” tira a música do sorteio **daquele perfil**, sem apagar do pacote. Rever e desvetar em Meu Perfil → Músicas vetadas.
+- **Link quebrado ⚠️**: se o vídeo/MP3 falhar ou não começar em 8 segundos, o jogo avisa, marca a música **com problema** na biblioteca (selo no Admin, botão ✔️ para desmarcar) e **pula para outra sem contar como erro** — no multiplayer, na tela que toca o áudio. Nas configurações, “Ocultar músicas com problema” (ligado por padrão) tira essas do sorteio.
+- **Zerar dados** cobre tudo, por categoria com contagens: biblioteca inteira (volta ao pacote padrão), só pacotes importados, só músicas manuais, vetos, marcas de problema, histórico, perfis e conquistas, configurações/temas, regras/conquistas do Admin e “tudo”. Backup completo antes, confirmação em modal.
