@@ -24,7 +24,7 @@ A partida avança por estados, e **todos os aparelhos avançam ao mesmo tempo** 
 lobby → contagem → tocando → respondendo → reveal → placar parcial → próxima rodada → … → pódio → revanche
 ```
 
-1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações (quantidade de rodadas, duração do trecho, filtro de músicas, tempos de reveal/placar).
+1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações: quantidade de rodadas (1–30), duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma ou playlist/tag, com seleção de valores — a partida sorteia só do filtro e, se houver menos músicas que rodadas, usa só as do filtro sem repetir), modo de resposta, **tempo de reveal de 1 a 10 segundos (padrão 5)** e **repetições do trecho por rodada** (0, +1, +3 ou sem limite).
 2. **Contagem** — contagem regressiva curta e sincronizada antes da rodada começar.
 3. **Tocando** — o trecho da música toca (na TV, ou no celular do anfitrião sem TV), com a capa no modo escolhido (visível, borrada que revela, borrada sempre ou sem capa) na tela de exibição.
 4. **Respondendo** — as alternativas aparecem nos celulares e cada jogador responde dentro do tempo da rodada.
@@ -34,7 +34,9 @@ lobby → contagem → tocando → respondendo → reveal → placar parcial →
 8. **Pódio** — resultado final, com os três primeiros em destaque.
 9. **Revanche** — o anfitrião pode iniciar uma nova partida na mesma sala, com os mesmos jogadores, sem ninguém precisar entrar de novo.
 
-**Tempos padrão:** reveal e placar parcial ficam **5 segundos** cada por padrão. O anfitrião pode ajustar esses tempos nas configurações da sala (mais rápido para partidas agitadas, mais lento para dar tempo de comemorar/zoar).
+**Tempos padrão:** o reveal/placar parcial fica **5 segundos** por padrão, e o anfitrião pode ajustar de **1 a 10 segundos** nas configurações da sala. O avanço é **simultâneo para todos** — ninguém avança sozinho.
+
+**Áudio e “tocar de novo”:** com TV, o áudio sai **na TV** e o celular de cada jogador é só alternativas e reações; o botão “🔁 Tocar de novo” fica na tela da TV. Sem TV, o áudio sai **no celular do anfitrião** e o botão fica nele; nos celulares dos outros jogadores aparece só o estado (“o anfitrião pode repetir o trecho”), sem botão fingindo controlar o áudio alheio. Repetir respeita o limite escolhido no lobby, mostra quantas restam e **não mexe nos timers da rodada** (prazo de resposta e reveal simultâneo continuam os mesmos). No servidor futuro, repetir vira um evento do anfitrião/TV transmitido à sala, com o mesmo limite validado.
 
 ## Reações
 

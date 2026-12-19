@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.1, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.2, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -24,6 +24,8 @@ Há dois modos de resposta:
 Recursos da partida:
 
 - **Modo da capa** — escolha nas configurações: capa visível; borrada que revela ao responder (padrão); borrada sempre, até no reveal; ou sem capa. Nos modos borrados dá para ajustar a intensidade do borrão. Os presets já vêm com um modo: Fácil = visível, Normal = borrada que revela, Hardcore = sem capa.
+- **Avanço depois de responder** — por padrão a partida avança sozinha em **5 segundos**; nas configurações dá para escolher de 1 a 10 segundos ou **Manual** (só avança no botão Próxima). Quem já tinha escolhido um tempo mantém a escolha.
+- **Ouvir de novo** — limite configurável por rodada (só uma vez, +1, +2, +3 ou sem limite).
 - **Pontuação opcional** — pode jogar com pontos (acertos mais rápidos valem mais) ou só por diversão, sem placar.
 - **Presets de dificuldade** — conjuntos prontos de duração do trecho, tempo para responder e dicas, do mais fácil ao mais difícil; tudo continua ajustável manualmente depois de escolher um preset.
 - No fim, uma tela de resultados mostra os acertos, erros e o placar, com opção de copiar o resultado para compartilhar.
@@ -33,6 +35,8 @@ Recursos da partida:
 A tela de multiplayer já existe no cliente como **prévia local, sem servidor**: dá para ver o fluxo da sala, dos jogadores e das rodadas com jogadores de exemplo, marcados como prévia. Ainda não há partidas reais entre aparelhos diferentes — isso depende da camada de servidor descrita em [`MULTIPLAYER.md`](MULTIPLAYER.md).
 
 O desenho previsto: uma TV como tela de exibição/anfitriã visual e o celular de cada jogador como controle; sem TV, o anfitrião também joga e a música toca no celular dele.
+
+No lobby, o anfitrião escolhe: quantidade de rodadas, duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma ou playlist/tag), modo de resposta, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite). **Com TV, o áudio sai na TV** e o celular de cada um é só alternativas e reações — o botão “🔁 Tocar de novo” fica na tela da TV. **Sem TV, o áudio sai no celular do anfitrião** e o botão de repetir fica nele; nos outros celulares aparece só o aviso de que o anfitrião pode repetir. Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir.
 
 ## PWA instalável
 

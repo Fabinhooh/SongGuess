@@ -356,9 +356,9 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <label class="switch"><input type="checkbox" id="set-genre-hint"><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
       <label class="switch"><input type="checkbox" id="set-scoring"><span class="track"></span></label></div>
-    <div class="input-group"><label for="set-auto-advance">Avanço depois de responder: <b id="auto-advance-label" class="highlight">Manual</b></label>
-      <input type="range" id="set-auto-advance" min="0" max="10" step="1" value="0">
-      <p class="small muted" style="margin:0">Manual = só avança no botão Próxima. De 1 a 10 = avança sozinho depois desse tempo (dá pra avançar antes).</p></div>
+    <div class="input-group"><label for="set-auto-advance">Avanço depois de responder: <b id="auto-advance-label" class="highlight">Automático em 5s</b></label>
+      <input type="range" id="set-auto-advance" min="0" max="10" step="1" value="5">
+      <p class="small muted" style="margin:0">Padrão: avança sozinho em 5 segundos. Manual = só avança no botão Próxima. De 1 a 10 = avança sozinho depois desse tempo (dá pra avançar antes).</p></div>
     <div class="switch-row"><div class="txt"><b>🔊 Efeitos sonoros</b><span>Som de acerto e erro</span></div>
       <label class="switch"><input type="checkbox" id="set-sfx"><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>📳 Vibração</b><span>Vibra ao acertar ou errar (no celular)</span></div>
@@ -595,6 +595,7 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
     <h1 id="mp-lobby-title">Sala</h1><span class="preview-badge">prévia</span>
   </div>
   <p class="small muted" id="mp-lobby-desc" style="margin:0"></p>
+  <p class="small" id="mp-audio-note" style="margin:8px 0 0;font-weight:700"></p>
   <div class="room-code" id="mp-room-code">------</div>
   <div class="qr-box" id="mp-qr"></div>
   <p class="small muted" id="mp-room-link" style="word-break:break-all"></p>
@@ -610,12 +611,32 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
       <div class="input-group"><label for="mp-opt-rounds">Músicas</label><input type="number" id="mp-opt-rounds" value="5" min="1" max="30"></div>
       <div class="input-group"><label for="mp-opt-duration">Trecho (s)</label><input type="number" id="mp-opt-duration" value="12" min="3" max="60"></div>
     </div>
+    <div class="input-group"><label for="mp-opt-filter-type">Filtrar músicas</label>
+      <select id="mp-opt-filter-type">
+        <option value="tudo">Tudo misturado</option>
+        <option value="genero">Por gênero</option>
+        <option value="artista">Por artista</option>
+        <option value="decada">Por década</option>
+        <option value="idioma">Por idioma</option>
+        <option value="tag">Por playlist/tag</option>
+      </select>
+    </div>
+    <div class="input-group" id="mp-group-subcategory" style="display:none">
+      <label>Escolha uma ou mais opções</label>
+      <div class="chip-select" id="mp-subcategory-chips"></div>
+    </div>
+    <p class="small muted left" id="mp-filter-count" style="margin-top:0"></p>
     <div class="grid-2">
       <div class="input-group"><label for="mp-opt-mode">Resposta</label>
         <select id="mp-opt-mode"><option value="alternativas">Alternativas</option><option value="digitar">Digitar o nome</option></select></div>
-      <div class="input-group"><label for="mp-opt-reveal">Tempo no reveal (s)</label><input type="number" id="mp-opt-reveal" value="5" min="2" max="30"></div>
+      <div class="input-group"><label for="mp-opt-reveal">Tempo no reveal (s)</label><input type="number" id="mp-opt-reveal" value="5" min="1" max="10"></div>
     </div>
-    <p class="small muted left">Entre uma rodada e outra, todos avançam juntos depois desse tempo — ninguém avança sozinho. ⏱️</p>
+    <div class="input-group"><label for="mp-opt-replays">🔁 Tocar de novo (por rodada)</label>
+      <select id="mp-opt-replays">
+        <option value="0">Não pode repetir</option><option value="1">+1 vez</option>
+        <option value="3" selected>+3 vezes</option><option value="99">Sem limite</option>
+      </select></div>
+    <p class="small muted left">Entre uma rodada e outra, todos avançam juntos depois do tempo do reveal (padrão 5s, de 1 a 10) — ninguém avança sozinho. ⏱️</p>
   </div>
   <button class="btn btn-outline" id="btn-mp-ready">✅ Estou pronto</button>
   <button class="btn" id="btn-mp-start">▶ Começar partida</button>
@@ -653,9 +674,9 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v2.1 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v2.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.1";
+const APP_VERSION = "2.2";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 2;
 const BANCO_PADRAO = [
@@ -1394,7 +1415,7 @@ function lerLS(chave, padrao){
 function salvarLS(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify(valor)); }catch(e){ toast("Não consegui salvar (armazenamento cheio?).","error"); } }
 
 const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted:false,
-  coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, scoring:true, autoAdvance:0,
+  coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", rounds:10, duration:12, replays:3, autoplay:true,
   filterType:"tudo", filterValues:[] };
 const PRESETS={
@@ -1420,6 +1441,10 @@ function normalizarSettings(bruto){
     s.coverMode=(bruto&&bruto.blur===false)?"visible":"blur-reveal";
   delete s.blur;
   if(!["soft","normal","hard"].includes(s.blurLevel)) s.blurLevel="normal";
+  /* Avanço automático: padrão 5s (v2.2). Quem já tinha escolha salva
+     (inclusive Manual=0) mantém; só quem nunca configurou nasce com 5s. */
+  s.autoAdvance=(bruto&&"autoAdvance" in bruto)
+    ? Math.min(10,Math.max(0,parseInt(bruto.autoAdvance)||0)) : 5;
   return s;
 }
 function classeCapa(revelado){
@@ -1590,7 +1615,7 @@ $("btn-enter").addEventListener("click",()=>{
   const foto=fotoEntrada||$("input-avatar-url").value.trim();
   if(!perfis[nome]){
     perfis[nome]={ nome, avatar:foto, desbloqueios:[], partidasJogadas:0,
-                   settings:normalizarSettings(lerLS(LS.settings,{})) };
+                   settings:{...normalizarSettings(lerLS(LS.settings,{})), autoAdvance:5} };
   } else if(foto){
     perfis[nome].avatar=foto;
   }
@@ -1696,7 +1721,7 @@ function prepararSettings(){
   atualizarControlesCapa();
   $("set-genre-hint").checked=!!settings.genreHint;
   $("set-scoring").checked=!!settings.scoring;
-  $("set-auto-advance").value=settings.autoAdvance||0;
+  $("set-auto-advance").value=settings.autoAdvance??5;
   atualizarRotuloAvanco();
   $("set-sfx").checked=!!settings.sfx;
   $("set-vibration").checked=!!settings.vibration;
@@ -2777,8 +2802,10 @@ const REACOES=[
   {id:"dancando",emoji:"💃",rotulo:"Dançando"},{id:"duvida",emoji:"🤔",rotulo:"Dúvida"}
 ];
 const mp={ modo:null, codigo:"", estado:"lobby", jogadores:[], rodada:0, playlist:[],
-  opcoes:{rounds:5,duration:12,mode:"alternativas",revealTime:5},
-  visao:"phone", souAnfitriao:true, timers:[], ultimaReacao:0, musicaAtual:null };
+  opcoes:{rounds:5,duration:12,mode:"alternativas",revealTime:5,replays:3,
+          filterType:"tudo",filterValues:[]},
+  visao:"phone", souAnfitriao:true, timers:[], ultimaReacao:0, musicaAtual:null,
+  replaysUsados:0 };
 function mpTimer(fn,ms){ const t=setTimeout(fn,ms); mp.timers.push(t); return t; }
 function mpLimparTimers(){ mp.timers.forEach(clearTimeout); mp.timers=[]; }
 function gerarCodigoSala(){
@@ -2851,7 +2878,10 @@ function abrirLobby(){
   $("mp-lobby-title").textContent=mp.modo==="com-tv"?"📺 Sala com TV":"📱 Sala sem TV";
   $("mp-lobby-desc").innerHTML=mp.modo==="com-tv"
     ? "Na TV de verdade, esta tela fica na tela grande: código e QR para entrar, música e placar por lá; cada um responde no celular. <b>Prévia local</b> com jogadores de exemplo."
-    : "Mande o código ou o link para a outra pessoa entrar. A música toca no celular de quem criou a sala. <b>Prévia local</b> com jogadores de exemplo.";
+    : "Mande o código ou o link para a outra pessoa entrar. <b>Prévia local</b> com jogadores de exemplo.";
+  $("mp-audio-note").textContent=mp.modo==="com-tv"
+    ? "🔊 O áudio sai na TV — o celular de cada um é só alternativas e reações."
+    : "🔊 O áudio sai no celular do anfitrião (quem criou a sala) — os outros celulares são só alternativas e reações.";
   $("mp-room-code").textContent=mp.codigo;
   $("mp-room-link").textContent=linkDaSala(mp.codigo);
   desenharQRCode($("mp-qr"),linkDaSala(mp.codigo),{tamanho:190});
@@ -2861,8 +2891,76 @@ function abrirLobby(){
   $("mp-opt-duration").value=mp.opcoes.duration;
   $("mp-opt-mode").value=mp.opcoes.mode;
   $("mp-opt-reveal").value=mp.opcoes.revealTime;
+  $("mp-opt-replays").value=String(mp.opcoes.replays);
+  $("mp-opt-filter-type").value=mp.opcoes.filterType||"tudo";
+  atualizarFiltroMp();
   mudarTela("screen-mp-lobby");
   renderizarLobby();
+}
+function musicasFiltradasMp(){
+  const tipo=$("mp-opt-filter-type")?$("mp-opt-filter-type").value:(mp.opcoes.filterType||"tudo");
+  const selecionados=[...document.querySelectorAll("#mp-subcategory-chips .chip.selected")]
+    .map(c=>c.dataset.valor);
+  return { tipo, selecionados,
+           lista:bancoDeMusicas.filter(m=>musicaPassaFiltro(m,tipo,selecionados)) };
+}
+function atualizarContagemFiltroMp(){
+  const {lista}=musicasFiltradasMp();
+  const rodadas=Math.max(1,parseInt($("mp-opt-rounds").value)||5);
+  $("mp-filter-count").textContent=lista.length
+    ? "🎵 "+lista.length+(lista.length===1?" música":" músicas")+" nesse filtro"+
+      (rodadas>lista.length?(" — a partida terá "+lista.length+
+        (lista.length===1?" rodada":" rodadas")+" (não dá pra repetir música)."):"")
+    : "⚠️ Nenhuma música nesse filtro — escolha outra opção.";
+}
+function atualizarFiltroMp(){
+  const tipo=$("mp-opt-filter-type").value;
+  const grupo=$("mp-group-subcategory"), area=$("mp-subcategory-chips");
+  area.innerHTML="";
+  if(tipo==="tudo"){ grupo.style.display="none"; atualizarContagemFiltroMp(); return; }
+  grupo.style.display="block";
+  const selecionados=new Set(mp.opcoes.filterType===tipo?mp.opcoes.filterValues:[]);
+  valoresFiltro(tipo).forEach(v=>{
+    const b=document.createElement("button");
+    b.className="chip"+(selecionados.has(v)?" selected":"");
+    b.textContent=v; b.dataset.valor=v;
+    b.onclick=()=>{ b.classList.toggle("selected"); atualizarContagemFiltroMp(); };
+    area.appendChild(b);
+  });
+  if(!area.children.length)
+    area.innerHTML='<span class="small muted">Nenhuma opção cadastrada ainda (dá pra preencher no Admin).</span>';
+  atualizarContagemFiltroMp();
+}
+$("mp-opt-filter-type").addEventListener("change",atualizarFiltroMp);
+$("mp-opt-rounds").addEventListener("input",atualizarContagemFiltroMp);
+function rotuloReplayMp(){
+  const limite=mp.opcoes.replays;
+  if(limite>=99) return "🔁 Tocar de novo";
+  const restam=Math.max(0,limite-mp.replaysUsados);
+  return "🔁 Tocar de novo ("+restam+(restam===1?" restante":" restantes")+")";
+}
+function replayDisponivelMp(){
+  return mp.estado==="tocando" && mp.replaysUsados<mp.opcoes.replays;
+}
+function tocarDeNovoMp(){
+  if(!replayDisponivelMp()) return;
+  mp.replaysUsados++;
+  /* Repete o trecho do início sem mexer nos timers da rodada:
+     o prazo de resposta e o reveal simultâneo continuam os mesmos. */
+  audioMotor.tocar(mp.opcoes.duration,()=>{},null);
+  const btn=$("mp-btn-replay");
+  if(btn){ btn.textContent=rotuloReplayMp(); btn.disabled=!replayDisponivelMp(); }
+}
+function botaoReplayHTML(){
+  if(mp.opcoes.replays<=0)
+    return '<p class="small muted">🔁 Repetir o trecho: desligado pelo anfitrião.</p>';
+  return '<button class="btn btn-outline" id="mp-btn-replay"'+
+    (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
+}
+function notaAudioMpHTML(){
+  return mp.modo==="com-tv"
+    ? '<p class="small muted">🔊 O áudio sai na TV — celulares só com alternativas e reações.</p>'
+    : '<p class="small muted">🔊 O áudio sai no celular do anfitrião — os outros celulares só com alternativas e reações.</p>';
 }
 function renderizarLobby(){
   if(telaAtual!=="screen-mp-lobby") return;
@@ -2897,10 +2995,20 @@ $("btn-mp-ready").addEventListener("click",()=>{
   TransporteLocal.definirPronto(!(eu&&eu.pronto));
 });
 $("btn-mp-start").addEventListener("click",()=>{
-  mp.opcoes.rounds=Math.max(1,parseInt($("mp-opt-rounds").value)||5);
+  const {tipo,selecionados,lista}=musicasFiltradasMp();
+  if(tipo!=="tudo"&&!selecionados.length){ toast("Escolha pelo menos uma opção do filtro. 🙂","error"); return; }
+  if(!lista.length){ toast("Não há músicas nesse filtro.","error"); return; }
+  mp.opcoes.rounds=Math.min(30,Math.max(1,parseInt($("mp-opt-rounds").value)||5));
   mp.opcoes.duration=Math.min(60,Math.max(3,parseInt($("mp-opt-duration").value)||12));
   mp.opcoes.mode=$("mp-opt-mode").value;
-  mp.opcoes.revealTime=Math.min(30,Math.max(2,parseInt($("mp-opt-reveal").value)||5));
+  mp.opcoes.revealTime=Math.min(10,Math.max(1,parseInt($("mp-opt-reveal").value)||5));
+  mp.opcoes.replays=parseInt($("mp-opt-replays").value);
+  if(![0,1,3,99].includes(mp.opcoes.replays)) mp.opcoes.replays=3;
+  mp.opcoes.filterType=tipo; mp.opcoes.filterValues=selecionados;
+  if(mp.opcoes.rounds>lista.length)
+    toast("Só há "+lista.length+(lista.length===1?" música":" músicas")+
+          " nesse filtro — a partida terá "+lista.length+
+          (lista.length===1?" rodada.":" rodadas."),"success");
   TransporteLocal.comecarPartida();
 });
 $("btn-mp-leave").addEventListener("click",()=>TransporteLocal.sairSala());
@@ -2943,8 +3051,10 @@ function mostrarReacao(jogadorId,reacaoId){
 }
 function iniciarPartidaMp(){
   mpLimparTimers();
-  const total=Math.min(mp.opcoes.rounds,bancoDeMusicas.length);
-  mp.playlist=shuffle(bancoDeMusicas).slice(0,total);
+  const filtradas=bancoDeMusicas.filter(m=>
+    musicaPassaFiltro(m,mp.opcoes.filterType||"tudo",mp.opcoes.filterValues||[]));
+  const total=Math.min(mp.opcoes.rounds,filtradas.length);
+  mp.playlist=shuffle(filtradas).slice(0,total);
   mp.rodada=0;
   mp.jogadores.forEach(j=>{ j.pontos=0; j.acertos=0; });
   renderizarReacoes();
@@ -2977,6 +3087,7 @@ function atualizarVisaoMp(){
 }
 function rodadaMp(){
   mp.estado="tocando";
+  mp.replaysUsados=0;
   const m=mp.playlist[mp.rodada];
   mp.musicaAtual=m;
   const certa=m.titulo+" - "+m.artista;
@@ -3118,13 +3229,30 @@ function renderizarPartidaMp(){
           :(j.respondeu?"✔ respondeu":"⏳ pensando"))+"</span>"+
         '<span class="score" style="color:var(--primary);font-weight:800">'+j.pontos+" pts</span></div>"
       ).join("")+"</div>"+(reveal?placarHTML():"")+contagem+
+      (reveal?"":(mp.modo==="com-tv"?botaoReplayHTML():
+        '<p class="small muted">🔁 Tocar de novo fica no celular do anfitrião.</p>'))+notaAudioMpHTML()+
       '<p class="small muted">Sala '+esc(mp.codigo)+" · entre pelo link ou QR no lobby</p></div>";
+    const btnReplayTv=$("mp-btn-replay");
+    if(btnReplayTv) btnReplayTv.onclick=tocarDeNovoMp;
     return;
   }
   // celular do jogador / anfitrião sem TV
   let corpo="";
-  if(mp.visao==="host")
-    corpo+='<p class="small muted" style="margin-top:0">🎧 Você é o anfitrião: a música toca neste celular e você também responde.</p>'+capa;
+  if(mp.visao==="host"&&mp.modo!=="com-tv")
+    corpo+='<p class="small muted" style="margin-top:0">🎧 Você é o anfitrião: o áudio sai neste celular e você também responde.</p>'+capa;
+  else if(mp.visao==="host")
+    corpo+='<p class="small muted" style="margin-top:0">🎧 Você é o anfitrião, mas o áudio sai na TV — aqui é só responder.</p>'+capa;
+  if(!reveal){
+    if(mp.modo==="sem-tv"&&mp.visao==="host") corpo+=botaoReplayHTML();
+    else if(mp.opcoes.replays>0)
+      corpo+='<p class="small muted">🔁 '+(mp.modo==="com-tv"
+        ? "Na TV dá pra tocar o trecho de novo ("+
+          (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+"x")+" por rodada)."
+        : "O anfitrião pode tocar o trecho de novo ("+
+          (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+"x")+" por rodada).")+"</p>";
+    else corpo+='<p class="small muted">🔁 Repetir o trecho: desligado pelo anfitrião.</p>';
+    corpo+=notaAudioMpHTML();
+  }
   if(reveal){
     corpo+=era+placarHTML()+contagem;
   } else if(eu.respondeu){
@@ -3138,6 +3266,8 @@ function renderizarPartidaMp(){
     corpo+='<div class="options-grid" id="mp-options"></div>';
   }
   stage.innerHTML=corpo;
+  const btnReplayHost=$("mp-btn-replay");
+  if(btnReplayHost) btnReplayHost.onclick=tocarDeNovoMp;
   if(!reveal&&!eu.respondeu){
     if(mp.opcoes.mode==="digitar"){
       const enviar=()=>TransporteLocal.responder($("mp-input-answer").value);
