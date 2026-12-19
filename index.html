@@ -292,7 +292,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <section id="screen-home" class="screen active">
   <img class="logo-img" src="Logo_SongGuess.png" alt="Logo do SongGuess">
   <h1><span class="highlight">Song</span>Guess</h1>
-  <div><span class="version-badge">versão <span data-app-version>2.5</span></span></div>
+  <div><span class="version-badge">versão <span data-app-version>2.6</span></span></div>
   <div id="home-welcome" style="display:none">
     <h2>Olá, <b id="home-user-name" class="highlight"></b>! 👋</h2>
     <div class="mode-cards">
@@ -421,6 +421,13 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <p class="small muted" style="margin:6px 0 0" id="answer-format-desc"></p></div>
     <div class="switch-row"><div class="txt"><b>⚠️ Ocultar músicas com problema</b><span>Link quebrado sai do sorteio (selo na biblioteca)</span></div>
       <label class="switch"><input type="checkbox" id="set-hide-broken"><span class="track"></span></label></div>
+    <h3>🎧 Fontes de áudio</h3>
+    <p class="small muted left" style="margin-top:0">O jogo sempre tenta primeiro a fonte principal da música — o <b>YouTube</b> (testado antes, pra saber se o vídeo aceita tocar aqui dentro) ou o MP3 cadastrado. Se ela falhar, ele tenta as <b>reservas</b> abaixo, na ordem <b>YouTube → prévia da loja → MP3 direto</b>, sem contar erro e sem gastar o trecho. Você decide quais reservas valem:</p>
+    <div class="switch-row"><div class="txt"><b>🎧 Prévia da Apple/Deezer como reserva</b><span>Trecho oficial de ~30s da loja, sem anúncio. Se a música não tiver o link da prévia, o jogo procura sozinho pelo título e artista e guarda o resultado.</span></div>
+      <label class="switch"><input type="checkbox" id="set-preview-reserve"><span class="track"></span></label></div>
+    <div class="switch-row"><div class="txt"><b>💾 MP3 direto como reserva</b><span>Usa o link de MP3 cadastrado na música (campo <code>mp3_url</code>) quando o YouTube e a prévia não tocarem.</span></div>
+      <label class="switch"><input type="checkbox" id="set-mp3-reserve"><span class="track"></span></label></div>
+    <p class="small muted left">Desligou uma reserva? O jogo nem tenta aquela fonte. Como cadastrar os links: Admin → Músicas, ou nos campos <code>preview_url</code> e <code>mp3_url</code> do JSON/CSV (exemplos no README).</p>
     <div class="switch-row"><div class="txt"><b>🏷️ Dica de gênero</b><span>Mostra o gênero da música na rodada</span></div>
       <label class="switch"><input type="checkbox" id="set-genre-hint"><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
@@ -473,7 +480,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <label class="check-label" style="font-weight:700"><input type="checkbox" id="zerar-tudo"> Marcar tudo</label>
     <button class="btn btn-danger" id="btn-zerar">🗑️ Zerar selecionados</button>
   </div>
-  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.5</span></p>
+  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.6</span></p>
 </section>
 
 <!-- ================= PERFIL ================= -->
@@ -590,6 +597,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <div class="input-group"><input type="text" id="admin-search" placeholder="🔎 Buscar título, artista, gênero, tag…"></div>
       <div class="input-group"><select id="admin-pack-filter" aria-label="Filtrar por pacote"><option value="">Todos os pacotes</option></select></div>
     </div>
+    <div class="pack-actions" style="margin:4px 0 8px">
+      <button class="btn btn-outline btn-small" id="btn-test-library" style="margin-top:0">🔎 Testar biblioteca (YouTube)</button>
+      <span class="small muted" id="test-library-status"></span>
+    </div>
+    <p class="small muted left" style="margin-top:0">O teste confere se cada vídeo do YouTube aceita tocar dentro do jogo (✅ toca incorporado · ⚠️ bloqueado). Vídeo bloqueado pode ficar na biblioteca: se as reservas estiverem ligadas nas Configurações, o jogo toca pela prévia da loja ou pelo MP3 direto.</p>
     <div class="song-list" id="admin-music-list" style="max-height:340px"></div>
     <div class="pager" id="admin-pager"></div>
     <h3 id="admin-form-title">➕ Adicionar nova música</h3>
@@ -617,7 +629,17 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <div class="input-group"><label for="add-img">Capa do álbum (URL, opcional)</label><input type="url" id="add-img" placeholder="Link da imagem"></div>
     </div>
     <div id="add-cover-preview" style="margin:4px 0 10px"></div>
-    <button class="btn btn-outline btn-small" id="btn-test-snippet" style="margin-top:0">▶ Testar trecho</button>
+    <h3>🎧 Fontes reserva (opcional)</h3>
+    <p class="small muted left" style="margin-top:0">Se o YouTube não tocar, o jogo tenta nesta ordem: <b>prévia da loja → MP3 direto</b> (dá pra desligar cada uma nas Configurações → Jogo). A prévia é o trecho oficial de ~30s da Apple/Deezer — se deixar em branco, o jogo procura sozinho pelo título e artista quando precisar. O MP3 direto é um link seu para o arquivo de áudio.</p>
+    <div class="input-group"><label for="add-preview-url">Prévia Apple/Deezer (preview_url, opcional)</label>
+      <input type="url" id="add-preview-url" placeholder="Link da prévia — ou deixe em branco pra busca automática"></div>
+    <div class="input-group"><label for="add-mp3-url">MP3 direto reserva (mp3_url, opcional)</label>
+      <input type="url" id="add-mp3-url" placeholder="https://exemplo.com/musica.mp3"></div>
+    <div class="pack-actions">
+      <button class="btn btn-outline btn-small" id="btn-test-link" style="margin-top:0">🔎 Testar link do YouTube</button>
+      <button class="btn btn-outline btn-small" id="btn-test-snippet" style="margin-top:0">▶ Testar trecho</button>
+    </div>
+    <p class="small muted" id="fonte-status" style="margin:6px 0 0"></p>
     <h3>Opções erradas</h3>
     <div class="input-group"><input type="text" id="add-erro1" placeholder="Opção errada 1 (Título - Artista)"></div>
     <div class="input-group"><input type="text" id="add-erro2" placeholder="Opção errada 2"></div>
@@ -643,6 +665,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <div class="tab-content" id="aba-banco">
     <h3>Banco de músicas</h3>
+    <p class="small muted left">🎧 <b>Fontes de áudio:</b> na prévia, cada vídeo do YouTube é testado (✅ toca incorporado · ⚠️ bloqueado — o dono não deixa tocar dentro de outros sites). Música bloqueada pode importar mesmo assim: com as reservas ligadas nas Configurações, o jogo toca pela <b>prévia da Apple/Deezer</b> (campo <code>preview_url</code>, ou busca automática) ou pelo <b>MP3 direto</b> (campo <code>mp3_url</code>). Exemplos completos no README.</p>
     <p class="small muted left">Importar mostra uma <b>prévia em dois níveis</b> antes de aplicar: você escolhe os <b>pacotes</b> (máx. 500 músicas cada, até 1.000 por importação) e, dentro de cada um, quais músicas entram. Formato completo no README do repositório.</p>
     <div class="grid-2">
       <button class="btn btn-outline btn-small" id="btn-export-json" style="margin-top:0">📥 Exportar JSON</button>
@@ -798,9 +821,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v2.5 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v2.6 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.5";
+const APP_VERSION = "2.6";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -1601,7 +1624,7 @@ function salvarLS(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify
 const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted:false,
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:3, autoplay:true,
-  filterType:"tudo", filterValues:[] };
+  filterType:"tudo", filterValues:[], usarPreviaReserva:true, usarMp3Reserva:true };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 15s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
           duration:15, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99, answerFormat:"completo" },
@@ -1636,6 +1659,10 @@ function normalizarSettings(bruto){
      inclusive quem já tinha configuração salva; depois vale a escolha
      salva por perfil. */
   s.answerFormat=formatoValido(bruto&&bruto.answerFormat);
+  /* Fontes reserva (v2.6): ligadas por padrão — só entram quando a fonte
+     principal falha; quem não quiser desliga nas Configurações. */
+  s.usarPreviaReserva=!(bruto&&bruto.usarPreviaReserva===false);
+  s.usarMp3Reserva=!(bruto&&bruto.usarMp3Reserva===false);
   return s;
 }
 function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(15,Math.max(5,n)):15; }
@@ -1656,7 +1683,9 @@ function normalizarMusica(m, indice){
   const titulo=String(m.titulo||m.title||"").trim();
   const artista=String(m.artista||m.artist||"").trim();
   let link=String(m.audio_url||m.youtube_id||m.link||m.url||"").trim();
-  if(!titulo || !artista || !link) return null;
+  const previewUrl=String(m.preview_url||m.previewUrl||m.previa_url||"").trim();
+  const mp3Url=String(m.mp3_url||m.mp3Url||"").trim();
+  if(!titulo || !artista || (!link && !previewUrl && !mp3Url)) return null;
   let provedor=(m.provedor||m.provider||"youtube")==="mp3" ? "mp3" : "youtube";
   if(provedor==="youtube"){ const id=extrairYoutubeId(link); if(id) link=id; }
   let erradas=Array.isArray(m.opcoes_erradas)?m.opcoes_erradas.map(x=>String(x).trim()).filter(Boolean):[];
@@ -1669,13 +1698,167 @@ function normalizarMusica(m, indice){
     ano, idioma:String(m.idioma||m.language||"").trim(), tags,
     provedor, audio_url:link, inicio_segundos:Math.max(0,parseInt(m.inicio_segundos??m.inicio??0)||0),
     imagem_capa:String(m.imagem_capa||m.capa||"").trim(), opcoes_erradas:erradas,
+    preview_url:previewUrl, preview_fonte:String(m.preview_fonte||"").trim(),
+    preview_sem_resultado_em:m.preview_sem_resultado_em||null,
+    mp3_url:mp3Url,
+    yt_status:["ok","bloqueado","desconhecido"].includes(m.yt_status)?m.yt_status:null,
+    yt_testado_em:m.yt_testado_em||null,
     pacotes:Array.isArray(m.pacotes)?[...new Set(m.pacotes.map(String).filter(Boolean))]:[],
     problema:m.problema?{motivo:String(m.problema.motivo||m.problema||"link quebrado"),
       em:m.problema.em||null}:null };
 }
 function chaveDuplicada(m){
-  return (m.provedor==="youtube" ? "yt:"+(extrairYoutubeId(m.audio_url)||m.audio_url) : "mp3:"+m.audio_url)
+  const principal=m.audio_url||m.mp3_url||m.preview_url||"";
+  return ((m.provedor==="youtube"&&m.audio_url) ? "yt:"+(extrairYoutubeId(m.audio_url)||m.audio_url) : "mp3:"+principal)
        + "|" + normalizarTexto(m.titulo+" "+m.artista);
+}
+
+/* ================= FONTES DE ÁUDIO COM RESERVA (v2.6) =================
+   Decisão do Fábio: opção 1 SEMPRE (YouTube testado antes da partida);
+   opções 2 (prévia oficial Apple/Deezer) e 3 (MP3 direto) são reservas
+   que o usuário liga/desliga nas Configurações. Ordem de tentativa:
+   fonte principal (YouTube ou MP3 cadastrado) -> prévia -> MP3 reserva.
+   A prévia é um trecho oficial de ~30s escolhido pela loja: o ponto
+   inicial cadastrado (da música inteira) não se aplica a ela, então a
+   prévia toca do começo dela; o trecho de 5-15s cabe folgado. */
+const ROTULO_FONTE={ youtube:"YouTube", previa:"prévia da loja (Apple/Deezer)", mp3:"MP3 direto" };
+function temReservaAtiva(m){
+  if(!m) return false;
+  /* prévia cadastrada, ou ainda não buscada (busca automática na hora);
+     se a busca já falhou antes, ela não conta como reserva de verdade */
+  if(settings.usarPreviaReserva!==false&&(m.preview_url||!m.preview_sem_resultado_em)) return true;
+  if(settings.usarMp3Reserva!==false&&m.mp3_url&&m.mp3_url!==m.audio_url) return true;
+  return false;
+}
+function fontesDaMusica(m){
+  const fontes=[];
+  if(!m) return fontes;
+  if((m.provedor||"youtube")==="youtube"&&m.audio_url)
+    fontes.push({tipo:"youtube",url:m.audio_url,inicio:m.inicio_segundos||0});
+  else if(m.audio_url)
+    fontes.push({tipo:"mp3",url:m.audio_url,inicio:m.inicio_segundos||0,principal:true});
+  if(settings.usarPreviaReserva!==false)
+    fontes.push({tipo:"previa",url:m.preview_url||"",inicio:0,buscar:!m.preview_url});
+  if(settings.usarMp3Reserva!==false&&m.mp3_url&&m.mp3_url!==m.audio_url)
+    fontes.push({tipo:"mp3",url:m.mp3_url,inicio:m.inicio_segundos||0});
+  return fontes;
+}
+/* --- Opção 1: testar se o vídeo aceita tocar incorporado ---
+   Sem chave de API, o teste é o oEmbed do YouTube: vídeo que aceita
+   incorporação responde 200; incorporação desativada ou vídeo privado
+   responde 401/403; removido/inexistente, 404. Limites honestos: o
+   oEmbed não distingue "privado" de "incorporação desativada", e um
+   bloqueio só por região pode passar no teste e falhar na partida —
+   por isso a reserva e o pulo sem contar erro continuam existindo. */
+const _cacheTesteYt=new Map();
+async function testarIncorporacaoYoutube(videoId){
+  const id=extrairYoutubeId(videoId)||videoId;
+  if(!id) return {status:"desconhecido",motivo:"link sem ID de vídeo reconhecido"};
+  if(_cacheTesteYt.has(id)) return _cacheTesteYt.get(id);
+  let resultado;
+  try{
+    const resp=await fetch("https://www.youtube.com/oembed?url="+
+      encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json");
+    if(resp.ok) resultado={status:"ok",motivo:"toca incorporado no jogo"};
+    else if(resp.status===401||resp.status===403)
+      resultado={status:"bloqueado",motivo:"o dono não deixa tocar dentro de outros sites (ou o vídeo é privado)"};
+    else if(resp.status===404)
+      resultado={status:"bloqueado",motivo:"vídeo não encontrado (removido ou link errado)"};
+    else resultado={status:"desconhecido",motivo:"o YouTube respondeu HTTP "+resp.status};
+  }catch(e){
+    resultado={status:"desconhecido",motivo:"sem conexão para testar agora"};
+  }
+  if(resultado.status!=="desconhecido") _cacheTesteYt.set(id,resultado);
+  return resultado;
+}
+function aplicarTesteYt(musica, resultado){
+  if(!musica||!resultado) return;
+  musica.yt_status=resultado.status;
+  musica.yt_testado_em=new Date().toISOString();
+  if(resultado.status==="bloqueado"&&!temReservaAtiva(musica)){
+    musica.problema={motivo:"não toca incorporado: "+resultado.motivo,em:musica.yt_testado_em};
+  } else if(resultado.status==="ok"&&musica.problema&&
+            /incorporado|YouTube|vídeo/i.test(musica.problema.motivo||"")){
+    musica.problema=null;
+  }
+}
+function seloTesteYt(m){
+  if(!m||(m.provedor||"youtube")!=="youtube"||!m.audio_url) return "";
+  if(m.yt_status==="ok") return ' <span class="status-new" title="Vídeo testado: toca incorporado no jogo">✅ YouTube ok</span>';
+  if(m.yt_status==="bloqueado") return ' <span class="status-err" title="Este vídeo não toca dentro do jogo — troque o link ou use uma fonte reserva">⚠️ YouTube bloqueado</span>';
+  if(m.yt_status==="desconhecido") return ' <span class="status-dup" title="Não foi possível testar este vídeo">❔ YouTube não testado</span>';
+  return "";
+}
+function selosReserva(m){
+  let html="";
+  if(m&&m.preview_url) html+=' <span class="badge badge-mp3" title="Tem prévia reserva cadastrada">🎧 prévia</span>';
+  if(m&&m.mp3_url) html+=' <span class="badge badge-mp3" title="Tem MP3 reserva cadastrado">💾 MP3 reserva</span>';
+  return html;
+}
+/* --- Opção 2: prévia oficial Apple/iTunes e Deezer (sem chave) ---
+   As duas APIs públicas respondem via JSONP (script com callback), que
+   funciona direto do navegador sem servidor e sem esbarrar em CORS.
+   Busca por título+artista e só aceita resultado que combine de verdade
+   (título e artista normalizados), para não tocar a música errada. */
+function fetchJsonp(url, timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const nomeCb="__sgCb"+Math.random().toString(36).slice(2,10);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>{ limpar(); reject(new Error("tempo esgotado")); },timeoutMs||8000);
+    function limpar(){ clearTimeout(timer); delete window[nomeCb]; script.remove(); }
+    window[nomeCb]=dados=>{ limpar(); resolve(dados); };
+    script.onerror=()=>{ limpar(); reject(new Error("falha de rede")); };
+    script.src=url+(url.includes("?")?"&":"?")+"callback="+nomeCb;
+    document.head.appendChild(script);
+  });
+}
+function pontuarPrevia(musica, tituloAchado, artistaAchado){
+  const t=normalizarTexto(musica.titulo), a=normalizarTexto(musica.artista);
+  const ta=normalizarTexto(tituloAchado||""), aa=normalizarTexto(artistaAchado||"");
+  if(!ta||!aa) return 0;
+  let pontos=0;
+  if(ta===t) pontos+=3; else if(ta.includes(t)||t.includes(ta)) pontos+=2;
+  if(aa===a) pontos+=3; else if(aa.includes(a)||a.includes(aa)) pontos+=2;
+  return pontos;
+}
+async function buscarPreviaAutomatica(musica){
+  if(musica.preview_url) return {url:musica.preview_url,fonte:musica.preview_fonte||"cadastrada"};
+  const termo=encodeURIComponent(musica.artista+" "+musica.titulo);
+  try{
+    const dados=await fetchJsonp("https://itunes.apple.com/search?term="+termo+
+      "&media=music&entity=song&limit=5&country=BR");
+    const achados=(dados&&dados.results||[]).filter(r=>r.previewUrl)
+      .map(r=>({url:r.previewUrl,fonte:"apple",
+                pontos:pontuarPrevia(musica,r.trackName,r.artistName)}))
+      .filter(r=>r.pontos>=4).sort((x,y)=>y.pontos-x.pontos);
+    if(achados.length) return achados[0];
+  }catch(e){ /* tenta a Deezer abaixo */ }
+  try{
+    const q=encodeURIComponent('artist:"'+musica.artista+'" track:"'+musica.titulo+'"');
+    const dados=await fetchJsonp("https://api.deezer.com/search?q="+q+"&limit=5&output=jsonp");
+    const achados=(dados&&dados.data||[]).filter(r=>r.preview)
+      .map(r=>({url:r.preview,fonte:"deezer",
+                pontos:pontuarPrevia(musica,r.title,r.artist&&r.artist.name)}))
+      .filter(r=>r.pontos>=4).sort((x,y)=>y.pontos-x.pontos);
+    if(achados.length) return achados[0];
+  }catch(e){ /* sem prévia desta vez */ }
+  return null;
+}
+async function garantirPrevia(musica){
+  if(musica.preview_url) return musica.preview_url;
+  const achada=await buscarPreviaAutomatica(musica);
+  const salva=bancoDeMusicas.find(x=>x.id===musica.id);
+  if(achada){
+    musica.preview_url=achada.url; musica.preview_fonte=achada.fonte;
+    musica.preview_sem_resultado_em=null;
+    if(salva&&salva!==musica){ salva.preview_url=achada.url; salva.preview_fonte=achada.fonte;
+      salva.preview_sem_resultado_em=null; }
+    salvarBanco();
+    return achada.url;
+  }
+  musica.preview_sem_resultado_em=new Date().toISOString();
+  if(salva&&salva!==musica) salva.preview_sem_resultado_em=musica.preview_sem_resultado_em;
+  return "";
 }
 
 /* ================= PACOTES DE MÚSICAS (DLC) + INDEXEDDB (v2.3) =================
@@ -1731,7 +1914,7 @@ function alternarVeto(id){
   return i<0;
 }
 function musicasAtivas(){ return bancoDeMusicas.filter(m=>musicaAtiva(m)&&!musicaVetada(m)&&
-  !(m.problema&&settings.ocultarProblema!==false)); }
+  !(m.problema&&settings.ocultarProblema!==false&&!temReservaAtiva(m))); }
 function nomesPacotesDaMusica(m){
   return (m.pacotes||[]).map(id=>{ const p=pacotePorId(id); return p?p.nome:id; });
 }
@@ -2122,6 +2305,8 @@ function prepararSettings(){
   atualizarControlesCapa();
   $("set-genre-hint").checked=!!settings.genreHint;
   $("set-hide-broken").checked=settings.ocultarProblema!==false;
+  $("set-preview-reserve").checked=settings.usarPreviaReserva!==false;
+  $("set-mp3-reserve").checked=settings.usarMp3Reserva!==false;
   $("set-scoring").checked=!!settings.scoring;
   $("set-auto-advance").value=settings.autoAdvance??5;
   atualizarRotuloAvanco();
@@ -2152,6 +2337,8 @@ function ligarSetting(id,chave,transformar){
 }
 ligarSetting("set-genre-hint","genreHint");
 ligarSetting("set-hide-broken","ocultarProblema");
+ligarSetting("set-preview-reserve","usarPreviaReserva");
+ligarSetting("set-mp3-reserve","usarMp3Reserva");
 ligarSetting("set-scoring","scoring"); ligarSetting("set-sfx","sfx"); ligarSetting("set-vibration","vibration");
 ligarSetting("set-blur-level","blurLevel",el=>el.value);
 function atualizarControlesCapa(){
@@ -2356,16 +2543,22 @@ function onYouTubeIframeAPIReady(){
   ytPlayer=new YT.Player("youtube-player",{height:"1",width:"1",
     playerVars:{autoplay:0,controls:0,playsinline:1,rel:0},
     events:{onReady:()=>{ ytPronto=true; aplicarVolume(); audioMotor._playerPronto(); },
-            onStateChange:e=>{ if(e.data===1) audioMotor._comecou(); },
-            onError:e=>{ audioMotor._erro("vídeo indisponível no YouTube (erro "+e.data+")"); }}});
+            onStateChange:e=>{ if(e.data===1&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo==="youtube") audioMotor._comecou(); },
+            onError:e=>{ if(audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo==="youtube")
+              audioMotor._erro("vídeo indisponível no YouTube (erro "+e.data+")"); }}});
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 mp3Player.addEventListener("error",()=>{
-  if(audioMotor.musica&&(audioMotor.musica.provedor||"youtube")==="mp3"&&audioMotor.tocando)
-    audioMotor._erro("MP3 não carregou");
+  /* o mesmo erro costuma vir duas vezes (evento error + play() rejeitado);
+     a segunda não pode pular a fonte reserva que acabou de entrar */
+  if(audioMotor._ignorarErroMp3Ate&&Date.now()<audioMotor._ignorarErroMp3Ate){
+    audioMotor._ignorarErroMp3Ate=0; return;
+  }
+  if(audioMotor.musica&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo!=="youtube"&&audioMotor.tocando)
+    audioMotor._erro(audioMotor.fonteAtual.tipo==="previa"?"prévia não carregou":"MP3 não carregou");
 });
 mp3Player.addEventListener("playing",()=>{
-  if(audioMotor.musica&&(audioMotor.musica.provedor||"youtube")==="mp3")
+  if(audioMotor.musica&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo!=="youtube")
     audioMotor._comecou();
 });
 function volumeEfetivo(){ return settings.muted?0:(settings.volume??80)/100; }
@@ -2391,17 +2584,20 @@ const LIMITE_ESPERA_AUDIO_MS=15000;
 const audioMotor={
   musica:null, timer:null, tocando:false, preparando:false, restante:0, inicioEm:0,
   duracao:0, aoTerminar:null, aoProgresso:null, livre:false,
-  aoErro:null, aoComecar:null, aoPreparando:null,
+  aoErro:null, aoComecar:null, aoPreparando:null, aoTrocarFonte:null,
+  fontes:[], fonteIndice:0, fonteAtual:null, fonteRotulo:"", _fonteFuncionou:-1,
   _comecouFlag:false, _watchdog:null, _erroDisparado:false,
-  _pendentePlay:false, _videoId:null,
+  _pendentePlay:false, _videoId:null, _tentativa:0,
   _playerPronto(){
     if(this._pendentePlay&&this.musica&&this.preparando){
-      this._pendentePlay=false; this._play();
+      this._pendentePlay=false; this._tocarFonteAtual();
     }
   },
   _comecou(){
     if(!this.musica||this._comecouFlag) return;
     this._comecouFlag=true; this.preparando=false; this._pendentePlay=false;
+    this._fonteFuncionou=this.fonteIndice;
+    this.fonteRotulo=this.fonteAtual?ROTULO_FONTE[this.fonteAtual.tipo]:"";
     clearTimeout(this._watchdog);
     this.tocando=true; this.inicioEm=performance.now();
     this._iniciarCronometro();
@@ -2420,8 +2616,28 @@ const audioMotor={
       }
     },100);
   },
+  /* Uma fonte falhou: tenta a próxima reserva ativa, ainda no loading e
+     com o cronômetro parado. Só vira "link quebrado" (marca problema e
+     pula sem contar erro) quando TODAS as fontes falharem. */
   _erro(motivo){
-    if(this._erroDisparado||!this.musica) return;
+    if(this._erroDisparado||!this.musica||this._comecouFlag) return;
+    const fonteQueFalhou=this.fonteAtual;
+    if(fonteQueFalhou&&fonteQueFalhou.tipo!=="youtube")
+      this._ignorarErroMp3Ate=Date.now()+600;
+    if(fonteQueFalhou&&fonteQueFalhou.tipo==="youtube"){
+      const salva=bancoDeMusicas.find(x=>x.id===this.musica.id);
+      [this.musica,salva].forEach(m=>{ if(m){ m.yt_status="bloqueado";
+        m.yt_testado_em=new Date().toISOString(); } });
+    }
+    if(this.fonteIndice+1<this.fontes.length){
+      this.fonteIndice++;
+      this.fonteAtual=this.fontes[this.fonteIndice];
+      this._pendentePlay=false;
+      this._pausarMidia();
+      if(this.aoTrocarFonte) this.aoTrocarFonte(ROTULO_FONTE[this.fonteAtual.tipo],motivo);
+      this._tocarFonteAtual();
+      return;
+    }
     this._erroDisparado=true; this.preparando=false; this._pendentePlay=false;
     clearTimeout(this._watchdog);
     const m=this.musica;
@@ -2438,49 +2654,74 @@ const audioMotor={
   preparar(musica){
     this.parar(); this.musica=musica; this.livre=false;
     this._comecouFlag=false; this._erroDisparado=false;
-    this.aoComecar=null; this.aoPreparando=null;
-    if((musica.provedor||"youtube")==="mp3"){
-      this._videoId=null;
-      mp3Player.src=musica.audio_url;
-      try{ mp3Player.currentTime=musica.inicio_segundos||0; }catch(e){}
-    } else {
+    this.aoComecar=null; this.aoPreparando=null; this.aoTrocarFonte=null;
+    this.fontes=fontesDaMusica(musica);
+    this.fonteIndice=0; this._fonteFuncionou=-1;
+    this.fonteAtual=this.fontes[0]||null; this.fonteRotulo="";
+    if(this.fonteAtual&&this.fonteAtual.tipo==="youtube"){
       this._videoId=extrairYoutubeId(musica.audio_url)||musica.audio_url;
       if(ytPlayer&&ytPlayer.cueVideoById){
         try{ ytPlayer.cueVideoById({videoId:this._videoId,
                                     startSeconds:musica.inicio_segundos||0}); }catch(e){}
       }
+    } else if(this.fonteAtual&&this.fonteAtual.url){
+      this._videoId=null;
+      mp3Player.src=this.fonteAtual.url;
+      try{ mp3Player.currentTime=this.fonteAtual.inicio||0; }catch(e){}
     }
   },
   tocar(duracao, aoTerminar, aoProgresso){
     if(!this.musica) return false;
     this.duracao=duracao; this.restante=duracao;
     this.aoTerminar=aoTerminar; this.aoProgresso=aoProgresso;
-    this.livre=false; this._comecouFlag=false;
+    this.livre=false; this._comecouFlag=false; this._erroDisparado=false;
+    /* ouvir de novo começa pela fonte que funcionou, sem repetir a falha */
+    this.fontes=fontesDaMusica(this.musica);
+    this.fonteIndice=(this._fonteFuncionou>=0&&this._fonteFuncionou<this.fontes.length)
+      ? this._fonteFuncionou : 0;
+    this.fonteAtual=this.fontes[this.fonteIndice]||null;
+    if(!this.fonteAtual) return false;
+    if(this.fonteAtual.tipo==="youtube"&&!ytPlayer&&!navigator.onLine) return false;
     return this._play();
   },
   _play(){
-    const m=this.musica; aplicarVolume();
-    const ehMp3=(m.provedor||"youtube")==="mp3";
-    if(!ehMp3&&!ytPlayer&&!navigator.onLine) return false;
+    aplicarVolume();
     this.preparando=true; this.tocando=true;
     if(this.aoProgresso) this.aoProgresso(Math.min(1,(this.duracao-this.restante)/this.duracao));
     if(this.aoPreparando) this.aoPreparando();
-    /* watchdog: 15s sem começar = link quebrado (música lenta mas válida
-       pode levar ~10s; erro do player pula na hora, sem esperar isto) */
+    return this._tocarFonteAtual();
+  },
+  _tocarFonteAtual(){
+    const m=this.musica, fonte=this.fonteAtual;
+    if(!m||!fonte) return false;
+    const tentativa=++this._tentativa;
+    /* watchdog por fonte: 15s sem começar = tenta a reserva (ou pula) */
     clearTimeout(this._watchdog);
     if(!this.livre){
       this._watchdog=setTimeout(()=>{
-        if(this.preparando&&!this._comecouFlag&&!this.livre)
+        if(this.preparando&&!this._comecouFlag&&!this.livre&&tentativa===this._tentativa)
           this._erro("o áudio não começou em 15 segundos");
       },LIMITE_ESPERA_AUDIO_MS);
     }
     try{
-      if(ehMp3){
-        if(Math.abs(mp3Player.currentTime-(m.inicio_segundos||0))>1.5 && this.restante>=this.duracao)
-          mp3Player.currentTime=m.inicio_segundos||0;
+      if(fonte.tipo==="previa"&&fonte.buscar&&!fonte.url){
+        /* busca a prévia oficial agora e guarda na música para a próxima */
+        garantirPrevia(m).then(url=>{
+          if(tentativa!==this._tentativa||!this.preparando) return;
+          if(!url){ this._erro("não achei prévia oficial desta música"); return; }
+          fonte.url=url; fonte.buscar=false;
+          this._tocarFonteAtual();
+        }).catch(()=>{ if(tentativa===this._tentativa) this._erro("não achei prévia oficial desta música"); });
+        return true;
+      }
+      if(fonte.tipo!=="youtube"){
+        if(mp3Player.src!==fonte.url) mp3Player.src=fonte.url;
+        if(Math.abs(mp3Player.currentTime-(fonte.inicio||0))>1.5 && this.restante>=this.duracao)
+          mp3Player.currentTime=fonte.inicio||0;
         const pr=mp3Player.play();
         /* "começou" só no evento playing; aqui só tratamos falha real */
-        if(pr) pr.catch(e=>{ if(e&&e.name!=="AbortError") this._erro("MP3 não carregou"); });
+        if(pr) pr.catch(e=>{ if(e&&e.name!=="AbortError"&&tentativa===this._tentativa)
+          this._erro(fonte.tipo==="previa"?"prévia não carregou":"MP3 não carregou"); });
       } else if(!ytPlayer||!ytPlayer.playVideo){
         this._pendentePlay=true; // player do YouTube ainda carregando: espera com loading
       } else {
@@ -2503,7 +2744,7 @@ const audioMotor={
   pausar(){
     if(this.preparando){
       /* ainda não começou: cancelar a espera sem gastar o trecho */
-      clearTimeout(this._watchdog);
+      clearTimeout(this._watchdog); this._tentativa++;
       this.preparando=false; this._pendentePlay=false;
       this._pausarMidia(); this.tocando=false; clearInterval(this.timer);
       return;
@@ -2519,7 +2760,7 @@ const audioMotor={
     if(this.livre){ // reveal: só volta a tocar, sem corte nem loading
       aplicarVolume();
       try{
-        if((this.musica.provedor||"youtube")==="mp3") mp3Player.play().catch(()=>{});
+        if(this.fonteAtual&&this.fonteAtual.tipo!=="youtube") mp3Player.play().catch(()=>{});
         else if(ytPlayer&&ytPlayer.playVideo) ytPlayer.playVideo();
       }catch(e){}
       this.tocando=true; return true;
@@ -2535,6 +2776,7 @@ const audioMotor={
     if(!this.tocando) this.retomar();
   },
   parar(){
+    this._tentativa++;
     this._pausarMidia(); this.tocando=false; this.preparando=false;
     this._pendentePlay=false;
     clearInterval(this.timer); clearTimeout(this._watchdog);
@@ -2749,13 +2991,18 @@ function ouvirTrecho(){
     $("status-text").textContent="Preparando a música… 🎧";
     $("progress-bar").style.width="0%";
   };
+  audioMotor.aoTrocarFonte=(rotulo)=>{
+    $("status-text").textContent="A fonte principal não tocou — tentando a reserva ("+rotulo+")… 🎧";
+  };
   audioMotor.aoComecar=()=>{
     mostrarLoadingSingle(false); travarRespostasSingle(false);
     if(!jaOuviu) partida.primeiraOuvidaEm=performance.now();
     else partida.replaysUsados++;
     btnPlay.disabled=true; btnPlay.textContent="🎵 Tocando…";
-    $("status-text").textContent=partida.formato==="artista"
-      ? "Quem está cantando? 🎤" : "Adivinhe qual é a música! 🎶";
+    $("status-text").textContent=(partida.formato==="artista"
+      ? "Quem está cantando? 🎤" : "Adivinhe qual é a música! 🎶")+
+      (audioMotor.fonteRotulo&&audioMotor.fonteRotulo!=="YouTube"
+        ? " (tocando pela reserva: "+audioMotor.fonteRotulo+")" : "");
   };
   const ok=audioMotor.tocar(partida.duracao,
     ()=>{ // trecho terminou
@@ -3235,7 +3482,8 @@ function renderizarListaAdmin(){
         '<br>📦 '+esc(nomesPacotesDaMusica(m).join(", ")||"—")+
         (musicaAtiva(m)?"":" · 💤 fora do jogo (pacote desativado)")+
         (m.problema?' · <span class="status-err">⚠️ com problema: '+esc(m.problema.motivo)+'</span>':"")+
-        (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+"</small></div>";
+        (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+
+        seloTesteYt(m)+selosReserva(m)+"</small></div>";
       const btnVeto=document.createElement("button"); btnVeto.className="btn-action";
       btnVeto.textContent=musicaVetada(m)?"↩️":"🚫";
       btnVeto.title=musicaVetada(m)?"Desvetar":"Não quero esta (vetar para o meu perfil)";
@@ -3248,6 +3496,24 @@ function renderizarListaAdmin(){
         btnOk.onclick=async()=>{ m.problema=null; await salvarBanco(); renderizarListaAdmin();
           toast("“"+m.titulo+"” marcada como funcionando. ✔️","success"); };
         item.appendChild(btnOk);
+      }
+      if((m.provedor||"youtube")==="youtube"&&m.audio_url){
+        const btnTeste=document.createElement("button"); btnTeste.className="btn-action";
+        btnTeste.textContent="🔎"; btnTeste.title="Testar se o vídeo toca incorporado no jogo";
+        btnTeste.onclick=async()=>{
+          btnTeste.disabled=true; btnTeste.textContent="⏳";
+          const resultado=await testarIncorporacaoYoutube(m.audio_url);
+          aplicarTesteYt(m,resultado);
+          await salvarBanco(); renderizarListaAdmin();
+          toast(resultado.status==="ok"
+            ? "✅ “"+m.titulo+"” toca incorporado no jogo."
+            : resultado.status==="bloqueado"
+              ? "⚠️ “"+m.titulo+"” não toca incorporado: "+resultado.motivo+
+                (temReservaAtiva(m)?" A reserva cobre ela na partida.":" Troque o link ou cadastre uma reserva.")
+              : "❔ Não deu pra testar “"+m.titulo+"” agora: "+resultado.motivo,
+            resultado.status==="ok"?"success":"error");
+        };
+        item.appendChild(btnTeste);
       }
       const btn=document.createElement("button"); btn.className="btn-action"; btn.textContent="✏️";
       btn.title="Editar"; btn.onclick=()=>prepararEdicao(m.id);
@@ -3297,6 +3563,12 @@ function prepararEdicao(id){
   $("add-provedor").value=m.provedor; $("add-link").value=m.audio_url;
   $("add-ano").value=m.ano||""; $("add-idioma").value=m.idioma||"";
   $("add-tags").value=m.tags.join(", "); $("add-img").value=m.imagem_capa||"";
+  $("add-preview-url").value=m.preview_url||""; $("add-mp3-url").value=m.mp3_url||"";
+  $("fonte-status").innerHTML=m.yt_status==="ok"
+    ? "✅ Vídeo testado: toca incorporado no jogo."
+    : m.yt_status==="bloqueado"
+      ? "⚠️ Este vídeo não toca incorporado — troque o link ou cadastre uma reserva abaixo."
+      : "";
   $("add-inicio").value=m.inicio_segundos;
   $("add-erro1").value=m.opcoes_erradas[0]||""; $("add-erro2").value=m.opcoes_erradas[1]||"";
   $("add-erro3").value=m.opcoes_erradas[2]||"";
@@ -3311,8 +3583,10 @@ function limparFormularioAdmin(){
   $("btn-save-music").textContent="Salvar música";
   $("btn-cancel-edit").style.display="none";
   ["add-titulo","add-artista","add-genero","add-link","add-img","add-inicio","add-ano",
-   "add-idioma","add-tags","add-erro1","add-erro2","add-erro3"].forEach(id=>$(id).value="");
+   "add-idioma","add-tags","add-erro1","add-erro2","add-erro3",
+   "add-preview-url","add-mp3-url"].forEach(id=>$(id).value="");
   $("add-provedor").value="youtube"; $("oembed-status").textContent="";
+  $("fonte-status").textContent="";
   $("add-cover-preview").innerHTML="";
 }
 $("btn-cancel-edit").addEventListener("click",limparFormularioAdmin);
@@ -3355,11 +3629,62 @@ $("add-link").addEventListener("change",()=>{
       }
       if(dados.author_name&&!$("add-artista").value.trim())
         $("add-artista").value=dados.author_name.replace(/\s*-\s*Topic$/i,"").trim();
-      $("oembed-status").textContent="Preenchido pelo YouTube — confira antes de salvar. ✔";
+      const teste=await testarIncorporacaoYoutube(id);
+      $("oembed-status").textContent="Preenchido pelo YouTube — confira antes de salvar. ✔ "+
+        (teste.status==="ok"?"✅ O vídeo toca incorporado no jogo."
+          :teste.status==="bloqueado"
+            ?"⚠️ Este vídeo NÃO toca incorporado ("+teste.motivo+"). Troque o link ou cadastre uma reserva abaixo."
+            :"❔ Não deu pra confirmar se o vídeo toca incorporado.");
     }catch(e){
       $("oembed-status").textContent="Não consegui buscar no YouTube; preencha título e artista na mão. 🙂";
     }
   },250);
+});
+$("btn-test-link").addEventListener("click",async()=>{
+  const id=extrairYoutubeId($("add-link").value);
+  if(!id){ toast("Cole um link do YouTube primeiro.","error"); return; }
+  $("fonte-status").textContent="Testando o vídeo… 🔎";
+  const resultado=await testarIncorporacaoYoutube(id);
+  $("fonte-status").textContent=resultado.status==="ok"
+    ? "✅ Este vídeo toca incorporado no jogo."
+    : resultado.status==="bloqueado"
+      ? "⚠️ Este vídeo não toca incorporado: "+resultado.motivo+
+        ". Troque o link ou cadastre uma reserva (prévia/MP3) — dá pra salvar mesmo assim."
+      : "❔ Não deu pra testar agora: "+resultado.motivo;
+});
+let testandoBiblioteca=false;
+$("btn-test-library").addEventListener("click",async()=>{
+  if(testandoBiblioteca){ testandoBiblioteca=false; return; }
+  const alvos=bancoDeMusicas.filter(m=>(m.provedor||"youtube")==="youtube"&&m.audio_url);
+  if(!alvos.length){ toast("Nenhuma música do YouTube na biblioteca.","error"); return; }
+  testandoBiblioteca=true;
+  const btn=$("btn-test-library"), status=$("test-library-status");
+  btn.textContent="⏹️ Parar teste";
+  let feitas=0, ok=0, bloqueadas=0, desconhecidas=0, indice=0;
+  async function trabalhador(){
+    while(testandoBiblioteca&&indice<alvos.length){
+      const m=alvos[indice++];
+      const resultado=await testarIncorporacaoYoutube(m.audio_url);
+      aplicarTesteYt(m,resultado);
+      feitas++;
+      if(resultado.status==="ok") ok++;
+      else if(resultado.status==="bloqueado") bloqueadas++;
+      else desconhecidas++;
+      status.textContent="Testando… "+feitas+" de "+alvos.length+
+        " (✅ "+ok+" · ⚠️ "+bloqueadas+" · ❔ "+desconhecidas+")";
+    }
+  }
+  await Promise.all([trabalhador(),trabalhador(),trabalhador(),trabalhador()]);
+  const parouNoMeio=!testandoBiblioteca&&feitas<alvos.length;
+  testandoBiblioteca=false;
+  btn.textContent="🔎 Testar biblioteca (YouTube)";
+  await salvarBanco(); renderizarListaAdmin();
+  status.textContent=(parouNoMeio?"Teste parado em ":"Teste concluído: ")+feitas+" de "+alvos.length+
+    " — ✅ "+ok+" tocam incorporado · ⚠️ "+bloqueadas+" bloqueada(s) · ❔ "+desconhecidas+" sem resposta.";
+  toast(bloqueadas
+    ? "Teste pronto: "+bloqueadas+" vídeo(s) bloqueado(s) — a reserva cobre, ou troque os links no Admin. ⚠️"
+    : "Teste pronto: todos os vídeos testados tocam incorporado. ✅",
+    bloqueadas?"error":"success");
 });
 $("btn-generate-wrong").addEventListener("click",()=>{
   const titulo=$("add-titulo").value.trim(), artista=$("add-artista").value.trim();
@@ -3379,8 +3704,12 @@ $("btn-test-snippet").addEventListener("click",()=>{
     $("btn-test-snippet").textContent="▶ Testar trecho"; return; }
   const link=$("add-link").value.trim();
   if(!link){ toast("Cole o link primeiro.","error"); return; }
-  const musica={provedor:$("add-provedor").value,audio_url:link,
-                inicio_segundos:parseInt($("add-inicio").value)||0};
+  const musica=normalizarMusica({titulo:$("add-titulo").value||"Teste",
+    artista:$("add-artista").value||"Teste",provedor:$("add-provedor").value,
+    audio_url:link,inicio_segundos:parseInt($("add-inicio").value)||0,
+    preview_url:$("add-preview-url").value,mp3_url:$("add-mp3-url").value})||
+    {provedor:$("add-provedor").value,audio_url:link,
+     inicio_segundos:parseInt($("add-inicio").value)||0};
   audioMotor.preparar(musica);
   const ok=audioMotor.tocar(10,()=>{
     testandoTrecho=false; $("btn-test-snippet").textContent="▶ Testar trecho";
@@ -3394,10 +3723,26 @@ $("btn-save-music").addEventListener("click",async()=>{
     titulo:$("add-titulo").value, artista:$("add-artista").value, genero:$("add-genero").value,
     ano:$("add-ano").value, idioma:$("add-idioma").value, tags:$("add-tags").value,
     provedor:$("add-provedor").value, audio_url:$("add-link").value,
+    preview_url:$("add-preview-url").value, mp3_url:$("add-mp3-url").value,
     inicio_segundos:$("add-inicio").value, imagem_capa:$("add-img").value,
     opcoes_erradas:[$("add-erro1").value,$("add-erro2").value,$("add-erro3").value]
   });
-  if(!obj){ toast("Preencha título, artista e link.","error"); return; }
+  if(!obj){ toast("Preencha título, artista e link (ou uma fonte reserva).","error"); return; }
+  /* opção 1 sempre: testar o vídeo antes de salvar */
+  if(obj.provedor==="youtube"&&obj.audio_url){
+    const resultado=await testarIncorporacaoYoutube(obj.audio_url);
+    aplicarTesteYt(obj,resultado);
+    if(resultado.status==="bloqueado"){
+      const salvarMesmo=await abrirModal("Vídeo não toca no jogo ⚠️",
+        "<p>Este vídeo <b>não toca incorporado</b>: "+esc(resultado.motivo)+".</p>"+
+        "<p>"+(temReservaAtiva(obj)
+          ?"Com as reservas ligadas, na partida o jogo toca pela <b>prévia da loja</b> ou pelo <b>MP3 direto</b>. Dá pra salvar assim mesmo."
+          :"Sem reserva ativa, essa música vai ser pulada na partida. O melhor é trocar o link por outro vídeo da mesma música — mas dá pra salvar mesmo assim.")+"</p>",
+        [{rotulo:"Salvar mesmo assim",valor:true},
+         {rotulo:"Voltar e trocar o link",valor:false,classe:"btn-outline"}]);
+      if(!salvarMesmo) return;
+    }
+  }
   const duplicada=bancoDeMusicas.find(m=>m.id!==obj.id&&chaveDuplicada(m)===chaveDuplicada(obj));
   if(duplicada){
     const ok=await abrirModal("Música duplicada?",
@@ -3465,10 +3810,11 @@ function exportarMusicasJSON(){
 }
 function celulaCSV(v){ return String(v??"").replace(/;/g,",").replace(/\n/g," "); }
 function exportarMusicasCSV(){
-  const cab="pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3";
+  const cab="pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3;preview_url;mp3_url";
   const linhas=bancoDeMusicas.map(m=>[nomesPacotesDaMusica(m)[0]||"",m.id,m.titulo,m.artista,m.genero,m.ano||"",m.idioma,
     m.tags.join(","),m.provedor,m.audio_url,m.inicio_segundos,m.imagem_capa,
-    m.opcoes_erradas[0]||"",m.opcoes_erradas[1]||"",m.opcoes_erradas[2]||""].map(celulaCSV).join(";"));
+    m.opcoes_erradas[0]||"",m.opcoes_erradas[1]||"",m.opcoes_erradas[2]||"",
+    m.preview_url||"",m.mp3_url||""].map(celulaCSV).join(";"));
   baixarArquivo("songguess_musicas.csv","﻿"+cab+"\n"+linhas.join("\n"),"text/csv;charset=utf-8");
   toast("CSV exportado. 📥","success");
 }
@@ -3588,7 +3934,7 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
     toast("Importação cancelada."); return;
   }
   /* diff de atualização: pacote com mesmo id já instalado */
-  const camposDiff=["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url"];
+  const camposDiff=["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url","preview_url","mp3_url"];
   importacaoAtual.pacotes.forEach(pac=>{
     const instalado=pacotePorId(pac.meta.id);
     pac.jaExiste=!!instalado; pac.atualizar=true;
@@ -3610,6 +3956,28 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
   $("import-progress-wrap").style.display="none";
   $("import-actions").style.display="block";
   renderizarPreviaImportacao();
+  testarVideosDaPrevia(importacaoAtual);
+}
+/* Testa em segundo plano se os vídeos da prévia tocam incorporados,
+   atualizando os selos conforme os resultados chegam. */
+async function testarVideosDaPrevia(importacao){
+  const itens=importacao.pacotes.flatMap(p=>p.itens)
+    .filter(i=>i.musica&&(i.musica.provedor||"youtube")==="youtube"&&i.musica.audio_url&&!i.musica.yt_status);
+  if(!itens.length) return;
+  let indice=0, feitas=0;
+  async function trabalhador(){
+    while(importacaoAtual===importacao&&!importacao.cancelada&&indice<itens.length){
+      const item=itens[indice++];
+      const resultado=await testarIncorporacaoYoutube(item.musica.audio_url);
+      if(importacaoAtual!==importacao) return;
+      item.musica.yt_status=resultado.status;
+      item.musica.yt_testado_em=new Date().toISOString();
+      feitas++;
+      if(feitas%10===0||feitas===itens.length) renderizarPreviaImportacao();
+    }
+  }
+  await Promise.all([trabalhador(),trabalhador(),trabalhador(),trabalhador()]);
+  if(importacaoAtual===importacao) renderizarPreviaImportacao();
 }
 function contagensPacotePrevia(pacote){
   const c={novas:0,duplicadas:0,erros:0,selecionadas:0};
@@ -3657,6 +4025,17 @@ function renderizarPreviaImportacao(){
           (pacote.diff.removidas.length>12?" … e mais "+(pacote.diff.removidas.length-12):"")+
           ' (se estiverem só neste pacote, saem da biblioteca)</small>':""):"")+
       '<br>✅ '+c.novas+' nova(s) · ♻️ '+c.duplicadas+' duplicada(s) · ⚠️ '+c.erros+' com erro'+
+      (()=>{ const yt=pacote.itens.filter(i=>i.musica&&(i.musica.provedor||"youtube")==="youtube"&&i.musica.audio_url);
+        if(!yt.length) return "";
+        const ok=yt.filter(i=>i.musica.yt_status==="ok").length;
+        const bloq=yt.filter(i=>i.musica.yt_status==="bloqueado").length;
+        const testando=yt.filter(i=>!i.musica.yt_status).length;
+        const comReserva=pacote.itens.filter(i=>i.musica&&(i.musica.preview_url||i.musica.mp3_url)).length;
+        return '<br>🔎 YouTube: ✅ '+ok+' toca(m) incorporado · ⚠️ '+bloq+' bloqueado(s)'+
+          (testando?' · ⏳ testando '+testando+'…':"")+
+          (comReserva?' · 🎧 '+comReserva+' já traz(em) reserva':"")+
+          (bloq?'<br><small>Vídeo bloqueado pode importar mesmo assim: com as reservas ligadas, toca pela prévia da loja ou pelo MP3 direto.</small>':"");
+      })()+
       (pacote.acimaDoLimite?'<br><span class="status-err">⛔ Pacote com '+pacote.itens.length+
         ' músicas: passa do limite de '+LIMITE_PACOTE+' por pacote. Divida este pacote para importar.</span>':"")+
       '</div></div></div>';
@@ -3728,6 +4107,7 @@ function renderizarMusicasPrevia(pacote,pi){
       (item.selecionada?"checked":"")+(item.status==="erro"?" disabled":"")+'></label>'+
       '<div class="info"><b>'+esc(item.musica?item.musica.titulo:"(sem título)")+"</b> — "+
       esc(item.musica?item.musica.artista:"")+" "+rotulo+
+      (item.musica?seloTesteYt(item.musica)+selosReserva(item.musica):"")+
       (item.musica&&(item.musica.ano||item.musica.genero)
         ?'<br><small class="muted">'+esc(item.musica.genero||"")+(item.musica.ano?" · "+item.musica.ano:"")+"</small>":"")+
       (item.detalhe?'<br><small class="muted">'+esc(item.detalhe)+"</small>":"")+"</div>";
@@ -3783,8 +4163,14 @@ async function aplicarImportacao(){
       if(item.status==="duplicada"){
         const existente=porId.get(item.existenteId);
         if(existente){
+          if(item.musica.preview_url&&!existente.preview_url){
+            existente.preview_url=item.musica.preview_url;
+            existente.preview_fonte=item.musica.preview_fonte||"";
+          }
+          if(item.musica.mp3_url&&!existente.mp3_url) existente.mp3_url=item.musica.mp3_url;
+          if(item.musica.yt_status&&!existente.yt_status) existente.yt_status=item.musica.yt_status;
           if(item.alterada&&pacote.jaExiste&&pacote.atualizar){
-            ["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url","tags","opcoes_erradas"]
+            ["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url","tags","opcoes_erradas","preview_url","mp3_url","yt_status"]
               .forEach(c=>{ existente[c]=item.musica[c]; });
             alteradasAplicadas++;
           }
@@ -4120,15 +4506,29 @@ function musicaDoServidor(row){
     genero:row.genero, ano:row.ano, idioma:row.idioma, tags:row.tags||[],
     provedor:row.provedor, audio_url:row.audio_url,
     inicio_segundos:row.inicio_segundos, imagem_capa:row.imagem_capa,
+    preview_url:row.preview_url||"", mp3_url:row.mp3_url||"",
     opcoes_erradas:row.opcoes_erradas||[] });
 }
-function musicaParaServidor(m,idServidor){
-  return { casa_id:supa.casaId, id:idServidor||m.id, titulo:m.titulo, artista:m.artista,
+function musicaParaServidor(m,idServidor,comFontes){
+  const linha={ casa_id:supa.casaId, id:idServidor||m.id, titulo:m.titulo, artista:m.artista,
     genero:m.genero||"Mix", ano:m.ano||null, idioma:m.idioma||"", tags:m.tags||[],
-    provedor:m.provedor||"youtube", audio_url:m.audio_url,
+    provedor:m.provedor||"youtube", audio_url:m.audio_url||m.mp3_url||m.preview_url||"",
     inicio_segundos:m.inicio_segundos||0, imagem_capa:m.imagem_capa||"",
     opcoes_erradas:m.opcoes_erradas||[], chave_duplicada:chaveDuplicada(m),
     criado_por:supaUid(), atualizado_em:new Date().toISOString() };
+  /* preview_url/mp3_url só sobem se a tabela já tiver as colunas
+     (SQL opcional schema-supabase-songguess-fontes.sql); sem elas, o
+     envio tenta de novo sem os campos e nada quebra para quem está
+     na 2.5 — as reservas continuam valendo neste aparelho. */
+  if(comFontes!==false){
+    linha.preview_url=m.preview_url||"";
+    linha.mp3_url=m.mp3_url||"";
+  }
+  return linha;
+}
+function supaColunaAusente(err){
+  return !!err&&(err.code==="PGRST204"||err.code==="42703"||
+    /preview_url|mp3_url/.test(String(err.message||"")));
 }
 function pacoteParaServidor(p,importadoPor){
   return { casa_id:supa.casaId, id:p.id, nome:p.nome, descricao:p.descricao||"",
@@ -4187,7 +4587,12 @@ async function supaBaixarBiblioteca(){
     let local=localPorChave.get(chave);
     if(local){
       const problema=local.problema, pacotesLocais=local.pacotes;
+      const previewLocal=local.preview_url, mp3Local=local.mp3_url;
+      const ytLocal=local.yt_status;
       Object.assign(local,doServidor,{ id:local.id, problema, pacotes:pacotesLocais });
+      if(!local.preview_url&&previewLocal) local.preview_url=previewLocal;
+      if(!local.mp3_url&&mp3Local) local.mp3_url=mp3Local;
+      if(ytLocal) local.yt_status=ytLocal;
     } else {
       local=doServidor; local.pacotes=[];
       bancoDeMusicas.push(local); localPorChave.set(chave,local);
@@ -4247,10 +4652,19 @@ async function supaEnviarPacotes(idsPacotes){
     }
     for(let i=0;i<musicas.length;i+=200){
       const lote=musicas.slice(i,i+200);
-      await supaRest("/rest/v1/songguess_musicas?on_conflict=casa_id,id",{
-        method:"POST",
-        headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
-        body:JSON.stringify(lote.map(m=>musicaParaServidor(m,idPorChave.get(chaveDuplicada(m))))) });
+      try{
+        await supaRest("/rest/v1/songguess_musicas?on_conflict=casa_id,id",{
+          method:"POST",
+          headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+          body:JSON.stringify(lote.map(m=>musicaParaServidor(m,idPorChave.get(chaveDuplicada(m))))) });
+      }catch(err){
+        if(!supaColunaAusente(err)) throw err;
+        /* tabela ainda sem preview_url/mp3_url: sobe sem as reservas */
+        await supaRest("/rest/v1/songguess_musicas?on_conflict=casa_id,id",{
+          method:"POST",
+          headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+          body:JSON.stringify(lote.map(m=>musicaParaServidor(m,idPorChave.get(chaveDuplicada(m)),false))) });
+      }
     }
     /* vínculos do pacote passam a ser exatamente os atuais */
     await supaRest("/rest/v1/songguess_pacote_musicas?casa_id=eq."+casa+

@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.5, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.6, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -38,7 +38,57 @@ Recursos da partida:
 - **Presets de dificuldade** — conjuntos prontos de duração do trecho, tempo para responder e dicas, do mais fácil ao mais difícil; tudo continua ajustável manualmente depois de escolher um preset.
 - No fim, uma tela de resultados mostra os acertos, erros e o placar, com opção de copiar o resultado para compartilhar.
 
-### Multiplayer (prévia local)
+### Fontes de áudio (2.6)
+
+Cada música tem uma **fonte principal** e pode ter **reservas**. Na partida, o jogo tenta nesta ordem — **YouTube → prévia da loja → MP3 direto** — sempre com a tela "Preparando a música…" e o cronômetro parado até alguma fonte começar a tocar. Se todas falharem, a música é pulada sem contar como erro, como já era.
+
+### 1. YouTube testado (sempre)
+
+Nem todo vídeo pode tocar dentro de outro site: o dono pode **desativar a incorporação**, e há bloqueio por região, direitos autorais, vídeo removido/privado e restrição de idade. Por isso o SongGuess **testa o vídeo antes da partida** — ao importar (selos na prévia), ao cadastrar/editar no Admin e no botão **🔎 Testar biblioteca**:
+
+- **✅ toca incorporado** — o vídeo aceita tocar dentro do jogo.
+- **⚠️ bloqueado** — o dono não deixa tocar dentro de outros sites (ou o vídeo é privado/removido). Dá pra importar/salvar mesmo assim: com as reservas ligadas, a partida toca pela reserva. O melhor conserto continua sendo trocar o link por outro vídeo da mesma música.
+- **❔ não testado** — não deu pra confirmar agora (sem conexão, por exemplo).
+
+O teste usa o oEmbed público do YouTube, sem chave de API. Limites honestos: ele não distingue "vídeo privado" de "incorporação desativada", e um bloqueio só por região pode passar no teste e falhar na partida — é para isso que as reservas existem.
+
+### 2. Prévia da Apple/Deezer (reserva, você decide)
+
+As lojas de música oferecem uma **prévia oficial e gratuita de ~30 segundos** de cada faixa, sem anúncio e sem bloqueio de incorporação. Como o trecho do jogo é de 5 a 15 segundos, a prévia cobre com folga. Detalhe: o ponto inicial é o que a loja escolheu — o `inicio_segundos` (da música inteira) não se aplica à prévia, que toca do começo dela.
+
+- **Interruptor:** Configurações → Jogo → **"🎧 Prévia da Apple/Deezer como reserva"** (ligado por padrão; desligado, o jogo nem tenta).
+- **Sem cadastrar nada:** se a música não tiver `preview_url`, o jogo procura sozinho pelo título e artista nas APIs públicas da Apple (iTunes Search) e do Deezer quando a reserva for necessária, confere se o resultado é mesmo aquela música e guarda o link na biblioteca para as próximas partidas.
+- **Cadastrando na mão:** campo `preview_url` no JSON/CSV ou no Admin → Músicas. Para pegar o link: busque a música na API pública da Apple (`https://itunes.apple.com/search?term=ARTISTA+MUSICA&media=music&entity=song&country=BR`) e copie o `previewUrl` do resultado certo; ou na do Deezer (`https://api.deezer.com/search?q=ARTISTA MUSICA`) e copie o `preview`. São links diretos de áudio (`.m4a`/`.mp3`), não a página da loja.
+
+### 3. MP3 direto (reserva, você decide)
+
+Um link seu para o arquivo de áudio, tocado se o YouTube e a prévia falharem (ou como fonte principal, com `provedor: "mp3"`).
+
+- **Interruptor:** Configurações → Jogo → **"💾 MP3 direto como reserva"** (ligado por padrão; desligado, o jogo nem tenta — o MP3 que é a fonte principal continua tocando).
+- **Como adicionar:** campo `mp3_url` no JSON/CSV ou no Admin → Músicas, com a URL direta do arquivo (precisa abrir o áudio direto no navegador, sem página no meio).
+
+Exemplo completo em JSON, com as três fontes:
+
+```json
+{
+  "titulo": "Exemplo Nacional",
+  "artista": "Artista Exemplo",
+  "genero": "MPB",
+  "ano": 1998,
+  "idioma": "pt-BR",
+  "provedor": "youtube",
+  "audio_url": "https://www.youtube.com/watch?v=ID_DO_VIDEO",
+  "inicio_segundos": 42,
+  "preview_url": "https://audio-ssl.itunes.apple.com/exemplo.m4a",
+  "mp3_url": "https://exemplo.com/reserva.mp3",
+  "imagem_capa": "https://exemplo.com/capa.jpg",
+  "opcoes_erradas": ["Outra Música - Outro Artista", "Mais Uma - Alguém", "Terceira Opção - Banda Exemplo"]
+}
+```
+
+Arquivos antigos, sem `preview_url`/`mp3_url`, continuam importando igual — e a exportação (JSON e CSV) já inclui os campos novos. Na biblioteca sincronizada da casa, as reservas sobem junto se o SQL opcional [`schema-supabase-songguess-fontes.sql`](schema-supabase-songguess-fontes.sql) tiver sido rodado; sem ele, valem só neste aparelho e nada quebra.
+
+## Multiplayer (prévia local)
 
 A tela de multiplayer já existe no cliente como **prévia local, sem servidor**: dá para ver o fluxo da sala, dos jogadores e das rodadas com jogadores de exemplo, marcados como prévia. Ainda não há partidas reais entre aparelhos diferentes — isso depende da camada de servidor descrita em [`MULTIPLAYER.md`](MULTIPLAYER.md).
 
@@ -91,7 +141,7 @@ Campos do pacote: `id` (estável; reimportar o mesmo `id` atualiza o pacote e so
 
 ### Campos de uma música
 
-Todos os campos são opcionais, **exceto `titulo`, `artista` e `audio_url`** (o link).
+Todos os campos são opcionais, **exceto `titulo`, `artista` e um link de áudio** (`audio_url`, ou uma reserva `preview_url`/`mp3_url`).
 
 | Campo | Tipo | Descrição |
 |---|---|---|
@@ -103,10 +153,12 @@ Todos os campos são opcionais, **exceto `titulo`, `artista` e `audio_url`** (o 
 | `idioma` | texto | Idioma da música (ex.: `"pt-BR"`, `"en"`, `"es"`). |
 | `tags` | array de textos | Tags/playlists às quais a música pertence (ex.: `["favoritas", "festa"]`). |
 | `provedor` | texto | `"youtube"` ou `"mp3"`. Se faltar, o jogo tenta deduzir pelo link. |
-| `audio_url` | texto | **Obrigatório.** Para YouTube: o ID do vídeo **ou** o link completo do YouTube (o jogo extrai o ID). Para MP3: a URL direta do arquivo de áudio. |
+| `audio_url` | texto | Fonte principal. Para YouTube: o ID do vídeo **ou** o link completo do YouTube (o jogo extrai o ID). Para MP3: a URL direta do arquivo de áudio. Pode faltar se houver `preview_url` ou `mp3_url`. |
 | `inicio_segundos` | número | Segundo em que o trecho começa a tocar (ex.: `42`). Padrão: `0`. |
 | `imagem_capa` | texto | URL da imagem da capa (exibida conforme o modo da capa escolhido). |
 | `opcoes_erradas` | array de 3 textos | Alternativas erradas no formato `"Título - Artista"`. Se faltar, o jogo gera as opções erradas a partir do próprio banco. |
+| `preview_url` | texto | **Reserva (opcional).** Link da prévia oficial de ~30s da Apple/iTunes ou do Deezer. Se faltar, o jogo procura sozinho pelo título e artista quando precisar (e guarda o resultado). Ver "Fontes de áudio". |
+| `mp3_url` | texto | **Reserva (opcional).** URL direta de um MP3 seu, tocada se o YouTube e a prévia falharem. Ver "Fontes de áudio". |
 
 ### JSON (formato antigo, sem pacotes)
 
@@ -155,21 +207,22 @@ Na segunda música, sem `id`, `imagem_capa` e `opcoes_erradas`, o jogo gera o `i
 O CSV usa **ponto e vírgula (`;`)** como separador, com esta linha de cabeçalho:
 
 ```
-pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
+pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3;preview_url;mp3_url
 ```
 
 - `pacote` (opcional): nome do pacote daquela linha; linhas com o mesmo nome formam um pacote. Sem a coluna, o arquivo inteiro vira um pacote avulso.
 
 - `tags`: várias tags na mesma célula, separadas por **vírgula** (ex.: `favoritas,anos-90`).
 - `erro1`, `erro2`, `erro3`: as três opções erradas, cada uma no formato `Título - Artista`. Podem ficar vazias; nesse caso o jogo gera do banco.
-- O **formato antigo**, sem as colunas `ano`, `idioma` e `tags`, continua aceito.
+- `preview_url` e `mp3_url` (opcionais, 2.6): as fontes reserva da música — ver "Fontes de áudio". Podem ficar vazias.
+- O **formato antigo**, sem as colunas `ano`, `idioma`, `tags`, `preview_url` e `mp3_url`, continua aceito.
 
 Exemplo:
 
 ```csv
-pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3
-MPB Clássica;exemplo-1;Exemplo Nacional;Artista Exemplo;MPB;1998;pt-BR;favoritas,anos-90;youtube;https://www.youtube.com/watch?v=ID_DO_VIDEO;42;https://exemplo.com/capa.jpg;Outra Música - Outro Artista;Mais Uma - Alguém;Terceira Opção - Banda Exemplo
-Pop Internacional;;International Example;Example Artist;Pop;2015;en;festa;mp3;https://exemplo.com/musica.mp3;10;;;;
+pacote;id;titulo;artista;genero;ano;idioma;tags;provedor;audio_url;inicio_segundos;imagem_capa;erro1;erro2;erro3;preview_url;mp3_url
+MPB Clássica;exemplo-1;Exemplo Nacional;Artista Exemplo;MPB;1998;pt-BR;favoritas,anos-90;youtube;https://www.youtube.com/watch?v=ID_DO_VIDEO;42;https://exemplo.com/capa.jpg;Outra Música - Outro Artista;Mais Uma - Alguém;Terceira Opção - Banda Exemplo;https://audio-ssl.itunes.apple.com/exemplo.m4a;https://exemplo.com/reserva.mp3
+Pop Internacional;;International Example;Example Artist;Pop;2015;en;festa;mp3;https://exemplo.com/musica.mp3;10;;;;;;
 ```
 
 ## Multiplayer
@@ -202,3 +255,9 @@ O desenho completo do multiplayer — papéis, código de sala, máquina de esta
 Nem todo vídeo do YouTube pode tocar dentro de outro site. O dono do vídeo pode **desativar a incorporação** (o famoso "assistir no YouTube"), e também há **bloqueio por região**, **restrição de direitos autorais**, **vídeo removido ou privado** e **restrição de idade** — nesses casos o player recusa e o SongGuess avisa, marca a música com ⚠️ e pula para outra, sem contar como erro seu. Para essas músicas, o jeito é trocar o link por outro vídeo da mesma música (Admin → editar) ou usar um MP3 direto.
 
 Já a **demora para começar** é o player do YouTube carregando e buscando o vídeo na rede: em conexão lenta ou vídeo pesado, pode levar vários segundos (uns 10s acontece). Por isso o jogo agora espera com a tela de loading, sem gastar o trecho: o cronômetro só começa quando o som entra de verdade.
+
+### Fontes de áudio com reserva (2.6)
+
+- **YouTube sempre testado** antes da partida (importação, Admin e "Testar biblioteca"): ✅ toca incorporado · ⚠️ bloqueado · ❔ não testado. Vídeo bloqueado pode ficar na biblioteca.
+- **Reservas que você liga/desliga** em Configurações → Jogo (ligadas por padrão): **prévia oficial Apple/Deezer** (~30s, busca automática por título+artista e cache na música) e **MP3 direto** (`mp3_url`). Ordem: YouTube → prévia → MP3, com loading e cronômetro parado até alguma fonte começar; só pula a música se todas falharem.
+- Campos novos opcionais `preview_url`/`mp3_url` no JSON e no CSV, compatível com arquivos antigos. Detalhes em "Fontes de áudio".

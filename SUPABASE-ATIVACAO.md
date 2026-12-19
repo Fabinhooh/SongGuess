@@ -104,3 +104,12 @@ deste aparelho.
 - **PIN local opcional por perfil** (como no EMOHOUSE): ficou fora da
   parte 1 para não atrasar; hoje existe o PIN do Admin do aparelho.
   Entra na fase de polimento, se o Fábio quiser.
+
+## Opcional (2.6): sincronizar as fontes reserva
+
+Desde a 2.6 cada música pode ter fontes reserva (`preview_url` da
+Apple/Deezer e `mp3_url` direto). Sem fazer nada, elas valem só neste
+aparelho e o jogo funciona igual. Para as reservas também subirem para a
+biblioteca da casa, rode uma vez no **SQL Editor** o arquivo
+[`schema-supabase-songguess-fontes.sql`](schema-supabase-songguess-fontes.sql)
+(só adiciona duas colunas, pode rodar de novo sem apagar nada).
