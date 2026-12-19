@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.4, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.5, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -19,14 +19,22 @@ Perfis, configurações e conquistas ficam no `localStorage` do navegador, e a *
 Há dois modos de resposta:
 
 - **Alternativas** — escolha entre 4 opções (1 certa e 3 erradas).
-- **Digitar nome** — escreva o título e/ou o artista.
+- **Digitar nome** — escreva a resposta (com tolerância a acentos e erro leve de digitação, e sugestões enquanto digita).
+
+E o **formato da resposta** (2.5), nas configurações, na tela de montar a partida e no lobby do multiplayer (o anfitrião escolhe e vale para todos):
+
+- **🎵 Só nome da música** — o padrão novo: as alternativas mostram só o título, sem o artista entregar a resposta.
+- **🎤 Só nome do artista** — as alternativas mostram só quem canta.
+- **🎵🎤 Música + artista** — título e artista juntos, o jeito mais fácil.
+
+As alternativas erradas acompanham o formato (só-artista = outros artistas; só-música = outros títulos) e o jogo **nunca monta uma rodada ambígua**: mesmo título de outra música, mesmo artista em duas opções e variações com "feat.", acento ou versão (remaster, live…) contam como iguais e ficam de fora — se uma música não tiver 3 erradas sem ambiguidade, ela é pulada na montagem da partida. No reveal, sempre aparece a resposta completa ("Era: música — artista"). Com a pontuação ligada, os formatos só-música e só-artista valem **+10%** de pontos. Presets: Fácil = música + artista, Normal e Hardcore = só nome da música.
 
 Recursos da partida:
 
 - **Modo da capa** — escolha nas configurações: capa visível; borrada que revela ao responder (padrão); borrada sempre, até no reveal; ou sem capa. Nos modos borrados dá para ajustar a intensidade do borrão. Os presets já vêm com um modo: Fácil = visível, Normal = borrada que revela, Hardcore = sem capa.
 - **Avanço depois de responder** — por padrão a partida avança sozinha em **5 segundos**; nas configurações dá para escolher de 1 a 10 segundos ou **Manual** (só avança no botão Próxima). Quem já tinha escolhido um tempo mantém a escolha.
 - **Ouvir de novo** — limite configurável por rodada (só uma vez, +1, +2, +3 ou sem limite).
-- **Pontuação opcional** — pode jogar com pontos (acertos mais rápidos valem mais) ou só por diversão, sem placar.
+- **Pontuação opcional** — pode jogar com pontos (acertos mais rápidos valem mais; formato só-música/só-artista dá +10%) ou só por diversão, sem placar.
 - **Presets de dificuldade** — conjuntos prontos de duração do trecho, tempo para responder e dicas, do mais fácil ao mais difícil; tudo continua ajustável manualmente depois de escolher um preset.
 - No fim, uma tela de resultados mostra os acertos, erros e o placar, com opção de copiar o resultado para compartilhar.
 
@@ -36,7 +44,7 @@ A tela de multiplayer já existe no cliente como **prévia local, sem servidor**
 
 O desenho previsto: uma TV como tela de exibição/anfitriã visual e o celular de cada jogador como controle; sem TV, o anfitrião também joga e a música toca no celular dele.
 
-No lobby, o anfitrião escolhe: quantidade de rodadas, duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou pacote), **duração do trecho de 5 a 15 segundos (padrão 15s)**, modo de resposta, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite). **Com TV, o áudio sai na TV** e o celular de cada um é só alternativas e reações — o botão “🔁 Tocar de novo” fica na tela da TV. **Sem TV, o áudio sai no celular do anfitrião** e o botão de repetir fica nele; nos outros celulares aparece só o aviso de que o anfitrião pode repetir. Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir.
+No lobby, o anfitrião escolhe: quantidade de rodadas, duração do trecho, **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou pacote), **duração do trecho de 5 a 15 segundos (padrão 15s)**, modo de resposta, **formato da resposta (só música — padrão —, só artista ou música + artista)**, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite). **Com TV, o áudio sai na TV** e o celular de cada um é só alternativas e reações — o botão “🔁 Tocar de novo” fica na tela da TV. **Sem TV, o áudio sai no celular do anfitrião** e o botão de repetir fica nele; nos outros celulares aparece só o aviso de que o anfitrião pode repetir. Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir.
 
 ## PWA instalável
 
@@ -171,7 +179,7 @@ O desenho completo do multiplayer — papéis, código de sala, máquina de esta
 ### Atualização de pacote, veto e link quebrado (2.3)
 - **Reimportar pacote com o mesmo `id`** mostra o **diff** na prévia: músicas novas, alteradas (mesmo link, dados diferentes) e removidas em relação ao instalado, com a versão instalada → versão do arquivo. Você escolhe **aplicar a atualização** ou **manter a atual**; nada duplica. Removida sai do pacote e, se só estava nele, sai da biblioteca.
 - **Veto pessoal 🚫**: no reveal e na lista do Admin, “não quero esta” tira a música do sorteio **daquele perfil**, sem apagar do pacote. Rever e desvetar em Meu Perfil → Músicas vetadas.
-- **Link quebrado ⚠️**: se o vídeo/MP3 falhar ou não começar em 8 segundos, o jogo avisa, marca a música **com problema** na biblioteca (selo no Admin, botão ✔️ para desmarcar) e **pula para outra sem contar como erro** — no multiplayer, na tela que toca o áudio. Nas configurações, “Ocultar músicas com problema” (ligado por padrão) tira essas do sorteio.
+- **Link quebrado ⚠️**: se o vídeo/MP3 falhar ou não começar em 15 segundos, o jogo avisa, marca a música **com problema** na biblioteca (selo no Admin, botão ✔️ para desmarcar) e **pula para outra sem contar como erro** — no multiplayer, na tela que toca o áudio. Nas configurações, “Ocultar músicas com problema” (ligado por padrão) tira essas do sorteio.
 - **Zerar dados** cobre tudo, por categoria com contagens: biblioteca inteira (volta ao pacote padrão), só pacotes importados, só músicas manuais, vetos, marcas de problema, histórico, perfis e conquistas, configurações/temas, regras/conquistas do Admin e “tudo”. Backup completo antes, confirmação em modal.
 
 
@@ -182,3 +190,15 @@ O desenho completo do multiplayer — papéis, código de sala, máquina de esta
 - **Ativar/desativar pacote é preferência de cada usuário**; veto, marca de problema, perfil e configurações continuam locais.
 - **Excluir pacote da casa**: só quem importou, digitando o nome para confirmar. **Zerar dados continua 100% local** e nunca apaga o compartilhado.
 - Se o SQL ainda não foi rodado no Supabase, o jogo avisa o passo que falta e segue funcionando local. Ativação: [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md) + [`schema-supabase-songguess.sql`](schema-supabase-songguess.sql).
+
+
+### Formato da resposta e loading da música (2.5)
+
+- **Formato da resposta** configurável (single salvo por perfil; no multiplayer o anfitrião escolhe no lobby e vale para todos): **só nome da música (padrão)**, **só nome do artista** ou **música + artista**. Vale nas alternativas e no modo digitar, com regras anti-ambiguidade (ver "Como jogar").
+- **Loading "Preparando a música…"**: enquanto o trecho não começa a tocar de verdade, a tela mostra a animação com a logo e as ondinhas, as respostas ficam travadas e **o cronômetro do trecho não anda** — quando o som entra, o trecho toca inteiro, do ponto inicial. Vale para YouTube e MP3, no single e no multiplayer (TV, celular do anfitrião e celular de jogador mostrando o estado "preparando"). A espera máxima é de **15 segundos**: passou disso (ou o player deu erro), a música é marcada com problema e pulada sem contar como erro, como já era.
+
+#### Por que algumas músicas não tocam no YouTube — e por que algumas demoram?
+
+Nem todo vídeo do YouTube pode tocar dentro de outro site. O dono do vídeo pode **desativar a incorporação** (o famoso "assistir no YouTube"), e também há **bloqueio por região**, **restrição de direitos autorais**, **vídeo removido ou privado** e **restrição de idade** — nesses casos o player recusa e o SongGuess avisa, marca a música com ⚠️ e pula para outra, sem contar como erro seu. Para essas músicas, o jeito é trocar o link por outro vídeo da mesma música (Admin → editar) ou usar um MP3 direto.
+
+Já a **demora para começar** é o player do YouTube carregando e buscando o vídeo na rede: em conexão lenta ou vídeo pesado, pode levar vários segundos (uns 10s acontece). Por isso o jogo agora espera com a tela de loading, sem gastar o trecho: o cronômetro só começa quando o som entra de verdade.
