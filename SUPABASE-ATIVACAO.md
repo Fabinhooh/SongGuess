@@ -113,3 +113,38 @@ aparelho e o jogo funciona igual. Para as reservas também subirem para a
 biblioteca da casa, rode uma vez no **SQL Editor** o arquivo
 [`schema-supabase-songguess-fontes.sql`](schema-supabase-songguess-fontes.sql)
 (só adiciona duas colunas, pode rodar de novo sem apagar nada).
+
+## Tela de acesso e convites (2.6.1) — mesmo mecanismo do EMOHOUSE
+
+A tela inicial mostra as duas opções lado a lado: **com conta da casa**
+(e-mail/senha do EMOHOUSE, entra direto com nome/foto da conta, sem
+criar perfil) e **sem login** (convidado, perfil local só neste
+aparelho). Criar conta, pedir acesso e gerar convite reaproveitam as
+mesmas tabelas/funções do hub — nenhum sistema paralelo:
+
+- **Convites** (`house_invites`, `create_house_invite`,
+  `redeem_house_invite`): código de 8 caracteres, uso único, vale
+  7 dias. Quem é da casa gera em Configurações → Perfil → "Gerar
+  convite" (ou na Conta da casa); a pessoa cria a conta com o código
+  (ou abre o link `?convite=CODIGO`) e já entra na casa sincronizando.
+- **Pedir acesso** (`house_access_requests`, `request_house_access`,
+  `check_house_access_request`, `decide_house_access_request`): quem
+  não tem convite pede com nome/e-mail, guarda o código de
+  acompanhamento, alguém da casa aprova em Configurações → Perfil →
+  "Pedidos de acesso aguardando", e a pessoa consulta o pedido para
+  pegar o convite.
+
+### Se ainda não ativou (passo exato)
+
+Se a tela disser "ainda não ativados no servidor", é porque um destes
+SQLs do EMOHOUSE ainda não foi rodado. Rode **uma vez** no Supabase →
+**SQL Editor** → cole o arquivo inteiro → **Run**, nesta ordem:
+
+1. [`schema-supabase-convites.sql`](schema-supabase-convites.sql)
+   (cópia do SQL do hub; se já rodou pelo hub/Finanças/Estoque, pule)
+2. [`schema-supabase-solicitacoes-acesso.sql`](schema-supabase-solicitacoes-acesso.sql)
+   (cópia do SQL do hub; requer o passo 1)
+
+Sem rodar, nada quebra: login, convidado e biblioteca sincronizada
+continuam normais; só criar conta com convite / pedir acesso /
+gerar convite avisam que falta ativar.

@@ -2,7 +2,7 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio:** não existe servidor nenhum ainda. O multiplayer que aparece no app hoje é uma **prévia local**: o fluxo completo da sala roda dentro do próprio navegador, com jogadores de exemplo claramente marcados como prévia, usando um transporte local de simulação. Partidas reais entre aparelhos diferentes só vão existir quando a camada de servidor (proposta no fim deste documento) for implementada.
+> **Estado atual, sem rodeio:** não existe servidor nenhum ainda. O multiplayer que aparece no app hoje é uma **prévia local**: o fluxo completo da sala roda dentro do próprio navegador, só com quem entrou de verdade naquele aparelho, usando um transporte local. **Sem jogador de teste, sem bot** (regra do Fábio em 2026-12-19, vale também para a parte 2): sozinho, o lobby mostra espera e convida a compartilhar código/link, sem fingir companhia. Partidas reais entre aparelhos diferentes só vão existir quando a camada de servidor (proposta no fim deste documento) for implementada.
 
 ## Papéis
 
@@ -79,7 +79,7 @@ Para cada ação, há o **evento recebido equivalente**, que atualiza a tela de 
 
 ### Transporte de hoje: simulação local
 
-Hoje essa interface está ligada a um **transporte local de simulação/prévia**: tudo acontece dentro do próprio navegador, sem rede. Os outros “jogadores” são jogadores de exemplo, marcados como prévia, que entram, ficam prontos, respondem e reagem de forma simulada. Isso permite testar e mostrar o fluxo inteiro (lobby → pódio → revanche) sem servidor.
+Hoje essa interface está ligada a um **transporte local de prévia**: tudo acontece dentro do próprio navegador, sem rede, e **só com pessoas de verdade** — nada de jogador de exemplo/bot entrando, ficando pronto, respondendo ou reagindo (regra do Fábio, também para a parte 2). Sozinho, o lobby fica em estado de espera convidando a compartilhar código/link; o fluxo (lobby → pódio → revanche) dá para ver com quem está no aparelho.
 
 Trocar a simulação por um servidor real, no futuro, deve significar **trocar só a implementação do transporte**, mantendo a mesma interface de eventos — a interface do jogo não muda.
 
@@ -119,3 +119,8 @@ na mesma fase do multiplayer real, antes dos arquivos DLC grandes.
 4. Teste com aparelhos de verdade (TV + celulares) antes de anunciar como multiplayer real.
 
 Até lá, o que existe é a prévia local descrita acima — e ela é rotulada como prévia dentro do próprio app.
+
+## Regras do Fábio (2026-12-19) — valem para as partes 2 e 3
+
+- **Sem jogador de teste, sem bot**: lobby e partida só com pessoas de verdade; sozinho, estado de espera convidando a compartilhar código/link, sem fingir companhia.
+- **Sem seletor "ver como TV/celular/anfitrião"** (removido na 2.6.1): o papel de cada tela vem da **modalidade escolhida + forma de entrada** — quem cria a sala é anfitrião, quem entra pelo código/link no celular é jogador, a tela da TV é a modalidade com TV (parte 3). Ninguém troca de papel na mão.

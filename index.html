@@ -34,6 +34,16 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start;min-height:100dvh;transition:background .3s,color .3s}
 .container{background:var(--card);padding:24px 22px;border-radius:20px;width:100%;max-width:460px;box-shadow:0 15px 40px var(--shadow);text-align:center;border:1px solid var(--border);position:relative;transition:background .3s,border-color .3s;margin:auto 0}
 .container.wide{max-width:880px}
+.container.access-wide{max-width:780px}
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin-top:14px}
+@media(max-width:400px){.access-grid{grid-template-columns:1fr}}
+.access-card{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px 14px;display:flex;flex-direction:column}
+.access-card h3{margin:0 0 6px;text-align:center}
+.access-card .btn{margin-top:10px}
+.access-card .input-group{margin:8px 0}
+.access-card input{font-size:15px;padding:11px 12px}
+.access-links{display:flex;flex-direction:column;gap:2px;margin-top:8px;text-align:center}
+.access-avatar{display:flex;justify-content:center;margin:6px 0}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--surface-2);border-radius:10px}
 h1{margin:0 0 6px;font-weight:800;font-size:28px;letter-spacing:-.5px}
 h2{font-size:17px;margin:8px 0 16px;color:var(--muted);font-weight:500}
@@ -292,12 +302,13 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <section id="screen-home" class="screen active">
   <img class="logo-img" src="Logo_SongGuess.png" alt="Logo do SongGuess">
   <h1><span class="highlight">Song</span>Guess</h1>
-  <div><span class="version-badge">versão <span data-app-version>2.6</span></span></div>
+  <div><span class="version-badge">versão <span data-app-version>2.6.1</span></span></div>
   <div id="home-welcome" style="display:none">
+    <div class="access-avatar" id="home-user-avatar"></div>
     <h2>Olá, <b id="home-user-name" class="highlight"></b>! 👋</h2>
     <div class="mode-cards">
       <button class="mode-card" id="btn-mode-single"><span class="ico">🎧</span><b>Single Player</b><span>Jogue sozinho, no seu ritmo</span></button>
-      <button class="mode-card" id="btn-mode-multi"><span class="ico">👥</span><b>Multiplayer</b><span>Com amigos, sem TV ou com TV <span class="preview-badge">prévia</span></span></button>
+      <button class="mode-card" id="btn-mode-multi"><span class="ico">👥</span><b>Multiplayer</b><span>Com amigos, sem TV ou com TV</span></button>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
       <button class="btn btn-outline btn-small" id="btn-home-profile" style="width:auto;margin-top:0">👤 Meu perfil</button>
@@ -306,25 +317,60 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     </div>
   </div>
   <div id="home-entry">
-    <h2>Quem vai jogar?</h2>
-    <div class="profile-picker" id="profile-picker"></div>
-    <div class="input-group"><label for="input-username">Seu nome</label>
-      <input type="text" id="input-username" placeholder="Digite seu nome" autocomplete="off" maxlength="30"></div>
-    <div class="input-group"><label for="input-avatar-url">Foto de perfil (opcional)</label>
-      <input type="url" id="input-avatar-url" placeholder="Cole o link de uma foto (ou deixe vazio)" autocomplete="off">
-      <div class="file-btn"><button type="button" class="btn btn-outline btn-small">📁 Escolher da galeria</button>
-      <input type="file" id="input-avatar-file" accept="image/*" aria-label="Escolher foto da galeria"></div>
-      <p class="small muted" style="margin:8px 0 0">Sem foto, seu avatar é a primeira letra do nome, com a sua cor. 🙂</p>
+    <h2>Como você quer entrar?</h2>
+    <div class="access-grid">
+      <div class="access-card" id="access-conta">
+        <h3>🏠 Com conta da casa</h3>
+        <p class="small muted" style="margin:0;text-align:center">Mesmo e-mail e senha do <b>EMOHOUSE</b>. Entra direto, sem criar perfil: nome e foto vêm da conta, e a biblioteca de músicas é compartilhada com a casa.</p>
+        <div id="acc-login-form">
+          <div class="input-group"><label for="acc-email">E-mail</label>
+            <input type="email" id="acc-email" autocomplete="username" placeholder="seu@email.com"></div>
+          <div class="input-group"><label for="acc-senha">Senha</label>
+            <div class="senha-wrap"><input type="password" id="acc-senha" autocomplete="current-password" placeholder="Sua senha do EMOHOUSE">
+            <button type="button" class="btn-olhinho" id="acc-senha-olho" aria-label="Mostrar a senha">👁️</button></div></div>
+          <button id="btn-acc-entrar" class="btn">Entrar com a conta</button>
+          <div class="access-links">
+            <button type="button" class="btn-link" id="btn-acc-esqueci">Esqueci minha senha</button>
+            <button type="button" class="btn-link" id="btn-acc-criar">Criar conta (com convite)</button>
+            <button type="button" class="btn-link" id="btn-acc-pedir">Pedir convite / acesso à casa</button>
+          </div>
+        </div>
+        <div id="acc-logado" style="display:none">
+          <div class="access-avatar" id="acc-avatar"></div>
+          <p style="text-align:center;margin:4px 0">Conectado como <b id="acc-nome"></b></p>
+          <p class="small muted sync-status" style="text-align:center;margin:4px 0"></p>
+          <div id="acc-join" style="display:none">
+            <p class="small muted">Sua conta ainda não entrou na casa. Se você tem um <b>código de convite</b>, digite aqui:</p>
+            <div class="input-group"><label for="acc-join-code">Código de convite</label>
+              <input type="text" id="acc-join-code" autocomplete="off" placeholder="Ex.: A1B2C3D4" style="text-transform:uppercase"></div>
+            <button id="btn-acc-join" class="btn btn-outline">Entrar na casa com o convite</button>
+          </div>
+          <button id="btn-acc-jogar" class="btn">▶️ Jogar</button>
+          <div class="access-links">
+            <button type="button" class="btn-link" id="btn-acc-trocar">Trocar de usuário</button>
+            <button type="button" class="btn-link" id="btn-acc-sair">Sair da conta</button>
+          </div>
+        </div>
+      </div>
+      <div class="access-card" id="access-convidado">
+        <h3>🎧 Sem login</h3>
+        <p class="small muted" style="margin:0;text-align:center">Jogue como <b>convidado</b>, só neste aparelho, sem sincronizar. O perfil local com nome e foto é só para quem entra sem login.</p>
+        <div class="profile-picker" id="profile-picker"></div>
+        <div class="input-group"><label for="input-username">Seu nome</label>
+          <input type="text" id="input-username" placeholder="Digite seu nome" autocomplete="off" maxlength="30"></div>
+        <div class="input-group"><label for="input-avatar-url">Foto de perfil (opcional)</label>
+          <input type="url" id="input-avatar-url" placeholder="Cole o link de uma foto (ou deixe vazio)" autocomplete="off">
+          <div class="file-btn"><button type="button" class="btn btn-outline btn-small">📁 Escolher da galeria</button>
+          <input type="file" id="input-avatar-file" accept="image/*" aria-label="Escolher foto da galeria"></div>
+          <p class="small muted" style="margin:8px 0 0">Sem foto, seu avatar é a primeira letra do nome, com a sua cor. 🙂</p>
+        </div>
+        <div id="entry-avatar-preview" style="margin:10px 0;text-align:center"></div>
+        <button id="btn-enter" class="btn btn-outline">Entrar como convidado</button>
+      </div>
     </div>
-    <div id="entry-avatar-preview" style="margin:10px 0"></div>
-    <button id="btn-enter" class="btn">Entrar</button>
   </div>
   <button class="btn btn-outline btn-small" id="btn-install" style="display:none">📲 Instalar app</button>
   <p class="small muted" id="ios-install-hint" style="display:none">No iPhone: toque em <b>Compartilhar</b> e depois em <b>“Adicionar à Tela de Início”</b> para instalar. 📲</p>
-  <div class="sync-card">
-    <p class="sync-status">🏠 Conta da casa: não conectado — jogando como convidado, só neste aparelho.</p>
-    <button class="btn btn-outline btn-small btn-conta-casa">🏠 Entrar com a conta da casa (EMOHOUSE)</button>
-  </div>
   <button class="btn btn-outline btn-small" id="btn-home-admin" style="margin-top:22px">⚙️ Acesso Admin</button>
 </section>
 
@@ -457,8 +503,24 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <div class="tab-content" id="setcat-perfil">
     <p class="left" style="margin-top:0">Perfil atual: <b id="settings-profile-name"></b></p>
+    <div id="settings-conta-card" style="display:none">
+      <h3>🏠 Conta da casa (EMOHOUSE)</h3>
+      <p class="small muted left" id="settings-conta-info"></p>
+      <div class="switch-row"><div class="txt"><b>Usar nome e foto da conta EMOHOUSE</b><span>Desligado: usa o apelido e a foto só do jogo, abaixo. A conta da casa não muda.</span></div>
+        <label class="switch"><input type="checkbox" id="set-usar-conta"><span class="track"></span></label></div>
+      <div class="input-group"><label for="set-apelido-jogo">Apelido só do jogo</label>
+        <input type="text" id="set-apelido-jogo" maxlength="30" placeholder="Como você quer aparecer no jogo"></div>
+      <div class="input-group"><label for="set-foto-jogo">Foto só do jogo (link, opcional)</label>
+        <input type="url" id="set-foto-jogo" placeholder="Cole o link de uma foto (ou deixe vazio)"></div>
+      <button class="btn btn-outline btn-small" id="btn-salvar-apelido" style="width:auto">💾 Salvar apelido e foto do jogo</button>
+      <h3>✉️ Convites da casa</h3>
+      <p class="small muted left">Quem é da casa pode gerar um convite (código de uso único, vale 7 dias) para outra pessoa criar a conta e já entrar sincronizando — mesmo mecanismo do EMOHOUSE.</p>
+      <button class="btn btn-outline" id="btn-gerar-convite">✉️ Gerar convite</button>
+      <button class="btn btn-outline" id="btn-pedidos-acesso">📨 Pedidos de acesso aguardando</button>
+    </div>
+    <p class="small muted left" id="settings-convidado-info" style="display:none">Você está como <b>convidado</b>: perfil local, só neste aparelho, sem sincronizar. Para compartilhar a biblioteca com a casa, entre com a conta do EMOHOUSE na tela inicial.</p>
     <button class="btn btn-outline" id="btn-settings-profile">👤 Editar perfil e conquistas</button>
-    <button class="btn btn-outline" id="btn-settings-switch">🔄 Trocar de perfil</button>
+    <button class="btn btn-outline" id="btn-settings-switch">🔄 Trocar de usuário / perfil</button>
   </div>
   <div class="tab-content" id="setcat-admin">
     <button class="btn btn-outline" id="btn-settings-admin">🛠️ Abrir Admin (músicas, regras, import/export)</button>
@@ -480,7 +542,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <label class="check-label" style="font-weight:700"><input type="checkbox" id="zerar-tudo"> Marcar tudo</label>
     <button class="btn btn-danger" id="btn-zerar">🗑️ Zerar selecionados</button>
   </div>
-  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.6</span></p>
+  <p class="small muted" style="margin-top:18px">SongGuess versão <span data-app-version>2.6.1</span></p>
 </section>
 
 <!-- ================= PERFIL ================= -->
@@ -489,6 +551,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <button class="icon-btn" data-go="screen-home" aria-label="Voltar">←</button>
     <h1>Meu <span class="highlight">Perfil</span></h1><span style="width:44px"></span>
   </div>
+  <p class="small muted left" id="profile-conta-note" style="display:none;margin-top:0">🏠 Você entrou com a <b>conta da casa</b>: nome e foto vêm do EMOHOUSE. Aqui você edita o <b>apelido e a foto só do jogo</b> — para usá-los, desligue “Usar nome e foto da conta EMOHOUSE” em Configurações → Perfil.</p>
   <div id="profile-avatar-preview" style="display:flex;justify-content:center;margin-bottom:14px"></div>
   <div class="input-group"><label for="prof-name">Nome</label><input type="text" id="prof-name" maxlength="30"></div>
   <div class="input-group"><label for="prof-avatar">Foto (link ou galeria)</label>
@@ -528,6 +591,10 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <img src="Logo_SongGuess.png" alt="">
       <div class="ondas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="loading-txt">Preparando a música…</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-small" id="btn-loading-tocar" style="width:auto;margin-top:0">▶️ Tocar</button>
+        <button type="button" class="btn btn-outline btn-small" id="btn-loading-pular" style="width:auto;margin-top:0">⏭️ Pular</button>
+      </div>
     </div></div>
   <div id="genre-badge-wrap"><span id="music-genre-badge" class="genre-badge">Gênero</span></div>
   <button id="btn-play" class="btn">▶ Ouvir trecho</button>
@@ -602,6 +669,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <span class="small muted" id="test-library-status"></span>
     </div>
     <p class="small muted left" style="margin-top:0">O teste confere se cada vídeo do YouTube aceita tocar dentro do jogo (✅ toca incorporado · ⚠️ bloqueado). Vídeo bloqueado pode ficar na biblioteca: se as reservas estiverem ligadas nas Configurações, o jogo toca pela prévia da loja ou pelo MP3 direto.</p>
+    <p class="small muted left" id="diag-audio" style="margin-top:0"></p>
     <div class="song-list" id="admin-music-list" style="max-height:340px"></div>
     <div class="pager" id="admin-pager"></div>
     <h3 id="admin-form-title">➕ Adicionar nova música</h3>
@@ -714,7 +782,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <button class="icon-btn" data-go="screen-home" aria-label="Voltar">←</button>
     <h1>👥 Multiplayer</h1><span style="width:44px"></span>
   </div>
-  <p class="small muted" style="margin-top:0">Modo em <b>prévia local</b>: as telas e o fluxo já funcionam neste aparelho, com jogadores de exemplo. A conexão entre aparelhos (Supabase) entra depois — nada aqui finge estar online. <span class="preview-badge">prévia</span></p>
+  <p class="small muted" style="margin-top:0">Quem cria a sala é o <b>anfitrião</b>; quem entra pelo código/link no celular é <b>jogador</b>; com TV, a tela grande mostra a música e o placar. <b>Sem jogador de teste, sem bot.</b> A conexão entre aparelhos entra na próxima parte — por enquanto a sala ainda não conecta aparelhos, e a tela de espera diz isso sem fingir companhia.</p>
   <div class="mode-cards">
     <button class="mode-card" id="btn-mp-notv"><span class="ico">📱</span><b>Sem TV</b><span>Crie a sala e mande o código/link. A música toca no celular de quem criou.</span></button>
     <button class="mode-card" id="btn-mp-tv"><span class="ico">📺</span><b>Com TV</b><span>Abra o link na TV: música, placar e QR na tela grande; alternativas no celular de cada um.</span></button>
@@ -729,7 +797,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <section id="screen-mp-lobby" class="screen">
   <div class="top-bar">
     <button class="icon-btn" id="btn-mp-leave" aria-label="Sair da sala">←</button>
-    <h1 id="mp-lobby-title">Sala</h1><span class="preview-badge">prévia</span>
+    <h1 id="mp-lobby-title">Sala</h1>
   </div>
   <p class="small muted" id="mp-lobby-desc" style="margin:0"></p>
   <p class="small" id="mp-audio-note" style="margin:8px 0 0;font-weight:700"></p>
@@ -793,16 +861,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <section id="screen-mp-game" class="screen">
   <div class="top-bar">
     <button class="icon-btn" id="btn-mp-quit" aria-label="Sair da partida">←</button>
-    <h1 id="mp-game-title">Partida</h1><span class="preview-badge">prévia</span>
-  </div>
-  <div class="role-switch" id="mp-role-switch">
-    <button class="chip" data-role="tv">📺 Ver como TV</button>
-    <button class="chip" data-role="phone">📱 Ver como celular</button>
-    <button class="chip" data-role="host">🎧 Ver como anfitrião</button>
+    <h1 id="mp-game-title">Partida</h1>
   </div>
   <div id="mp-stage"></div>
   <div class="reactions-bar" id="mp-reactions"></div>
-  <p class="small muted">Reações aparecem flutuando para todo mundo (na prévia, só aqui). 😄</p>
+  <p class="small muted">Reações aparecem flutuando para todo mundo na sala. 😄</p>
 </section>
 
 <div id="youtube-player-container" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><div id="youtube-player"></div></div>
@@ -823,7 +886,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v2.6 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.6";
+const APP_VERSION = "2.6.1";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2110,6 +2173,7 @@ function mudarTela(id){
   telaAnterior=telaAtual; telaAtual=id;
   document.querySelectorAll(".screen").forEach(t=>t.classList.toggle("active",t.id===id));
   $("app-container").classList.toggle("wide", id==="screen-mp-game" && mp.visao==="tv");
+  $("app-container").classList.toggle("access-wide", id==="screen-home" && !perfilAtual);
   window.scrollTo({top:0});
   if(id==="screen-home") atualizarHome();
   if(id==="screen-setup") prepararSetup();
@@ -2128,19 +2192,40 @@ document.title=APP_NAME+" — adivinhe a música";
 
 /* ================= HOME / ENTRADA ================= */
 let fotoEntrada="";
+/* Nome/foto exibidos: conta da casa (padrão) ou apelido/foto só do jogo.
+   Perfil local com nome/foto é só do convidado; quem loga com a conta
+   EMOHOUSE entra direto, sem criar usuário. */
+function nomeExibicao(p){
+  if(!p) return "";
+  if(p.contaUid && p.usarConta!==false)
+    return (typeof supa!=="undefined"&&supa.nomeMembro)||p.nomeConta||p.nome;
+  return p.apelidoJogo||p.nome;
+}
+function fotoExibicao(p){
+  if(!p) return "";
+  if(p.contaUid && p.usarConta!==false)
+    return (typeof supa!=="undefined"&&supa.fotoMembro)||p.fotoConta||p.avatar||"";
+  return p.fotoJogo||p.avatar||"";
+}
 function atualizarHome(){
   const temPerfil=!!perfilAtual;
   $("home-welcome").style.display=temPerfil?"block":"none";
   $("home-entry").style.display=temPerfil?"none":"block";
-  if(temPerfil) $("home-user-name").textContent=perfilAtual.nome;
+  $("app-container").classList.toggle("access-wide",!temPerfil && telaAtual==="screen-home");
+  if(temPerfil){
+    $("home-user-name").textContent=nomeExibicao(perfilAtual);
+    $("home-user-avatar").innerHTML=avatarHTML(nomeExibicao(perfilAtual),fotoExibicao(perfilAtual),72);
+  }
   const picker=$("profile-picker"); picker.innerHTML="";
-  Object.values(perfis).forEach(p=>{
+  const convidados=Object.values(perfis).filter(p=>!p.contaUid);
+  convidados.forEach(p=>{
     const b=document.createElement("button"); b.className="profile-chip";
     b.innerHTML=avatarHTML(p.nome,p.avatar,54)+"<span>"+esc(p.nome)+"</span>";
     b.onclick=()=>{ selecionarPerfil(p.nome); toast("Olá de novo, "+p.nome+"! 👋","success"); tratarSalaPendente(); };
     picker.appendChild(b);
   });
-  if(!Object.keys(perfis).length) picker.innerHTML='<p class="small muted" style="margin:0">Primeira vez por aqui? É só digitar seu nome. 🎶</p>';
+  if(!convidados.length) picker.innerHTML='<p class="small muted" style="margin:0">Primeira vez por aqui? É só digitar seu nome. 🎶</p>';
+  if(typeof atualizarAcesso==="function") atualizarAcesso();
 }
 function atualizarPreviewEntrada(){
   const nome=$("input-username").value.trim();
@@ -2316,7 +2401,18 @@ function prepararSettings(){
   $("volume-label").textContent=settings.volume+"%";
   $("btn-mute").textContent=settings.muted||settings.volume===0?"🔇":"🔊";
   $("select-theme").value=settings.theme;
-  $("settings-profile-name").textContent=perfilAtual?perfilAtual.nome:"(nenhum)";
+  $("settings-profile-name").textContent=perfilAtual?nomeExibicao(perfilAtual):"(nenhum)";
+  const ehConta=!!(perfilAtual&&perfilAtual.contaUid);
+  $("settings-conta-card").style.display=ehConta?"block":"none";
+  $("settings-convidado-info").style.display=perfilAtual&&!ehConta?"block":"none";
+  if(ehConta){
+    $("settings-conta-info").innerHTML="Conectado como <b>"+esc(perfilAtual.nomeConta||nomeExibicao(perfilAtual))+"</b>"+
+      (perfilAtual.emailConta?(" · "+esc(perfilAtual.emailConta)):"")+
+      ". Nome e foto da conta vêm do EMOHOUSE (house_members); sem foto lá, vale a inicial do nome.";
+    $("set-usar-conta").checked=perfilAtual.usarConta!==false;
+    $("set-apelido-jogo").value=perfilAtual.apelidoJogo||"";
+    $("set-foto-jogo").value=(perfilAtual.fotoJogo||"").startsWith("data:")?"":(perfilAtual.fotoJogo||"");
+  }
   $("admin-pin-status").textContent=gameConfig.adminPinHash
     ? "PIN ativo: o Admin e o Zerar dados pedem o PIN para abrir. 🔒"
     : "Sem PIN: qualquer pessoa neste aparelho abre o Admin.";
@@ -2381,6 +2477,21 @@ $("btn-settings-profile").addEventListener("click",()=>{
   mudarTela("screen-profile");
 });
 $("btn-settings-switch").addEventListener("click",()=>{ $("btn-home-switch").click(); mudarTela("screen-home"); });
+$("set-usar-conta").addEventListener("change",e=>{
+  if(!perfilAtual||!perfilAtual.contaUid) return;
+  perfilAtual.usarConta=e.target.checked; salvarPerfis(); atualizarHome();
+  toast(e.target.checked?"Usando nome e foto da conta EMOHOUSE. 🏠":"Usando apelido e foto só do jogo. 🎧","success");
+});
+$("btn-salvar-apelido").addEventListener("click",()=>{
+  if(!perfilAtual||!perfilAtual.contaUid) return;
+  perfilAtual.apelidoJogo=$("set-apelido-jogo").value.trim();
+  const foto=$("set-foto-jogo").value.trim();
+  if(foto) perfilAtual.fotoJogo=foto;
+  salvarPerfis(); atualizarHome(); prepararSettings();
+  toast("Apelido e foto do jogo salvos. 💾","success");
+});
+$("btn-gerar-convite").addEventListener("click",()=>gerarConviteUI());
+$("btn-pedidos-acesso").addEventListener("click",()=>pedidosAcessoUI());
 $("btn-settings-admin").addEventListener("click",()=>abrirAdmin());
 
 /* PIN do Admin */
@@ -2425,9 +2536,12 @@ let fotoPerfilNova=null;
 function prepararPerfil(){
   if(!perfilAtual){ mudarTela("screen-home"); return; }
   fotoPerfilNova=null;
-  $("prof-name").value=perfilAtual.nome;
-  $("prof-avatar").value=(perfilAtual.avatar||"").startsWith("data:")?"":(perfilAtual.avatar||"");
-  $("profile-avatar-preview").innerHTML=avatarHTML(perfilAtual.nome,perfilAtual.avatar,112);
+  const ehConta=!!perfilAtual.contaUid;
+  $("profile-conta-note").style.display=ehConta?"block":"none";
+  $("prof-name").value=ehConta?(perfilAtual.apelidoJogo||nomeExibicao(perfilAtual)):perfilAtual.nome;
+  const fotoAtual=ehConta?(perfilAtual.fotoJogo||""):(perfilAtual.avatar||"");
+  $("prof-avatar").value=fotoAtual.startsWith("data:")?"":fotoAtual;
+  $("profile-avatar-preview").innerHTML=avatarHTML(nomeExibicao(perfilAtual),fotoExibicao(perfilAtual),112);
   renderizarConquistasPerfil();
   renderizarVetosPerfil();
 }
@@ -2461,6 +2575,13 @@ $("prof-avatar-file").addEventListener("change",async e=>{
 });
 $("btn-save-profile").addEventListener("click",()=>{
   const novoNome=$("prof-name").value.trim();
+  if(perfilAtual.contaUid){
+    if(!novoNome){ toast("O apelido não pode ficar vazio.","error"); return; }
+    perfilAtual.apelidoJogo=novoNome;
+    perfilAtual.fotoJogo=fotoPerfilNova!==null?fotoPerfilNova:$("prof-avatar").value.trim();
+    salvarPerfis(); atualizarHome(); prepararPerfil();
+    toast("Apelido e foto do jogo salvos. 💾","success"); return;
+  }
   if(!novoNome){ toast("O nome não pode ficar vazio.","error"); return; }
   if(novoNome!==perfilAtual.nome && perfis[novoNome]){
     toast("Já existe um perfil com esse nome.","error"); return;
@@ -2581,6 +2702,14 @@ function tocarSfx(acertou){
    Espera máxima: 15s (há música válida que leva ~10s para iniciar);
    erro do player pula na hora, como antes. */
 const LIMITE_ESPERA_AUDIO_MS=15000;
+/* Diagnóstico discreto do player (Admin mostra o último): se o loading
+   travar no aparelho, dá para ver estado do player e tentativas. */
+function diagAudio(evento,extra){
+  try{
+    const d={em:new Date().toISOString(),evento,...(extra||{})};
+    localStorage.setItem("songguess_diag_audio",JSON.stringify(d));
+  }catch(e){}
+}
 const audioMotor={
   musica:null, timer:null, tocando:false, preparando:false, restante:0, inicioEm:0,
   duracao:0, aoTerminar:null, aoProgresso:null, livre:false,
@@ -2588,6 +2717,7 @@ const audioMotor={
   fontes:[], fonteIndice:0, fonteAtual:null, fonteRotulo:"", _fonteFuncionou:-1,
   _comecouFlag:false, _watchdog:null, _erroDisparado:false,
   _pendentePlay:false, _videoId:null, _tentativa:0,
+  _vigia:null, _empurroes:[], _ultimoTempo:null, 
   _playerPronto(){
     if(this._pendentePlay&&this.musica&&this.preparando){
       this._pendentePlay=false; this._tocarFonteAtual();
@@ -2598,7 +2728,7 @@ const audioMotor={
     this._comecouFlag=true; this.preparando=false; this._pendentePlay=false;
     this._fonteFuncionou=this.fonteIndice;
     this.fonteRotulo=this.fonteAtual?ROTULO_FONTE[this.fonteAtual.tipo]:"";
-    clearTimeout(this._watchdog);
+    clearTimeout(this._watchdog); this._pararVigia();
     this.tocando=true; this.inicioEm=performance.now();
     this._iniciarCronometro();
     if(this.aoComecar) this.aoComecar();
@@ -2639,7 +2769,9 @@ const audioMotor={
       return;
     }
     this._erroDisparado=true; this.preparando=false; this._pendentePlay=false;
-    clearTimeout(this._watchdog);
+    clearTimeout(this._watchdog); this._pararVigia();
+    diagAudio("falhou",{musica:this.musica&&this.musica.titulo,motivo,
+      estadoPlayer:this._estadoPlayer()});
     const m=this.musica;
     this.parar();
     const salva=bancoDeMusicas.find(x=>x.id===m.id);
@@ -2659,11 +2791,12 @@ const audioMotor={
     this.fonteIndice=0; this._fonteFuncionou=-1;
     this.fonteAtual=this.fontes[0]||null; this.fonteRotulo="";
     if(this.fonteAtual&&this.fonteAtual.tipo==="youtube"){
-      this._videoId=extrairYoutubeId(musica.audio_url)||musica.audio_url;
-      if(ytPlayer&&ytPlayer.cueVideoById){
-        try{ ytPlayer.cueVideoById({videoId:this._videoId,
-                                    startSeconds:musica.inicio_segundos||0}); }catch(e){}
-      }
+      /* NÃO usar cueVideoById aqui: cue é assíncrono e o seekTo+playVideo
+         logo em seguida era descartado pelo player — a música ficava
+         presa no "Preparando…" até o timeout de 15s pular (bug relatado
+         no aparelho). Quem toca usa loadVideoById direto, que já carrega
+         tocando do ponto inicial. */
+      this._videoId=null;
     } else if(this.fonteAtual&&this.fonteAtual.url){
       this._videoId=null;
       mp3Player.src=this.fonteAtual.url;
@@ -2695,6 +2828,7 @@ const audioMotor={
     const m=this.musica, fonte=this.fonteAtual;
     if(!m||!fonte) return false;
     const tentativa=++this._tentativa;
+    if(this.preparando&&!this.livre) this._iniciarVigia(tentativa);
     /* watchdog por fonte: 15s sem começar = tenta a reserva (ou pula) */
     clearTimeout(this._watchdog);
     if(!this.livre){
@@ -2726,16 +2860,89 @@ const audioMotor={
         this._pendentePlay=true; // player do YouTube ainda carregando: espera com loading
       } else {
         const id=extrairYoutubeId(m.audio_url)||m.audio_url;
-        if(this._videoId!==id&&ytPlayer.loadVideoById){
+        if(this.restante>=this.duracao&&ytPlayer.loadVideoById){
+          /* trecho novo (ou ouvir de novo): carrega já tocando do ponto
+             inicial. seekTo+playVideo num player recém-cueado/pausado
+             podia não gerar o estado "playing" nunca. */
           this._videoId=id;
           ytPlayer.loadVideoById({videoId:id,startSeconds:m.inicio_segundos||0});
         } else {
-          if(this.restante>=this.duracao) ytPlayer.seekTo(m.inicio_segundos||0,true);
           ytPlayer.playVideo();
         }
       }
     }catch(e){ return false; }
     return true;
+  },
+  _estadoPlayer(){
+    try{
+      if(this.fonteAtual&&this.fonteAtual.tipo==="youtube")
+        return ytPlayer&&ytPlayer.getPlayerState?ytPlayer.getPlayerState():"sem-player";
+      return mp3Player.paused?"pausado":"tocando";
+    }catch(e){ return "erro"; }
+  },
+  _pararVigia(){
+    clearInterval(this._vigia); this._vigia=null;
+    this._empurroes.forEach(t=>clearTimeout(t)); this._empurroes=[];
+  },
+  /* Rede de segurança do loading: mesmo se o evento "playing" se perder
+     (seek sem novo evento, estado já tocando, player reutilizado), se o
+     tempo estiver avançando o loading sai. E se nada começar, empurra o
+     play de novo aos 4s e 9s antes de desistir aos 15s. */
+  _iniciarVigia(tentativa){
+    this._pararVigia(); this._ultimoTempo=null;
+    this._vigia=setInterval(()=>{
+      if(tentativa!==this._tentativa||!this.preparando||this._comecouFlag){
+        this._pararVigia(); return;
+      }
+      try{
+        let tempo=null, tocando=false;
+        if(this.fonteAtual&&this.fonteAtual.tipo==="youtube"){
+          if(ytPlayer&&ytPlayer.getPlayerState){
+            tocando=ytPlayer.getPlayerState()===1;
+            if(ytPlayer.getCurrentTime) tempo=ytPlayer.getCurrentTime();
+          }
+        }else{
+          tocando=!mp3Player.paused&&!mp3Player.ended;
+          tempo=mp3Player.currentTime;
+        }
+        const avancando=tempo!==null&&this._ultimoTempo!==null&&
+          tempo>this._ultimoTempo+0.35;
+        if(tempo!==null) this._ultimoTempo=tempo;
+        if(tocando||avancando){
+          diagAudio("comecou-pela-vigia",{musica:this.musica&&this.musica.titulo,
+            estadoPlayer:this._estadoPlayer()});
+          this._comecou();
+        }
+      }catch(e){}
+    },400);
+    [4000,9000].forEach(ms=>{
+      this._empurroes.push(setTimeout(()=>{
+        if(tentativa!==this._tentativa||!this.preparando||this._comecouFlag) return;
+        diagAudio("empurrao-play",{musica:this.musica&&this.musica.titulo,
+          aposMs:ms,estadoPlayer:this._estadoPlayer()});
+        this.tentarDeNovo(ms>=9000);
+      },ms));
+    });
+  },
+  /* Botão "Tocar" manual / empurrão: gesto do usuário destrava autoplay. */
+  tentarDeNovo(recarregar){
+    if(!this.musica||!this.fonteAtual) return;
+    try{
+      aplicarVolume();
+      if(this.fonteAtual.tipo==="youtube"){
+        if(!ytPlayer||!ytPlayer.playVideo){ this._pendentePlay=true; return; }
+        const estado=ytPlayer.getPlayerState?ytPlayer.getPlayerState():-1;
+        if(recarregar||estado===5||estado===-1){
+          const id=extrairYoutubeId(this.musica.audio_url)||this.musica.audio_url;
+          this._videoId=id;
+          ytPlayer.loadVideoById({videoId:id,
+            startSeconds:this.musica.inicio_segundos||0});
+          ytPlayer.playVideo(); /* gesto manual: garante o play */
+        }else ytPlayer.playVideo();
+      }else{
+        const pr=mp3Player.play(); if(pr) pr.catch(()=>{});
+      }
+    }catch(e){}
   },
   _pausarMidia(){
     try{ mp3Player.pause(); }catch(e){}
@@ -2744,7 +2951,7 @@ const audioMotor={
   pausar(){
     if(this.preparando){
       /* ainda não começou: cancelar a espera sem gastar o trecho */
-      clearTimeout(this._watchdog); this._tentativa++;
+      clearTimeout(this._watchdog); this._pararVigia(); this._tentativa++;
       this.preparando=false; this._pendentePlay=false;
       this._pausarMidia(); this.tocando=false; clearInterval(this.timer);
       return;
@@ -2779,7 +2986,7 @@ const audioMotor={
     this._tentativa++;
     this._pausarMidia(); this.tocando=false; this.preparando=false;
     this._pendentePlay=false;
-    clearInterval(this.timer); clearTimeout(this._watchdog);
+    clearInterval(this.timer); clearTimeout(this._watchdog); this._pararVigia();
     this.restante=0; this.livre=false;
   }
 };
@@ -2787,7 +2994,11 @@ function loadingMusicaHTML(){
   return '<div class="loading-card show" role="status" aria-live="polite">'+
     '<img src="Logo_SongGuess.png" alt="">'+
     '<div class="ondas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>'+
-    '<div class="loading-txt">Preparando a música…</div></div>';
+    '<div class="loading-txt">Preparando a música…</div>'+
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">'+
+    '<button type="button" class="btn btn-small" id="mp-loading-tocar" style="width:auto;margin-top:0">▶️ Tocar</button>'+
+    '<button type="button" class="btn btn-outline btn-small" id="mp-loading-pular" style="width:auto;margin-top:0">⏭️ Pular</button>'+
+    '</div></div>';
 }
 
 /* ================= PARTIDA SINGLE PLAYER ================= */
@@ -2896,7 +3107,7 @@ function iniciarPartida(filtradas, filtroLabel){
     timerAvanco:null, contagemAvanco:null, opcoesAtuais:[]
   };
   if(perfilAtual){ perfilAtual.partidasJogadas=(perfilAtual.partidasJogadas||0)+1; salvarPerfis(); }
-  $("game-username").textContent=perfilAtual?perfilAtual.nome:"";
+  $("game-username").textContent=perfilAtual?nomeExibicao(perfilAtual):"";
   $("total-rounds-text").textContent=total;
   $("game-points").style.display=settings.scoring?"inline":"none";
   $("game-points").textContent="0 pts";
@@ -2964,6 +3175,12 @@ function pularRodadaProblema(){
     avancarRodada();
   }
 }
+$("btn-loading-tocar").addEventListener("click",()=>audioMotor.tentarDeNovo(true));
+$("btn-loading-pular").addEventListener("click",()=>{
+  /* pular manual durante o loading: sem contar erro, sem marcar problema */
+  audioMotor.parar(); mostrarLoadingSingle(false); travarRespostasSingle(false);
+  pularRodadaProblema();
+});
 function mostrarLoadingSingle(mostrar){
   const el=$("loading-musica");
   if(el) el.classList.toggle("show",!!mostrar);
@@ -2987,7 +3204,7 @@ function ouvirTrecho(){
   }
   audioMotor.aoPreparando=()=>{
     mostrarLoadingSingle(true); travarRespostasSingle(true);
-    btnPlay.disabled=true; btnPlay.textContent="⏳ Preparando…";
+    btnPlay.disabled=false; btnPlay.textContent="▶️ Tocar agora";
     $("status-text").textContent="Preparando a música… 🎧";
     $("progress-bar").style.width="0%";
   };
@@ -3023,6 +3240,7 @@ function ouvirTrecho(){
   }
 }
 $("btn-play").addEventListener("click",()=>{
+  if(audioMotor.preparando){ audioMotor.tentarDeNovo(true); return; }
   if(partida&&partida.respondeu){ // no reveal, botão vira pausar/continuar
     if(audioMotor.tocando){ audioMotor.pausar(); $("btn-play").textContent="▶ Continuar ouvindo"; }
     else { audioMotor.retomar(); $("btn-play").textContent="⏸️ Pausar"; }
@@ -3181,7 +3399,7 @@ $("btn-veto-reveal").addEventListener("click",()=>{
 function finalizarJogo(){
   audioMotor.parar();
   const acertos=partida.historico.filter(h=>h.acertou).length;
-  $("final-score-text").textContent=(perfilAtual?perfilAtual.nome+", você":"Você")+
+  $("final-score-text").textContent=(perfilAtual?nomeExibicao(perfilAtual)+", você":"Você")+
     " acertou "+acertos+" de "+partida.total+"!";
   $("final-points-text").style.display=settings.scoring?"block":"none";
   if(settings.scoring) $("final-points-text").textContent="🏆 "+partida.pontos+" pontos";
@@ -3272,7 +3490,7 @@ document.addEventListener("keydown",e=>{
 function textoShareSingle(){
   const acertos=partida.historico.filter(h=>h.acertou).length;
   const grid=partida.historico.map(h=>h.acertou?"🟩":"🟥").join("");
-  let texto="🎧 "+APP_NAME+" — "+(perfilAtual?perfilAtual.nome:"Jogador")+"\n";
+  let texto="🎧 "+APP_NAME+" — "+(perfilAtual?nomeExibicao(perfilAtual):"Jogador")+"\n";
   texto+="✅ Acertos: "+acertos+"/"+partida.total;
   if(settings.scoring) texto+=" · 🏆 "+partida.pontos+" pontos";
   texto+="\n"+grid+"\n";
@@ -3321,7 +3539,15 @@ async function atualizarMedidorArmazenamento(){
     " música(s) ("+ativas+" ativa(s)) · ≈ "+formatarBytes(bytes)+
     "<br><small class='muted'>Guardada no "+(bibliotecaOrigem==="indexeddb"?"IndexedDB":"localStorage (IndexedDB indisponível)")+extra+"</small>";
 }
+function renderizarDiagAudio(){
+  const el=$("diag-audio"); if(!el) return;
+  let d=null; try{ d=JSON.parse(localStorage.getItem("songguess_diag_audio")||"null"); }catch(e){}
+  el.textContent=d?("🩺 Diagnóstico do player: "+d.evento+
+    (d.musica?(" · "+d.musica):"")+(d.motivo?(" · "+d.motivo):"")+
+    " · estado "+d.estadoPlayer+" · "+new Date(d.em).toLocaleString("pt-BR")):"";
+}
 function renderizarBibliotecaPacotes(){
+  renderizarDiagAudio();
   const area=$("pack-library"); if(!area) return;
   atualizarMedidorArmazenamento();
   area.innerHTML="";
@@ -4403,7 +4629,7 @@ const SUPA_CFG={
   publishableKey:"sb_publishable_z77XGpTHoXz8FkFANRYCtA_7A9DQ9fD" /* chave pública de cliente, protegida por RLS */
 };
 const SUPA_LS_SESSAO="songguess_supabase_session";
-const supa={ session:null, casaId:null, casaNome:"", nomeMembro:"",
+const supa={ session:null, casaId:null, casaNome:"", nomeMembro:"", fotoMembro:"",
   status:"deslogado", /* deslogado|sincronizando|sincronizado|erro|sem-tabelas */
   erro:"", ultimoSync:null, pollTimer:null, sincronizando:false };
 function supaUid(){ return supa.session&&supa.session.user?supa.session.user.id:null; }
@@ -4475,13 +4701,20 @@ async function supaGarantirSessao(){
 }
 async function supaDescobrirCasa(){
   const uid=supaUid(); if(!uid) return null;
-  const vinculos=await supaRest("/rest/v1/house_members?select=house_id,display_name&user_id=eq."+
-    encodeURIComponent(uid));
+  let vinculos;
+  try{
+    vinculos=await supaRest("/rest/v1/house_members?select=house_id,display_name,avatar_data&user_id=eq."+
+      encodeURIComponent(uid));
+  }catch(e){ /* casa antiga sem avatar_data: nome vale, foto cai para a inicial */
+    vinculos=await supaRest("/rest/v1/house_members?select=house_id,display_name&user_id=eq."+
+      encodeURIComponent(uid));
+  }
   if(!vinculos||!vinculos.length){ supa.casaId=null; return null; }
   supa.casaId=vinculos[0].house_id;
   const meta=(supa.session.user&&supa.session.user.user_metadata)||{};
   supa.nomeMembro=vinculos[0].display_name||meta.display_name||meta.name||
     String(supa.session.user.email||"").split("@")[0]||"Membro da casa";
+  supa.fotoMembro=vinculos[0].avatar_data||meta.avatar_url||"";
   try{
     const casas=await supaRest("/rest/v1/house_state?select=name&id=eq."+
       encodeURIComponent(supa.casaId));
@@ -4867,16 +5100,396 @@ async function supaEntrar(email,senha){
   await supaDescobrirCasa();
   supaIniciarPolling();
   await supaSincronizar("login");
+  await aposLoginCasa();
 }
 async function supaSair(){
   try{
     await fetch(SUPA_CFG.url+"/auth/v1/logout",{ method:"POST", headers:supaHeaders() });
   }catch(e){}
-  supa.session=null; supa.casaId=null; supa.casaNome=""; supa.nomeMembro="";
+  supa.session=null; supa.casaId=null; supa.casaNome=""; supa.nomeMembro=""; supa.fotoMembro="";
+  if(perfilAtual&&perfilAtual.contaUid){ perfilAtual=null; localStorage.removeItem(LS.perfilAtual); }
   localStorage.removeItem(SUPA_LS_SESSAO);
   clearInterval(supa.pollTimer);
   definirStatusSync("deslogado");
   toast("Você saiu da conta da casa. O jogo e a biblioteca deste aparelho continuam aqui. 🏠","success");
+}
+/* ===== Acesso padrão EMOHOUSE: conta da casa × convidado, convites =====
+   Mesmo mecanismo do hub: house_invites (create_house_invite /
+   redeem_house_invite, código de uso único, 7 dias) e solicitações
+   (request_house_access / check_house_access_request /
+   decide_house_access_request). Se os SQLs ainda não foram rodados,
+   a tela avisa com carinho em vez de quebrar (ver SUPABASE-ATIVACAO.md). */
+const LS_CONVITE_PENDENTE="songguess_convite_pendente";
+const LS_PEDIDO_ACESSO="songguess_pedido_acesso";
+async function supaRpc(nome,args,autenticado){
+  const headers={ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" };
+  if(autenticado!==false&&supa.session&&supa.session.access_token)
+    headers.Authorization="Bearer "+supa.session.access_token;
+  const r=await fetch(SUPA_CFG.url+"/rest/v1/rpc/"+nome,{
+    method:"POST", headers, body:JSON.stringify(args||{}) });
+  const texto=await r.text();
+  let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
+  if(!r.ok){
+    const err=new Error(String((data&&(data.message||data.msg||data.hint))||("HTTP "+r.status)));
+    err.status=r.status; err.code=data&&data.code; throw err;
+  }
+  return data;
+}
+function rpcAusente(err){
+  return !!err&&(err.status===404||err.code==="PGRST202"||
+    /PGRST202|Could not find the function|house_invites|house_access_requests/i.test(err.message||""));
+}
+const MSG_CONVITE_NAO_ATIVADO="Convites ainda não ativados no servidor: falta rodar o SQL de convites do EMOHOUSE (schema-supabase-convites.sql) no Supabase — passo exato no SUPABASE-ATIVACAO.md. O jogo e o login continuam normais. 🏠";
+const MSG_PEDIDO_NAO_ATIVADO="Solicitação de acesso ainda não ativada no servidor: falta rodar o SQL de solicitações do EMOHOUSE (schema-supabase-solicitacoes-acesso.sql) no Supabase — passo exato no SUPABASE-ATIVACAO.md. Peça um convite para alguém da casa enquanto isso. 🏠";
+function convitePendente(){ try{ return JSON.parse(localStorage.getItem(LS_CONVITE_PENDENTE)||"null"); }catch(e){ return null; } }
+function salvarConvitePendente(v){
+  try{ if(v) localStorage.setItem(LS_CONVITE_PENDENTE,JSON.stringify(v));
+       else localStorage.removeItem(LS_CONVITE_PENDENTE); }catch(e){}
+}
+function pedidoSalvo(){ try{ return JSON.parse(localStorage.getItem(LS_PEDIDO_ACESSO)||"null"); }catch(e){ return null; } }
+function salvarPedido(v){
+  try{ if(v) localStorage.setItem(LS_PEDIDO_ACESSO,JSON.stringify(v));
+       else localStorage.removeItem(LS_PEDIDO_ACESSO); }catch(e){}
+}
+/* Logado com a conta da casa não cria usuário/perfil: o perfil do jogo
+   nasce da conta (nome/foto de house_members), um por conta. */
+function garantirPerfilConta(){
+  if(!supaLogado()||!supa.casaId) return null;
+  const uid=supaUid();
+  let p=Object.values(perfis).find(x=>x.contaUid===uid);
+  if(!p){
+    let chave=supa.nomeMembro||"Membro da casa";
+    if(perfis[chave]&&perfis[chave].contaUid!==uid) chave=chave+" (casa)";
+    p={ nome:chave, avatar:"", contaUid:uid, usarConta:true,
+        apelidoJogo:"", fotoJogo:"", desbloqueios:[], vetos:[], partidasJogadas:0,
+        settings:{...normalizarSettings(lerLS(LS.settings,{})), autoAdvance:5} };
+    perfis[chave]=p;
+  }
+  p.nomeConta=supa.nomeMembro||p.nomeConta||p.nome;
+  p.fotoConta=supa.fotoMembro||p.fotoConta||"";
+  p.emailConta=(supa.session.user&&supa.session.user.email)||p.emailConta||"";
+  salvarPerfis();
+  selecionarPerfil(p.nome,false);
+  return p;
+}
+async function aposLoginCasa(){
+  if(supaLogado()&&!supa.casaId){
+    const pend=convitePendente();
+    if(pend&&pend.code){
+      try{
+        await supaRpc("redeem_house_invite",{ p_code:String(pend.code).trim().toUpperCase(),
+          p_display_name:pend.name||null });
+        salvarConvitePendente(null); salvarPedido(null);
+        await supaDescobrirCasa();
+        await supaSincronizar("convite");
+        toast("Você entrou na casa! Bem-vindo(a)! 🏠🎵","success");
+      }catch(e){ /* convite guardado; a tela de acesso mostra o campo */ }
+    }
+  }
+  if(supa.casaId) garantirPerfilConta();
+  atualizarHome(); atualizarAcesso(); atualizarStatusSync();
+}
+function atualizarAcesso(){
+  const form=$("acc-login-form"), logado=$("acc-logado");
+  if(!form||!logado) return;
+  const dentro=supaLogado();
+  form.style.display=dentro?"none":"block";
+  logado.style.display=dentro?"block":"none";
+  if(dentro){
+    const nome=supa.nomeMembro||(supa.session.user&&supa.session.user.email)||"Conta da casa";
+    $("acc-nome").textContent=nome;
+    $("acc-avatar").innerHTML=avatarHTML(nome,supa.fotoMembro,64);
+    $("acc-join").style.display=supa.casaId?"none":"block";
+    $("btn-acc-jogar").style.display=supa.casaId?"block":"none";
+    const pend=convitePendente();
+    if(pend&&pend.code&&!$("acc-join-code").value) $("acc-join-code").value=pend.code;
+  }
+}
+async function entrarComContaUI(email,senha){
+  definirStatusSync("sincronizando");
+  try{
+    await supaEntrar(email,senha);
+    if(!supa.casaId)
+      toast("Entrou, mas esta conta ainda não está na casa. Use um código de convite aqui do lado, ou peça acesso. 🏠","error");
+    else if(supa.status==="sem-tabelas")
+      toast("Login feito! Falta ativar a biblioteca no servidor (rodar o SQL) — ver SUPABASE-ATIVACAO.md. ⚠️","error");
+    else toast("Conectado à casa! Biblioteca sincronizada. 🏠🎵","success");
+    tratarSalaPendente();
+  }catch(err){
+    definirStatusSync("deslogado");
+    toast("Não consegui entrar: "+err.message,"error");
+  }
+  atualizarHome(); atualizarAcesso(); atualizarStatusSync();
+}
+function ligarAcesso(){
+  ligarOlhinho("acc-senha","acc-senha-olho");
+  $("btn-acc-entrar").addEventListener("click",()=>{
+    const email=$("acc-email").value.trim(), senha=$("acc-senha").value;
+    if(!email||!senha){ toast("Preencha e-mail e senha para entrar. 🙂","error"); return; }
+    entrarComContaUI(email,senha);
+  });
+  $("acc-senha").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btn-acc-entrar").click(); });
+  $("btn-acc-esqueci").addEventListener("click",async()=>{
+    const email=$("acc-email").value.trim();
+    if(!email){ toast("Digite seu e-mail aqui em cima e toque de novo em “Esqueci minha senha”. 🙂","error");
+      $("acc-email").focus(); return; }
+    try{
+      await supaEsqueciSenha(email);
+      toast("Se esse e-mail tiver conta na casa, o link para redefinir a senha já foi enviado. Confira a caixa de entrada e o spam. 📧","success");
+    }catch(err){ toast("Não consegui enviar o e-mail: "+err.message,"error"); }
+  });
+  $("btn-acc-criar").addEventListener("click",()=>abrirCriarConta("convite"));
+  $("btn-acc-pedir").addEventListener("click",()=>abrirCriarConta("pedido"));
+  $("btn-acc-jogar").addEventListener("click",()=>{
+    garantirPerfilConta(); atualizarHome(); tratarSalaPendente();
+  });
+  $("btn-acc-trocar").addEventListener("click",async()=>{
+    await supaSair(); atualizarHome(); atualizarAcesso(); $("acc-email").focus();
+  });
+  $("btn-acc-sair").addEventListener("click",async()=>{
+    await supaSair(); atualizarHome(); atualizarAcesso();
+  });
+  $("btn-acc-join").addEventListener("click",async()=>{
+    const code=$("acc-join-code").value.trim().toUpperCase();
+    if(!code){ toast("Informe o código de convite. 🙂","error"); return; }
+    try{
+      await supaRpc("redeem_house_invite",{ p_code:code,
+        p_display_name:supa.nomeMembro||null });
+      salvarConvitePendente(null); salvarPedido(null);
+      await supaDescobrirCasa();
+      await supaSincronizar("convite");
+      await aposLoginCasa();
+      toast("Você entrou na casa! Bem-vindo(a)! 🏠🎵","success");
+      tratarSalaPendente();
+    }catch(err){
+      toast(rpcAusente(err)?MSG_CONVITE_NAO_ATIVADO:
+        (/invalid_invite/i.test(err.message||"")
+          ? "Convite inválido, já usado ou vencido (vale 7 dias). Peça um novo para alguém da casa."
+          : "Não consegui usar o convite: "+err.message),"error");
+    }
+    atualizarHome(); atualizarAcesso();
+  });
+}
+/* Criar conta com convite × pedir acesso — mesmo desenho do hub. */
+function abrirCriarConta(aba){
+  const pend=convitePendente(), pedido=pedidoSalvo();
+  const html=
+    '<div class="tabs" style="margin-bottom:12px">'+
+    '<button type="button" class="tab-btn" id="criar-tab-convite">✉️ Com convite</button>'+
+    '<button type="button" class="tab-btn" id="criar-tab-pedido">📨 Pedir acesso</button></div>'+
+    '<div id="criar-painel-convite">'+
+    '<p class="small muted" style="margin-top:0">Tem um <b>código de convite</b> de alguém da casa? Crie sua conta e você já entra na casa, sincronizando a biblioteca.</p>'+
+    '<div class="input-group"><label for="criar-nome">Seu nome</label><input type="text" id="criar-nome" autocomplete="name" maxlength="30" placeholder="Como a casa vai te chamar"></div>'+
+    '<div class="input-group"><label for="criar-email">E-mail</label><input type="email" id="criar-email" autocomplete="username" placeholder="seu@email.com"></div>'+
+    campoSenhaHTML("criar-senha","Senha","Pelo menos 6 caracteres","new-password")+
+    '<div class="input-group"><label for="criar-codigo">Código de convite</label><input type="text" id="criar-codigo" autocomplete="off" placeholder="Ex.: A1B2C3D4" style="text-transform:uppercase"></div>'+
+    '<button type="button" class="btn" id="btn-criar-conta">Criar conta e entrar na casa</button>'+
+    '<p class="small muted" id="criar-msg"></p></div>'+
+    '<div id="criar-painel-pedido" style="display:none">'+
+    '<p class="small muted" style="margin-top:0">Sem convite? Peça acesso: alguém da casa aprova e você recebe um convite. Guarde o <b>código de acompanhamento</b> que aparece aqui.</p>'+
+    '<div class="input-group"><label for="pedir-nome">Seu nome</label><input type="text" id="pedir-nome" autocomplete="name" maxlength="30"></div>'+
+    '<div class="input-group"><label for="pedir-email">E-mail</label><input type="email" id="pedir-email" autocomplete="username" placeholder="seu@email.com"></div>'+
+    '<button type="button" class="btn" id="btn-pedir-acesso">Pedir acesso à casa</button>'+
+    '<p class="small muted" id="pedir-msg"></p>'+
+    '<h3>Já pedi acesso</h3>'+
+    '<div class="input-group"><label for="checar-email">E-mail do pedido</label><input type="email" id="checar-email" autocomplete="username"></div>'+
+    '<div class="input-group"><label for="checar-codigo">Código de acompanhamento</label><input type="text" id="checar-codigo" autocomplete="off" style="text-transform:uppercase"></div>'+
+    '<button type="button" class="btn btn-outline" id="btn-checar-pedido">Consultar meu pedido</button>'+
+    '<p class="small muted" id="checar-msg"></p></div>';
+  abrirModal("🏠 Criar conta / pedir acesso",html,[
+    {rotulo:"Fechar",valor:false,classe:"btn-outline"}]);
+  const mostrar=qual=>{
+    $("criar-painel-convite").style.display=qual==="convite"?"block":"none";
+    $("criar-painel-pedido").style.display=qual==="pedido"?"block":"none";
+    $("criar-tab-convite").classList.toggle("active",qual==="convite");
+    $("criar-tab-pedido").classList.toggle("active",qual==="pedido");
+  };
+  $("criar-tab-convite").addEventListener("click",()=>mostrar("convite"));
+  $("criar-tab-pedido").addEventListener("click",()=>mostrar("pedido"));
+  mostrar(aba==="pedido"?"pedido":"convite");
+  ligarOlhinho("criar-senha","criar-senha-olho");
+  if(pend){ if(pend.code) $("criar-codigo").value=pend.code;
+    if(pend.name) $("criar-nome").value=pend.name;
+    if(pend.email) $("criar-email").value=pend.email; }
+  if(pedido){ $("checar-email").value=pedido.email||"";
+    $("checar-codigo").value=pedido.trackingCode||""; }
+  $("btn-criar-conta").addEventListener("click",async()=>{
+    const nome=$("criar-nome").value.trim(), email=$("criar-email").value.trim(),
+      senha=$("criar-senha").value, code=$("criar-codigo").value.trim().toUpperCase();
+    const msg=$("criar-msg");
+    if(!nome||!email||!senha||!code){ msg.textContent="Preencha nome, e-mail, senha e o código de convite."; return; }
+    if(senha.length<6){ msg.textContent="A senha precisa de pelo menos 6 caracteres."; return; }
+    msg.textContent="Criando sua conta…";
+    try{
+      const data=await supaFetchAuth("/auth/v1/signup",{
+        method:"POST",
+        headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
+        body:JSON.stringify({ email, password:senha, data:{ display_name:nome } }) });
+      if(data&&data.access_token){
+        supa.session=data;
+        supa.session.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);
+        localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
+        try{
+          await supaRpc("redeem_house_invite",{ p_code:code, p_display_name:nome });
+          salvarConvitePendente(null); salvarPedido(null);
+          supa.casaId=null; await supaDescobrirCasa();
+          supaIniciarPolling(); await supaSincronizar("convite");
+          await aposLoginCasa();
+          fecharModal(true);
+          toast("Conta criada e você entrou na casa. Bem-vindo(a)! 🏠🎵","success");
+          tratarSalaPendente();
+        }catch(err){
+          salvarConvitePendente({code,name:nome,email});
+          msg.textContent=rpcAusente(err)?MSG_CONVITE_NAO_ATIVADO:
+            "Conta criada! Mas o convite não foi aceito ("+err.message+"). Ele ficou guardado neste aparelho: feche aqui e confirme o código na tela de acesso.";
+          atualizarHome(); atualizarAcesso();
+        }
+      }else{
+        salvarConvitePendente({code,name:nome,email});
+        msg.textContent="Conta criada! Confirme o e-mail pelo link que enviamos e depois entre com e-mail e senha: o código de convite ficou guardado neste aparelho e a entrada na casa acontece logo após o login.";
+      }
+    }catch(err){
+      msg.textContent=/already|registered|exists/i.test(err.message||"")
+        ? "Este e-mail já tem conta. Feche aqui, entre com e-mail e senha e use o código de convite na tela de acesso."
+        : "Não consegui criar a conta: "+err.message;
+    }
+  });
+  $("btn-pedir-acesso").addEventListener("click",async()=>{
+    const nome=$("pedir-nome").value.trim(), email=$("pedir-email").value.trim();
+    const msg=$("pedir-msg");
+    if(!nome||!email){ msg.textContent="Informe seu nome e e-mail."; return; }
+    msg.textContent="Enviando pedido…";
+    try{
+      const token=await supaRpc("request_house_access",
+        { p_display_name:nome, p_email:email }, false);
+      if(token){
+        salvarPedido({name:nome,email,trackingCode:String(token)});
+        $("checar-email").value=email; $("checar-codigo").value=String(token);
+        msg.textContent="Pedido enviado! Guarde seu código de acompanhamento: "+token+
+          ". Ele ficou salvo neste aparelho. Quando alguém da casa aprovar, volte em “Já pedi acesso” para pegar seu convite.";
+      }else{
+        msg.textContent="Já existe um pedido pendente para este e-mail. Aguarde alguém da casa aprovar e confira em “Já pedi acesso” com seu código de acompanhamento.";
+      }
+    }catch(err){
+      msg.textContent=rpcAusente(err)?MSG_PEDIDO_NAO_ATIVADO:
+        (/invalid_request/i.test(err.message||"")
+          ? "Confira nome e e-mail e tente de novo."
+          : "Não consegui enviar o pedido: "+err.message);
+    }
+  });
+  $("btn-checar-pedido").addEventListener("click",async()=>{
+    const email=$("checar-email").value.trim(), code=$("checar-codigo").value.trim();
+    const msg=$("checar-msg");
+    if(!email||!code){ msg.textContent="Informe o e-mail do pedido e o código de acompanhamento."; return; }
+    msg.textContent="Consultando…";
+    try{
+      const rows=await supaRpc("check_house_access_request",
+        { p_email:email, p_tracking_code:code.toUpperCase() }, false);
+      const row=Array.isArray(rows)?rows[0]:rows;
+      if(!row){ msg.textContent="Não encontrei esse pedido. Confira o e-mail e o código de acompanhamento."; return; }
+      if(row.status==="pending") msg.textContent="Seu pedido ainda está aguardando aprovação de alguém da casa.";
+      else if(row.status==="rejected") msg.textContent="Seu pedido não foi aprovado. Fale com alguém da casa se achar que foi engano.";
+      else if(row.status==="claimed") msg.textContent="Este pedido já virou entrada na casa. Entre com e-mail e senha.";
+      else if(row.status==="approved"){
+        msg.textContent="Pedido aprovado! Seu código de convite é "+row.invite_code+". Use na aba “Com convite” para criar a conta.";
+        $("criar-codigo").value=row.invite_code||"";
+        const salvo=pedidoSalvo();
+        if(salvo&&salvo.name) $("criar-nome").value=salvo.name;
+        $("criar-email").value=email;
+        salvarConvitePendente({code:row.invite_code,name:salvo&&salvo.name,email});
+        mostrar("convite");
+      }
+    }catch(err){
+      msg.textContent=rpcAusente(err)?MSG_PEDIDO_NAO_ATIVADO:
+        "Não consegui consultar: "+err.message;
+    }
+  });
+}
+/* Quem é da casa gera convite e decide pedidos — igual ao hub. */
+async function gerarConviteUI(){
+  if(!supaLogado()||!supa.casaId){
+    toast("Entre com a conta da casa para gerar convite. 🏠","error"); return;
+  }
+  const html='<p class="small muted" style="margin-top:0">Gera um <b>código de uso único</b>, válido por <b>7 dias</b> (mesmo convite do EMOHOUSE). A pessoa cria a conta com ele e já entra na casa sincronizando.</p>'+
+    '<div class="input-group"><label for="convite-nome">Nome de quem vai entrar (opcional)</label>'+
+    '<input type="text" id="convite-nome" maxlength="30" placeholder="Ex.: Maria"></div>'+
+    '<div id="convite-resultado"></div>';
+  const promessa=abrirModal("✉️ Gerar convite da casa",html,[
+    {rotulo:"Gerar convite",valor:true},
+    {rotulo:"Fechar",valor:false,classe:"btn-outline"}]);
+  const ok=await promessa;
+  if(!ok) return;
+  const nome=($("convite-nome")||{}).value?.trim()||null;
+  try{
+    const result=await supaRpc("create_house_invite",{ p_display_name:nome });
+    const code=String(Array.isArray(result)
+      ? (result[0]&&(result[0].create_house_invite||result[0].code))||""
+      : result||"").trim().toUpperCase();
+    if(!code) throw new Error("o servidor não devolveu o código");
+    const link=location.origin+location.pathname+"?convite="+encodeURIComponent(code);
+    const texto="Convite para a casa EMOHOUSE no SongGuess 🎵\nCódigo: "+code+
+      " (vale 7 dias, uso único)\nAbra "+link+" e toque em “Criar conta (com convite)”.";
+    await abrirModal("✉️ Convite pronto",
+      '<p style="text-align:center;font-size:1.6em;letter-spacing:.15em;margin:8px 0"><b>'+esc(code)+'</b></p>'+
+      '<p class="small muted" style="text-align:center">Vale 7 dias, uso único. Link para a pessoa abrir já com o código:</p>'+
+      '<p class="small" style="word-break:break-all;text-align:center">'+esc(link)+'</p>',
+      [{rotulo:"📋 Copiar convite",valor:"copiar"},
+       {rotulo:"Fechar",valor:false,classe:"btn-outline"}])
+      .then(async acao=>{
+        if(acao==="copiar"){
+          try{ await navigator.clipboard.writeText(texto);
+            toast("Convite copiado — é só colar e enviar. ✉️","success"); }
+          catch(e){ toast("Não consegui copiar automaticamente; anote o código "+code+".","error"); }
+        }
+      });
+  }catch(err){
+    toast(rpcAusente(err)?MSG_CONVITE_NAO_ATIVADO:
+      "Não consegui gerar o convite: "+err.message,"error");
+  }
+}
+async function pedidosAcessoUI(){
+  if(!supaLogado()||!supa.casaId){
+    toast("Entre com a conta da casa para ver os pedidos. 🏠","error"); return;
+  }
+  let pedidos;
+  try{
+    pedidos=await supaRest("/rest/v1/house_access_requests?select=id,display_name,email,created_at"+
+      "&status=eq.pending&house_id=eq."+encodeURIComponent(supa.casaId)+
+      "&order=created_at.asc")||[];
+  }catch(err){
+    toast(rpcAusente(err)||supaTabelaAusente(err)?MSG_PEDIDO_NAO_ATIVADO:
+      "Não consegui listar os pedidos: "+err.message,"error");
+    return;
+  }
+  if(!pedidos.length){
+    toast("Nenhum pedido de acesso aguardando. 📨","success"); return;
+  }
+  const html=pedidos.map((p,i)=>
+    '<div class="song-item"><div class="info"><b>'+esc(p.display_name||"Sem nome")+'</b>'+
+    '<br><small class="muted">'+esc(p.email||"")+'</small></div>'+
+    '<button type="button" class="btn-action" data-pedido-aprovar="'+i+'">✅ Aprovar</button>'+
+    '<button type="button" class="btn-action" data-pedido-recusar="'+i+'">🚫 Recusar</button></div>'
+  ).join("")+'<p class="small muted" id="pedidos-msg"></p>';
+  abrirModal("📨 Pedidos de acesso",html,[
+    {rotulo:"Fechar",valor:false,classe:"btn-outline"}]);
+  const decidir=async(i,aprovar)=>{
+    const p=pedidos[i], msg=$("pedidos-msg");
+    try{
+      const code=await supaRpc("decide_house_access_request",
+        { p_request_id:p.id, p_approve:aprovar });
+      msg.textContent=aprovar
+        ? "Aprovado! Convite "+code+" gerado — a pessoa pega o código consultando o pedido dela em “Já pedi acesso”."
+        : "Pedido recusado.";
+      toast(msg.textContent,"success");
+    }catch(err){
+      msg.textContent=rpcAusente(err)?MSG_PEDIDO_NAO_ATIVADO:
+        "Não consegui decidir: "+err.message;
+    }
+  };
+  document.querySelectorAll("[data-pedido-aprovar]").forEach(b=>
+    b.addEventListener("click",()=>decidir(parseInt(b.dataset.pedidoAprovar),true)));
+  document.querySelectorAll("[data-pedido-recusar]").forEach(b=>
+    b.addEventListener("click",()=>decidir(parseInt(b.dataset.pedidoRecusar),false)));
 }
 async function abrirContaCasa(){
   if(!supaLogado()){
@@ -4885,6 +5498,8 @@ async function abrirContaCasa(){
       '<input type="email" id="modal-casa-email" autocomplete="username" placeholder="seu@email.com"></div>'+
       campoSenhaHTML("modal-casa-senha","Senha","Sua senha do EMOHOUSE")+
       '<button type="button" class="btn-link" id="modal-casa-esqueci">Esqueci minha senha</button>'+
+      '<button type="button" class="btn-link" id="modal-casa-criar">Criar conta (com convite)</button>'+
+      '<button type="button" class="btn-link" id="modal-casa-pedir">Pedir convite / acesso à casa</button>'+
       '<p class="small muted sync-status">'+esc(textoStatusSync())+'</p>';
     const promessaLogin=abrirModal("🏠 Conta da casa (EMOHOUSE)",html,[
       {rotulo:"Entrar",valor:true},
@@ -4901,7 +5516,10 @@ async function abrirContaCasa(){
         toast("Se esse e-mail tiver conta na casa, o link para redefinir a senha já foi enviado. Confira a caixa de entrada e o spam. 📧","success");
       }catch(err){ toast("Não consegui enviar o e-mail: "+err.message,"error"); }
     });
+    $("modal-casa-criar").addEventListener("click",()=>{ fecharModal("criar"); abrirCriarConta("convite"); });
+    $("modal-casa-pedir").addEventListener("click",()=>{ fecharModal("pedir"); abrirCriarConta("pedido"); });
     const ok=await promessaLogin;
+    if(ok==="criar"||ok==="pedir") return;
     if(ok==="convidado"){
       toast("Jogando como convidado neste aparelho, sem sincronizar. Quando quiser, entre com a conta da casa. 🎧","success");
       return;
@@ -4935,6 +5553,8 @@ async function abrirContaCasa(){
   const acao=await abrirModal("🏠 Conta da casa",html,[
     {rotulo:"🔄 Sincronizar agora",valor:"sync"},
     {rotulo:"📤 Enviar pacotes deste aparelho",valor:"enviar",classe:"btn-outline"},
+    {rotulo:"✉️ Gerar convite da casa",valor:"convite",classe:"btn-outline"},
+    {rotulo:"📨 Pedidos de acesso",valor:"pedidos",classe:"btn-outline"},
     {rotulo:"🔄 Trocar de usuário",valor:"trocar",classe:"btn-outline"},
     {rotulo:"Sair da conta",valor:"sair",classe:"btn-outline"},
     {rotulo:"Fechar",valor:false,classe:"btn-outline"}]);
@@ -4958,6 +5578,10 @@ async function abrirContaCasa(){
       toast("Não consegui enviar: "+err.message,"error");
     }
     if(telaAtual==="screen-admin") renderizarBibliotecaPacotes();
+  } else if(acao==="convite"){
+    gerarConviteUI(); return;
+  } else if(acao==="pedidos"){
+    pedidosAcessoUI(); return;
   } else if(acao==="trocar"){
     await supaSair();
     abrirContaCasa();
@@ -4969,17 +5593,26 @@ async function abrirContaCasa(){
   atualizarStatusSync();
 }
 async function supaIniciar(){
-  atualizarStatusSync();
-  if(await supaTratarRecovery()) return;
+  atualizarStatusSync(); atualizarAcesso();
+  const conviteUrl=new URLSearchParams(location.search).get("convite");
+  if(conviteUrl){
+    salvarConvitePendente({code:conviteUrl.trim().toUpperCase()});
+    try{ history.replaceState(null,"",location.pathname); }catch(e){}
+  }
+  if(await supaTratarRecovery()){ atualizarAcesso(); return; }
   const temSessao=await supaGarantirSessao();
   if(temSessao&&supaLogado()){
-    atualizarStatusSync();
+    atualizarStatusSync(); atualizarAcesso();
     supaIniciarPolling();
-    supaSincronizar("abertura");
+    await supaSincronizar("abertura");
+    await aposLoginCasa();
+  }else if(conviteUrl&&!perfilAtual){
+    abrirCriarConta("convite");
   }
 }
 document.querySelectorAll(".btn-conta-casa").forEach(b=>
   b.addEventListener("click",abrirContaCasa));
+ligarAcesso();
 
 
 async function excluirPacoteCompartilhadoUI(id){
@@ -5017,8 +5650,11 @@ async function excluirPacoteCompartilhadoUI(id){
   }
 }
 
-/* ================= MULTIPLAYER (prévia local, sem servidor) =================
-   Camada de transporte abstraída: hoje ligada à simulação local abaixo.
+/* ================= MULTIPLAYER (salas locais; conexão real = parte 2) =================
+   Regra do Fábio (2026-12-19): SEM jogador de teste/bot — lobby e partida
+   só com pessoas de verdade; sozinho, estado de espera convidando a
+   compartilhar código/link. Vale também para a parte 2 (real).
+   Camada de transporte abstraída: hoje ligada ao transporte local abaixo.
    Amanhã, os mesmos métodos apontam para o Supabase (ver MULTIPLAYER.md):
    criarSala/entrarSala/sairSala/definirPronto/comecarPartida/responder/
    reagir/avancarRodada/revanche + eventos de estado recebidos.          */
@@ -5042,34 +5678,24 @@ function gerarCodigoSala(){
 }
 function linkDaSala(codigo){ return APP_URL+"?sala="+codigo; }
 function jogadorEu(){
-  return {id:"eu",nome:perfilAtual?perfilAtual.nome:"Você",
-          foto:perfilAtual?perfilAtual.avatar:"",bot:false,pronto:false,
+  return {id:"eu",nome:perfilAtual?nomeExibicao(perfilAtual):"Você",
+          foto:perfilAtual?fotoExibicao(perfilAtual):"",pronto:false,
           pontos:0,acertos:0,respondeu:false,acertouUltima:null,opcoes:[]};
-}
-function jogadoresExemplo(){
-  return [
-    {id:"bot1",nome:"Bruna (exemplo)",foto:"",bot:true,pronto:false,pontos:0,acertos:0,respondeu:false,acertouUltima:null,opcoes:[]},
-    {id:"bot2",nome:"Rafa (exemplo)",foto:"",bot:true,pronto:false,pontos:0,acertos:0,respondeu:false,acertouUltima:null,opcoes:[]}
-  ];
 }
 const TransporteLocal={
   criarSala(modo){
     mp.modo=modo; mp.codigo=gerarCodigoSala(); mp.souAnfitriao=true;
     mp.estado="lobby"; mp.rodada=0;
-    mp.jogadores=[jogadorEu(),...jogadoresExemplo()];
+    mp.jogadores=[jogadorEu()]; /* sem bot: só quem entrou de verdade */
     mp.visao=modo==="com-tv"?"tv":"host";
     abrirLobby();
-    mp.jogadores.filter(j=>j.bot).forEach((j,i)=>
-      mpTimer(()=>{ j.pronto=true; renderizarLobby(); },900+i*1100));
   },
   entrarSala(codigo){
     mp.modo="sem-tv"; mp.codigo=codigo; mp.souAnfitriao=false;
     mp.estado="lobby"; mp.rodada=0;
-    const anfitriao=jogadoresExemplo()[0]; anfitriao.pronto=true;
-    mp.jogadores=[anfitriao,jogadorEu(),jogadoresExemplo()[1]];
+    mp.jogadores=[jogadorEu()]; /* sem bot: anfitrião de verdade entra na parte 2 */
     mp.visao="phone";
     abrirLobby();
-    mpTimer(()=>{ mp.jogadores[2].pronto=true; renderizarLobby(); talvezComecarComoConvidado(); },1600);
   },
   definirPronto(pronto){
     const eu=mp.jogadores.find(j=>j.id==="eu");
@@ -5082,10 +5708,10 @@ const TransporteLocal={
   reagir(reacaoId){ mostrarReacao("eu",reacaoId); },
   avancarRodada(){ proximaRodadaMp(); },
   revanche(){
-    mp.jogadores.forEach(j=>{ j.pontos=0; j.acertos=0; j.pronto=j.bot; });
+    mp.jogadores.forEach(j=>{ j.pontos=0; j.acertos=0; j.pronto=false; });
     mp.estado="lobby"; mp.rodada=0;
     abrirLobby();
-    toast("Revanche! Todo mundo pronto de novo. 🔁","success");
+    toast("Revanche! Marquem “Estou pronto” de novo. 🔁","success");
   },
   sairSala(){
     mpLimparTimers(); audioMotor.parar();
@@ -5094,17 +5720,15 @@ const TransporteLocal={
   }
 };
 function talvezComecarComoConvidado(){
-  if(mp.souAnfitriao||mp.estado!=="lobby") return;
-  if(mp.jogadores.every(j=>j.pronto)){
-    toast("Anfitrião (exemplo) vai começar a partida… ▶");
-    mpTimer(()=>iniciarPartidaMp(),1400);
-  }
+  /* Sem bot e sem anfitrião fictício: quem entrou por código espera o
+     anfitrião de verdade começar (parte 2, multiplayer real). */
+  renderizarLobby();
 }
 function abrirLobby(){
   $("mp-lobby-title").textContent=mp.modo==="com-tv"?"📺 Sala com TV":"📱 Sala sem TV";
   $("mp-lobby-desc").innerHTML=mp.modo==="com-tv"
-    ? "Na TV de verdade, esta tela fica na tela grande: código e QR para entrar, música e placar por lá; cada um responde no celular. <b>Prévia local</b> com jogadores de exemplo."
-    : "Mande o código ou o link para a outra pessoa entrar. <b>Prévia local</b> com jogadores de exemplo.";
+    ? "Esta é a tela da TV: código e QR para entrar, música e placar por aqui; cada um responde no celular. Sem bot: só aparece quem entrou de verdade."
+    : "Você é o anfitrião: mande o código ou o link para a outra pessoa entrar como jogador. Sem bot: só aparece quem entrou de verdade.";
   $("mp-audio-note").textContent=mp.modo==="com-tv"
     ? "🔊 O áudio sai na TV — o celular de cada um é só alternativas e reações."
     : "🔊 O áudio sai no celular do anfitrião (quem criou a sala) — os outros celulares são só alternativas e reações.";
@@ -5207,6 +5831,8 @@ function renderizarLobby(){
     '<span class="name">'+esc(j.nome)+(j.id==="eu"?' <span class="muted small">(você)</span>':"")+"</span>"+
     '<span class="state'+(j.pronto?" ready":"")+'">'+(j.pronto?"✅ pronto":"⏳ aguardando")+"</span></div>"
   ).join("");
+  if(mp.jogadores.length<2)
+    $("mp-player-list").innerHTML+='<p class="small muted" style="text-align:center;margin:10px 0">⏳ Só você por aqui por enquanto. Compartilhe o <b>código</b> ou o <b>link</b> da sala para chamar alguém de verdade — sem jogador de teste, sem bot. Sendo honesto: a sala ainda não conecta aparelhos (isso entra na próxima parte), então quem abrir o link ainda não aparece aqui.</p>';
   const eu=mp.jogadores.find(j=>j.id==="eu");
   $("btn-mp-ready").textContent=eu&&eu.pronto?"↩️ Não estou pronto":"✅ Estou pronto";
 }
@@ -5253,13 +5879,10 @@ $("btn-mp-start").addEventListener("click",()=>{
 $("btn-mp-leave").addEventListener("click",()=>TransporteLocal.sairSala());
 $("btn-mp-quit").addEventListener("click",async()=>{
   const ok=await abrirModal("Sair da partida?",
-    "<p>Na prévia local, a partida de exemplo é encerrada.</p>",
+    "<p>Na prévia local, a partida é encerrada.</p>",
     [{rotulo:"Sair",valor:true,classe:"btn-danger"},{rotulo:"Continuar",valor:false,classe:"btn-outline"}]);
   if(ok) TransporteLocal.sairSala();
 });
-document.querySelectorAll("#mp-role-switch .chip").forEach(c=>c.addEventListener("click",()=>{
-  mp.visao=c.dataset.role; renderizarPartidaMp();
-}));
 function renderizarReacoes(){
   const bar=$("mp-reactions"); bar.innerHTML="";
   REACOES.forEach(r=>{
@@ -5284,7 +5907,7 @@ function mostrarReacao(jogadorId,reacaoId){
   const el=document.createElement("div");
   el.className="float-reaction";
   el.style.left=(8+Math.random()*78)+"vw";
-  el.innerHTML=reacao.emoji+'<span class="who">'+esc(jogador.nome.replace(" (exemplo)",""))+"</span>";
+  el.innerHTML=reacao.emoji+'<span class="who">'+esc(jogador.nome)+"</span>";
   $("floating-reactions").appendChild(el);
   setTimeout(()=>el.remove(),2500);
 }
@@ -5310,7 +5933,7 @@ function contagemMp(){
   const desenhar=()=>{
     $("mp-stage").innerHTML='<div class="tv-stage"><p class="muted">Preparem-se…</p>'+
       '<div style="font-size:84px;font-weight:800;color:var(--primary)">'+n+"</div>"+
-      '<p class="small muted">Sala '+esc(mp.codigo)+' · <span class="preview-badge">prévia local</span></p></div>';
+      '<p class="small muted">Sala '+esc(mp.codigo)+'</p></div>';
     atualizarVisaoMp();
   };
   desenhar();
@@ -5322,8 +5945,9 @@ function contagemMp(){
   mp.timers.push(iv);
 }
 function atualizarVisaoMp(){
-  document.querySelectorAll("#mp-role-switch .chip").forEach(c=>
-    c.classList.toggle("selected",c.dataset.role===mp.visao));
+  /* Papel = modalidade + forma de entrada (regra do Fábio): quem cria é
+     anfitrião (sem TV) ou a tela da TV (com TV); quem entra pelo código
+     no celular é jogador. Sem seletor "ver como", sem trocar na mão. */
   $("app-container").classList.toggle("wide",mp.visao==="tv");
   $("mp-game-title").textContent=mp.estado==="podio"?"🏆 Resultado":
     "Música "+Math.min(mp.rodada+1,mp.playlist.length)+" de "+mp.playlist.length;
@@ -5361,21 +5985,12 @@ function rodadaMp(){
     else proximaRodadaMp();
   };
   /* Loading até o áudio começar de verdade; só então andam o cronômetro
-     da rodada, os jogadores de exemplo e o prazo do reveal. */
+     da rodada e o prazo do reveal. */
   audioMotor.aoPreparando=()=>{ mp.preparando=true; renderizarPartidaMp(); };
   audioMotor.aoComecar=()=>{
     mp.preparando=false;
     mp.inicioRodada=performance.now();
     renderizarPartidaMp();
-    mp.jogadores.filter(j=>j.bot).forEach(j=>{
-      mpTimer(()=>{
-        const acertou=Math.random()<0.65;
-        const indice=acertou?j.opcoes.indexOf(certa)
-          :j.opcoes.findIndex(op=>op!==certa);
-        registrarRespostaMp(j.id,mp.opcoes.mode==="digitar"
-          ?(acertou?(formato==="artista"?m.artista:m.titulo):"Não sei"):indice);
-      },2500+Math.random()*5500);
-    });
     mpTimer(()=>revealMp(),(mp.opcoes.duration+8)*1000);
   };
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
@@ -5411,11 +6026,6 @@ function revealMp(){
     }
   });
   renderizarPartidaMp();
-  // reações de exemplo no reveal
-  mp.jogadores.filter(j=>j.bot).forEach((j,i)=>{
-    if(Math.random()<0.7)
-      mpTimer(()=>mostrarReacao(j.id,j.acertouUltima?"feliz":"triste"),600+i*700);
-  });
   // avanço simultâneo para todos depois do tempo da sala
   let restante=mp.opcoes.revealTime;
   const iv=setInterval(()=>{
@@ -5446,7 +6056,7 @@ function textoShareMp(){
   let texto="👥 "+APP_NAME+" — sala "+mp.codigo+"\n";
   ranking.forEach((j,i)=>{
     texto+=["🥇","🥈","🥉"][i]||(i+1)+"º";
-    texto+=" "+j.nome.replace(" (exemplo)","")+" — "+j.pontos+" pts ("+j.acertos+" acertos)\n";
+    texto+=" "+j.nome+" — "+j.pontos+" pts ("+j.acertos+" acertos)\n";
   });
   texto+="\nJogue também: "+APP_URL;
   return texto;
@@ -5468,11 +6078,11 @@ function renderizarPartidaMp(){
     const alturas=[150,105,75], medalhas=["🥇","🥈","🥉"];
     const ordem=[ranking[1],ranking[0],ranking[2]].filter(Boolean);
     stage.innerHTML='<div class="tv-stage"><img class="logo-img" src="Logo_SongGuess.png" alt="" style="width:84px;height:84px">'+
-      "<h1>"+esc(ranking[0].nome.replace(" (exemplo)",""))+" venceu! 🎉</h1>"+
+      "<h1>"+esc(ranking[0].nome)+" venceu! 🎉</h1>"+
       '<div class="podium">'+ordem.map(j=>{
         const pos=ranking.indexOf(j);
         return '<div class="podium-step">'+avatarHTML(j.nome,j.foto,54)+
-          "<span>"+esc(j.nome.replace(" (exemplo)",""))+"</span>"+
+          "<span>"+esc(j.nome)+"</span>"+
           '<span class="muted small">'+j.pontos+" pts</span>"+
           '<div class="podium-bar" style="height:'+alturas[pos]+'px">'+medalhas[pos]+"</div></div>";
       }).join("")+"</div>"+placarHTML()+
@@ -5496,7 +6106,7 @@ function renderizarPartidaMp(){
       "<h1>"+(reveal?"🎉 Reveal!":mp.preparando?"🎧 Preparando…":"🎵 Que música é essa?")+"</h1>"+capa+loadingMp+era+
       '<div class="tv-players">'+mp.jogadores.map(j=>
         '<div class="tv-player'+(reveal?(j.acertouUltima?" right":" wrongp"):(j.respondeu?" answered":""))+'">'+
-        avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome.replace(" (exemplo)",""))+"</span>"+
+        avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome)+"</span>"+
         '<span class="small muted">'+(reveal?(j.acertouUltima?"✅ acertou":"❌ errou")
           :(j.respondeu?"✔ respondeu":"⏳ pensando"))+"</span>"+
         '<span class="score" style="color:var(--primary);font-weight:800">'+j.pontos+" pts</span></div>"
@@ -5506,6 +6116,9 @@ function renderizarPartidaMp(){
       '<p class="small muted">Sala '+esc(mp.codigo)+" · entre pelo link ou QR no lobby</p></div>";
     const btnReplayTv=$("mp-btn-replay");
     if(btnReplayTv) btnReplayTv.onclick=tocarDeNovoMp;
+    const btnTocarTv=$("mp-loading-tocar"), btnPularTv=$("mp-loading-pular");
+    if(btnTocarTv) btnTocarTv.onclick=()=>audioMotor.tentarDeNovo(true);
+    if(btnPularTv) btnPularTv.onclick=()=>{ audioMotor.parar(); proximaRodadaMp(); };
     return;
   }
   // celular do jogador / anfitrião sem TV
@@ -5545,6 +6158,9 @@ function renderizarPartidaMp(){
   stage.innerHTML=corpo;
   const btnReplayHost=$("mp-btn-replay");
   if(btnReplayHost) btnReplayHost.onclick=tocarDeNovoMp;
+  const btnTocarMp=$("mp-loading-tocar"), btnPularMp=$("mp-loading-pular");
+  if(btnTocarMp) btnTocarMp.onclick=()=>audioMotor.tentarDeNovo(true);
+  if(btnPularMp) btnPularMp.onclick=()=>{ audioMotor.parar(); proximaRodadaMp(); };
   if(!reveal&&!eu.respondeu){
     if(mp.opcoes.mode==="digitar"){
       const enviar=()=>TransporteLocal.responder($("mp-input-answer").value);

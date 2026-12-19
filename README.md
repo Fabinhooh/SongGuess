@@ -1,12 +1,21 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.6, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.6.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
 Repositório: `Fabinhooh/SongGuess`
 
 Perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta para jogar: sem login, você joga como **convidado**, só neste aparelho. Desde a **2.4 (Supabase parte 1)**, quem entra com a **conta da casa (mesmo e-mail/senha do EMOHOUSE)** sincroniza a biblioteca de pacotes com a casa — se um importa, aparece para o outro. Ativação passo a passo em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md); desenho completo em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Multiplayer real entre aparelhos é a parte 2 e a TV participando é a parte 3.
+
+## Entrar: conta da casa ou convidado (2.6.1)
+
+A tela inicial mostra as duas opções **lado a lado**:
+
+- **🏠 Com conta da casa** — mesmo e-mail e senha do **EMOHOUSE** (com olhinho para mostrar a senha e "Esqueci minha senha"). Entra **direto, sem colocar nome nem criar perfil**: nome e foto vêm da conta da casa, e a biblioteca de músicas é compartilhada. Em Configurações → Perfil dá para trocar para **apelido e foto só do jogo** (a conta da casa não muda). "Trocar de usuário" e "Sair da conta" ficam no cartão da conta.
+- **🎧 Sem login (convidado)** — joga só neste aparelho, sem sincronizar. O perfil local com nome e foto é **só para quem entra sem login**.
+
+Sem conta ainda? **"Criar conta (com convite)"** usa o mesmo convite do EMOHOUSE (código de uso único, vale 7 dias): quem é da casa gera em Configurações → Perfil → **"Gerar convite"** e manda o código ou o link (`?convite=CODIGO`). Sem convite, **"Pedir convite / acesso à casa"** envia um pedido que alguém da casa aprova; guarde o código de acompanhamento para consultar em "Já pedi acesso" e pegar seu convite. Se o servidor ainda não tiver os SQLs de convites/solicitações do EMOHOUSE, a tela avisa com o passo exato — ver [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md).
 
 ## Como jogar
 
@@ -90,7 +99,7 @@ Arquivos antigos, sem `preview_url`/`mp3_url`, continuam importando igual — e 
 
 ## Multiplayer (prévia local)
 
-A tela de multiplayer já existe no cliente como **prévia local, sem servidor**: dá para ver o fluxo da sala, dos jogadores e das rodadas com jogadores de exemplo, marcados como prévia. Ainda não há partidas reais entre aparelhos diferentes — isso depende da camada de servidor descrita em [`MULTIPLAYER.md`](MULTIPLAYER.md).
+A tela de multiplayer já existe no cliente, ainda sem servidor: dá para ver o fluxo da sala e das rodadas só com quem entrou de verdade naquele aparelho — **sem jogador de teste, sem bot** (regra do Fábio, vale também para o multiplayer real da parte 2): sozinho no lobby, o jogo mostra o estado de espera convidando a compartilhar o código/link, sem fingir companhia, e diz com honestidade que a sala ainda não conecta aparelhos. **Papel = modalidade + forma de entrada** (sem seletor "ver como TV/celular/anfitrião", removido a pedido do Fábio): quem cria a sala é anfitrião, quem entra pelo código/link no celular é jogador, e a tela da TV é a modalidade com TV (parte 3). Ainda não há partidas reais entre aparelhos diferentes — isso depende da camada de servidor descrita em [`MULTIPLAYER.md`](MULTIPLAYER.md).
 
 O desenho previsto: uma TV como tela de exibição/anfitriã visual e o celular de cada jogador como controle; sem TV, o anfitrião também joga e a música toca no celular dele.
 
@@ -261,3 +270,9 @@ Já a **demora para começar** é o player do YouTube carregando e buscando o v�
 - **YouTube sempre testado** antes da partida (importação, Admin e "Testar biblioteca"): ✅ toca incorporado · ⚠️ bloqueado · ❔ não testado. Vídeo bloqueado pode ficar na biblioteca.
 - **Reservas que você liga/desliga** em Configurações → Jogo (ligadas por padrão): **prévia oficial Apple/Deezer** (~30s, busca automática por título+artista e cache na música) e **MP3 direto** (`mp3_url`). Ordem: YouTube → prévia → MP3, com loading e cronômetro parado até alguma fonte começar; só pula a música se todas falharem.
 - Campos novos opcionais `preview_url`/`mp3_url` no JSON e no CSV, compatível com arquivos antigos. Detalhes em "Fontes de áudio".
+
+### Acesso lado a lado, sem bot e correção do loading (2.6.1)
+
+- **Tela de acesso** com as duas opções lado a lado (conta da casa × convidado), logado entrando direto com nome/foto da conta, apelido/foto só do jogo nas Configurações, criar conta com convite, pedir acesso e gerar convite — mesmo mecanismo do EMOHOUSE (ver "Entrar" acima).
+- **Multiplayer sem jogador de teste/bot** e **sem seletor "ver como"**: papel vem da modalidade e da forma de entrada; sozinho, lobby em espera honesta.
+- **Correção do loading preso** (relato no aparelho: músicas que tocavam ficavam em "Preparando a música…" e pulavam aos 15s): a causa provável era o `cueVideoById` assíncrono seguido de `seekTo`+`playVideo` imediatos, que o player descartava — o estado "playing" nunca vinha. Agora o trecho carrega com `loadVideoById` direto do ponto inicial, uma **vigia** detecta o tempo avançando mesmo se o evento se perder, empurrões de play aos 4s/9s tentam recuperar, e o loading tem botões **▶️ Tocar** e **⏭️ Pular** sempre à mão. Timeout de 15s só para vídeo realmente bloqueado/quebrado (aí entra a reserva ou pula sem contar erro). Diagnóstico discreto do último evento do player fica no Admin → Músicas.
