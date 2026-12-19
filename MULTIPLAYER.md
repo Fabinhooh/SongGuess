@@ -6,7 +6,7 @@ Este documento descreve o desenho do multiplayer do SongGuess: o que já funcion
 
 ## Papéis
 
-- **TV (tela de exibição / anfitriã visual)** — mostra a sala, o código/QR para entrar, a contagem, a capa borrada, o reveal da música, o placar parcial e o pódio. A música toca na TV. A TV não responde: ela é o palco.
+- **TV (tela de exibição / anfitriã visual)** — mostra a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música toca na TV. A TV não responde: ela é o palco.
 - **Celular do jogador (controle)** — cada jogador entra pelo celular, marca que está pronto, responde às alternativas, reage e acompanha o próprio placar. A música não precisa tocar no celular do jogador.
 - **Sem TV** — o anfitrião também joga: ele cria a sala, a música toca no celular dele e ele responde como os outros jogadores, acumulando o papel de anfitrião (configurar a partida, avançar rodadas) com o de jogador.
 
@@ -26,9 +26,9 @@ lobby → contagem → tocando → respondendo → reveal → placar parcial →
 
 1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações (quantidade de rodadas, duração do trecho, filtro de músicas, tempos de reveal/placar).
 2. **Contagem** — contagem regressiva curta e sincronizada antes da rodada começar.
-3. **Tocando** — o trecho da música toca (na TV, ou no celular do anfitrião sem TV), com a capa borrada na tela de exibição.
+3. **Tocando** — o trecho da música toca (na TV, ou no celular do anfitrião sem TV), com a capa no modo escolhido (visível, borrada que revela, borrada sempre ou sem capa) na tela de exibição.
 4. **Respondendo** — as alternativas aparecem nos celulares e cada jogador responde dentro do tempo da rodada.
-5. **Reveal** — a música certa é revelada (título, artista, capa sem borrão) e quem acertou é destacado.
+5. **Reveal** — a música certa é revelada (título e artista; a capa desborra ou não, conforme o modo da capa) e quem acertou é destacado.
 6. **Placar parcial** — ranking atualizado da partida até aqui.
 7. **Próxima rodada** — volta para a contagem, até acabarem as rodadas.
 8. **Pódio** — resultado final, com os três primeiros em destaque.

@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.0, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -23,7 +23,7 @@ Há dois modos de resposta:
 
 Recursos da partida:
 
-- **Capa borrada** — a imagem da capa aparece desfocada como dica visual e vai revelando.
+- **Modo da capa** — escolha nas configurações: capa visível; borrada que revela ao responder (padrão); borrada sempre, até no reveal; ou sem capa. Nos modos borrados dá para ajustar a intensidade do borrão. Os presets já vêm com um modo: Fácil = visível, Normal = borrada que revela, Hardcore = sem capa.
 - **Pontuação opcional** — pode jogar com pontos (acertos mais rápidos valem mais) ou só por diversão, sem placar.
 - **Presets de dificuldade** — conjuntos prontos de duração do trecho, tempo para responder e dicas, do mais fácil ao mais difícil; tudo continua ajustável manualmente depois de escolher um preset.
 - No fim, uma tela de resultados mostra os acertos, erros e o placar, com opção de copiar o resultado para compartilhar.
@@ -60,7 +60,7 @@ Todos os campos são opcionais, **exceto `titulo`, `artista` e `audio_url`** (o 
 | `provedor` | texto | `"youtube"` ou `"mp3"`. Se faltar, o jogo tenta deduzir pelo link. |
 | `audio_url` | texto | **Obrigatório.** Para YouTube: o ID do vídeo **ou** o link completo do YouTube (o jogo extrai o ID). Para MP3: a URL direta do arquivo de áudio. |
 | `inicio_segundos` | número | Segundo em que o trecho começa a tocar (ex.: `42`). Padrão: `0`. |
-| `imagem_capa` | texto | URL da imagem da capa (usada borrada como dica). |
+| `imagem_capa` | texto | URL da imagem da capa (exibida conforme o modo da capa escolhido). |
 | `opcoes_erradas` | array de 3 textos | Alternativas erradas no formato `"Título - Artista"`. Se faltar, o jogo gera as opções erradas a partir do próprio banco. |
 
 ### JSON
