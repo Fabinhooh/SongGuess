@@ -191,7 +191,8 @@ select:disabled{opacity:.45;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.ondas span,.loading-overlay img,.loading-card img{animation:none}}
 .options-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
 .option-btn{background:var(--surface);color:var(--text);border:1.5px solid var(--border);padding:15px 16px;border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s;font-size:15.5px;text-align:left;font-family:inherit;display:flex;align-items:center;gap:10px;width:100%}
-.option-btn:hover:not(:disabled){border-color:var(--primary)}
+@media(hover:hover) and (pointer:fine){.option-btn:hover:not(:disabled){border-color:var(--primary)}}
+.option-btn:focus:not(:focus-visible){outline:none}
 .option-btn .key{font-size:11px;font-weight:800;border:1.5px solid var(--border);border-radius:6px;padding:2px 7px;color:var(--muted);flex:none}
 .option-btn .mark{margin-left:auto;font-weight:800;flex:none}
 .option-btn.correct-choice{background:var(--correct)!important;border-color:transparent!important;color:#fff!important;font-weight:700}
@@ -975,9 +976,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v3.0 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v3.0.1 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.0";
+const APP_VERSION = "3.0.1";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -3212,7 +3213,16 @@ function iniciarPartida(filtradas, filtroLabel){
   mudarTela("screen-game");
   carregarRodada();
 }
+function limparFocoJogo(){
+  /* Bug da Bruna (3.0.1): foco/hover grudado do toque vazava para a
+     rodada seguinte como contorno verde numa alternativa qualquer.
+     Rodada nova nasce sem nada focado; foco visível só navegando
+     por teclado/controle (:focus-visible). */
+  const el=document.activeElement;
+  if(el&&el!==document.body&&typeof el.blur==="function") el.blur();
+}
 function carregarRodada(){
+  limparFocoJogo();
   const m=partida.playlist[partida.rodada];
   partida.respondeu=false; partida.replaysUsados=0; partida.primeiraOuvidaEm=0; partida.pausada=false;
   clearTimeout(partida.timerAvanco); clearInterval(partida.contagemAvanco);
@@ -3474,7 +3484,7 @@ function finalizarRodada(acertou, indiceEscolhido){
     partida.timerAvanco=setTimeout(avancarRodada,auto*1000);
   }
   $("btn-veto-reveal").textContent=musicaVetada(m)?"↩️ Desvetar esta música":"🚫 Não quero esta música";
-  $("btn-next").focus({preventScroll:true});
+  limparFocoJogo();
 }
 function avancarRodada(){
   if(!partida) return;
@@ -7208,7 +7218,7 @@ function renderizarPartidaMp(){
         const b=document.createElement("button");
         b.className="option-btn";
         b.innerHTML='<span class="key">'+(i+1)+'</span><span>'+esc(op)+"</span>";
-        b.onclick=()=>TransporteReal.responder(op);
+        b.onclick=()=>{ b.blur(); TransporteReal.responder(op); };
         area.appendChild(b);
       });
     }
