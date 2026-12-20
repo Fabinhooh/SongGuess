@@ -1160,7 +1160,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.3.2";
+const APP_VERSION = "3.3.3";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -6619,6 +6619,8 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   respondiRodada:-1, minhaResposta:null, revealAgendado:false,
   autoAssinaturaCancelada:"", autoContagemAte:0,
   souTv:false, tvId:null, tvLiberada:false, audioNaTv:false,
+  semTvExplicito:false, semTvExplicitoTvId:null,
+  destinoAudioSincronizado:false, ultimoBloqueioAudioHost:null,
   tvAudioLiberadoLocal:false, tvTocandoChave:"", tvEventoVisto:"",
   tvCaiuAvisado:false, tvModalAberto:false, tvReconhecida:false,
   prazoRespostaAte:0, replayAte:0 };
@@ -6707,13 +6709,75 @@ function linhaTv(){
   return tvs.sort((a,b)=>String(b.entrouEm||"").localeCompare(String(a.entrouEm||"")))[0];
 }
 function comTv(){ return mp.modo==="com-tv"; }
+function telaDaSala(){ return linhaTv(); }
+function telaDaSalaLiberada(){
+  const tv=linhaTv();
+  return !!(tv&&tv.pronto);
+}
 function audioNaTvAtivo(){
-  /* v3.3: destino do áudio é decisão da sala (modalidade Com TV +
-     audioNaTv), NÃO depende de a linha da TV aparecer na leitura do
-     momento. Antes, uma leitura sem a linha da TV fazia o anfitrião
-     tocar em paralelo. Só volta para o anfitrião com a escolha
-     explícita "continuar/comecar sem TV" (audioNaTv=false). */
-  return comTv()&&mp.audioNaTv;
+  /* v3.3.3 (regra do Fábio): se existe uma tela da sala marcada
+     (TV ou qualquer aparelho/usuário que entrou como tela), o som
+     sai SOMENTE nela — o anfitrião nunca toca por ser anfitrião.
+     A presença da tela na sala manda no destino, mesmo se o estado
+     local do anfitrião estiver divergido (reconexão, sala criada
+     sem TV e tela entrando depois, leitura atrasada). Modalidade
+     Com TV escolhida também reserva o som para a tela antes de ela
+     entrar. A única exceção é a escolha EXPLÍCITA de começar/
+     continuar sem TV (semTvExplicito), feita num modal — nunca um
+     fallback silencioso. */
+  if(mp.semTvExplicito) return false;
+  return (comTv()&&mp.audioNaTv)||!!telaDaSala()||(mp.souTv&&mp.audioNaTv);
+}
+function mpRegistrarBloqueioAudioHost(motivo){
+  const tv=linhaTv();
+  mp.ultimoBloqueioAudioHost={ motivo, em:Date.now(), modo:mp.modo,
+    audioNaTv:mp.audioNaTv, tvId:tv?tv.id:null,
+    tvLiberada:!!(tv&&tv.pronto) };
+  try{ console.info("[SongGuess] áudio local do anfitrião bloqueado ("+
+    motivo+"): som somente na tela da sala."); }catch(e){}
+}
+function mpAnfitriaoPodeTocarLocal(motivo){
+  /* Trava dura ÚNICA na porta de entrada do áudio local do
+     anfitrião: rodada, replay, reveal, loading, autoplay e fonte
+     reserva passam por aqui. Com tela da sala, para qualquer som
+     local e devolve false. */
+  if(!mp.souAnfitriao) return false;
+  if(!audioNaTvAtivo()) return true;
+  audioMotor.parar();
+  mpRegistrarBloqueioAudioHost(motivo||"audio-local");
+  return false;
+}
+function mpSincronizarDestinoAudio(origem){
+  /* A tela presente corrige o estado do anfitrião na hora: promove
+     a sala para Com TV, reserva o som para a tela e para qualquer
+     áudio local que estivesse tocando (corrida/leitura atrasada).
+     Escolha explícita sem TV só cai se OUTRA tela entrar liberada
+     ou a mesma tela liberar o som de novo (pronto volta a subir). */
+  if(!mp.souAnfitriao) return false;
+  const tv=linhaTv();
+  if(!tv) return false;
+  const tvLiberada=!!tv.pronto;
+  if(mp.semTvExplicito){
+    const outraTelaLiberada=tvLiberada&&tv.id!==mp.semTvExplicitoTvId;
+    const religou=tvLiberada&&!mp.tvLiberada;
+    if(!outraTelaLiberada&&!religou){
+      mp.tvId=tv.id; mp.tvLiberada=tvLiberada;
+      return false;
+    }
+    mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
+  }
+  const mudou=mp.modo!=="com-tv"||!mp.audioNaTv||
+    mp.tvId!==tv.id||mp.tvLiberada!==tvLiberada;
+  mp.modo="com-tv"; mp.audioNaTv=true;
+  mp.tvId=tv.id; mp.tvLiberada=tvLiberada;
+  if(tvLiberada) mp.tvCaiuAvisado=false;
+  audioMotor.parar();
+  if(mudou){
+    mpRegistrarBloqueioAudioHost(origem||"tela-da-sala");
+    salvarSalaLocal();
+    mpHostEscreverEstado();
+  }
+  return true;
 }
 function linkDaTv(codigo){ return APP_URL+"?sala="+codigo+"&tv=1"; }
 /* Papel do aparelho (desenho do Fábio, 2026-12-19): "tela da sala" é um
@@ -6786,6 +6850,7 @@ function salvarSalaLocal(){
     codigo:mp.codigo, meuToken:mp.meuToken,
     anfitriaoToken:mp.anfitriaoToken||"", euId:mp.euId,
     souAnfitriao:mp.souAnfitriao, souTv:mp.souTv, modo:mp.modo,
+    audioNaTv:mp.audioNaTv, semTvExplicito:mp.semTvExplicito,
     em:Date.now() })); }catch(e){}
 }
 function limparSalaLocal(){ try{ localStorage.removeItem(LS_SALA_ATUAL); }catch(e){} }
@@ -6796,13 +6861,16 @@ function nomeFotoParaSala(){
 function estadoInicialSala(){
   return { fase:"lobby", opcoes:mp.opcoes, rodada:0, totalRodadas:0,
            rodadaDados:null, placar:{}, modalidade:mp.modo,
-           audioNaTv:comTv(), tvId:null, tvLiberada:false };
+           audioNaTv:comTv(), semTvExplicito:false,
+           tvId:null, tvLiberada:false };
 }
 const TransporteReal={
   async criarSala(modo){
     if(mp.ocupado) return; mp.ocupado=true;
     mp.modo=modo==="com-tv"?"com-tv":"sem-tv";
     mp.souTv=false; mp.audioNaTv=comTv(); mp.tvId=null; mp.tvLiberada=false;
+    mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
+    mp.destinoAudioSincronizado=true;
     mp.tvCaiuAvisado=false;
     const {nome,foto}=nomeFotoParaSala();
     mp.meuToken=tokenAleatorio(); mp.anfitriaoToken=tokenAleatorio();
@@ -6854,6 +6922,8 @@ const TransporteReal={
       mp.codigo=codigo; mp.euId=r.jogador_id; mp.souTv=false;
       mp.modo=(r.estado&&r.estado.modalidade)==="com-tv"?"com-tv":"sem-tv";
       mp.audioNaTv=!!(r.estado&&r.estado.audioNaTv);
+      mp.semTvExplicito=!!(r.estado&&r.estado.semTvExplicito);
+      mp.destinoAudioSincronizado=false;
       mp.souAnfitriao=!!r.eh_anfitriao&&!!mp.anfitriaoToken;
       salvarSalaLocal();
       abrirLobby();
@@ -6878,11 +6948,9 @@ const TransporteReal={
       const r=await mpRpc("songguess_sala_entrar",{
         p_codigo:codigo, p_jogador_token:mp.meuToken,
         p_nome:"📺 TV", p_foto:"tv" });
-      if(r.estado&&r.estado.modalidade&&r.estado.modalidade!=="com-tv"){
-        try{ await mpRpc("songguess_sala_sair",{ p_codigo:codigo,
-          p_jogador_token:mp.meuToken, p_anfitriao_token:null }); }catch(e){}
-        throw new Error("sala_sem_tv");
-      }
+      /* v3.3.3: tela pode entrar mesmo em sala criada sem TV — ao
+         se marcar como tela, ela vira o destino do som e o
+         anfitrião promove a sala para Com TV ao vê-la. */
       if(r.estado&&r.estado.tvId&&r.estado.tvId!==r.jogador_id){
         const assumir=await abrirModal("📺 Já existe uma tela nesta sala",
           "<p>Outra tela já está cuidando do som e do placar. Quer <b>assumir como tela</b> neste aparelho? A outra tela sai do papel (os jogadores continuam).</p>",
@@ -6898,6 +6966,7 @@ const TransporteReal={
       mp.codigo=codigo; mp.euId=r.jogador_id; mp.souTv=true;
       mp.souAnfitriao=false;
       mp.modo="com-tv"; mp.audioNaTv=true;
+      mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
       mp.tvAudioLiberadoLocal=false; mp.tvTocandoChave=""; mp.tvReconhecida=false;
       document.body.classList.add("tv-mode");
       salvarSalaLocal();
@@ -6967,6 +7036,8 @@ const TransporteReal={
     mpPararPolling(); mpLimparTimers(); audioMotor.parar();
     mp.codigo=""; mp.jogadores=[]; mp.estado="lobby"; mp.euId=null;
     mp.souAnfitriao=false; mp.anfitriaoToken=""; mp.souTv=false;
+    mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
+    mp.destinoAudioSincronizado=false;
     mp.tvAudioLiberadoLocal=false; limparSalaLocal();
     document.body.classList.remove("tv-mode");
     $("app-container").classList.remove("wide");
@@ -7063,12 +7134,27 @@ function mpAplicarLeitura(dados){
     mp.jogadoresConhecidos.add(j.id);
   });
   if(mp.souAnfitriao){
-    /* Anfitrião manda no estado; a leitura só traz jogadores/respostas. */
+    /* Anfitrião manda no estado; a leitura só traz jogadores/respostas.
+       Primeira leitura após reconectar: recupera o destino do áudio
+       do estado da sala (antes ele se perdia e o anfitrião tocava). */
+    if(!mp.destinoAudioSincronizado){
+      if(estado.modalidade) mp.modo=estado.modalidade;
+      mp.audioNaTv=!!estado.audioNaTv;
+      mp.semTvExplicito=!!estado.semTvExplicito;
+      mp.destinoAudioSincronizado=true;
+    }
+    const tvAntesId=mp.tvId, tvAntesLiberada=mp.tvLiberada;
+    const sincronizou=mpSincronizarDestinoAudio("leitura-da-sala");
     const tv=linhaTv();
-    const tvMudou=(tv?tv.id:null)!==mp.tvId||!!(tv&&tv.pronto)!==mp.tvLiberada;
-    mp.tvId=tv?tv.id:null; mp.tvLiberada=!!(tv&&tv.pronto);
-    if(comTv()&&tvMudou) mpHostEscreverEstado();
-    if(comTv()) mpHostChecarTv(dados);
+    if(!sincronizou){
+      mp.tvId=tv?tv.id:null; mp.tvLiberada=!!(tv&&tv.pronto);
+      const tvMudou=(tv?tv.id:null)!==tvAntesId||
+        !!(tv&&tv.pronto)!==tvAntesLiberada;
+      if(comTv()&&tvMudou) mpHostEscreverEstado();
+    }
+    /* Tela presente = anfitrião mudo, imediatamente. */
+    if(audioNaTvAtivo()) audioMotor.parar();
+    if(comTv()||tv) mpHostChecarTv(dados);
     if(telaAtual==="screen-mp-lobby") renderizarLobby();
     if(mp.estado==="lobby"||mp.estado==="contagem-inicio")
       mpHostChecarContagemAutomatica();
@@ -7087,8 +7173,12 @@ function mpAplicarLeitura(dados){
     toast("Outra tela assumiu esta sala. 📺 Para voltar a ser a tela, entre de novo pelo código.","error");
     return;
   }
-  if(estado.modalidade) mp.modo=estado.modalidade;
-  mp.audioNaTv=!!estado.audioNaTv;
+  mp.semTvExplicito=!!estado.semTvExplicito;
+  if(mp.souTv){ mp.modo="com-tv"; mp.audioNaTv=!mp.semTvExplicito; }
+  else{
+    if(estado.modalidade) mp.modo=estado.modalidade;
+    mp.audioNaTv=!!estado.audioNaTv;
+  }
   mp.tvId=estado.tvId||null; mp.tvLiberada=!!estado.tvLiberada;
   mp.opcoes=normalizarOpcoesMp(estado.opcoes||{});
   mp.rodada=estado.rodada||0;
@@ -7146,7 +7236,7 @@ function mpAplicarLeitura(dados){
   }
 }
 function notaOndeSaiAudio(){
-  return audioNaTvAtivo()||(comTv()&&mp.audioNaTv)
+  return audioNaTvAtivo()
     ? "🔊 o áudio sai na TV — os celulares são só alternativas e reações"
     : "🔊 o áudio sai no celular do anfitrião — os outros celulares são só alternativas e reações";
 }
@@ -7449,13 +7539,14 @@ function rotuloReplayMp(){
   return "🔁 Tocar de novo ("+restam+(restam===1?" restante":" restantes")+")";
 }
 function replayDisponivelMp(){
-  const quemToca=mp.souTv||(mp.souAnfitriao&&!audioNaTvAtivo());
+  const quemToca=(mp.souTv&&audioNaTvAtivo())||
+    (mp.souAnfitriao&&!audioNaTvAtivo());
   return quemToca&&mp.estado==="tocando"&&!mp.replayPreparando&&
          mp.replaysUsados<mp.opcoes.replays;
 }
 function tocarDeNovoMp(){
   if(!replayDisponivelMp()) return;
-  if(mp.souAnfitriao&&audioNaTvAtivo()) return; /* replay é na TV */
+  if(mp.souAnfitriao&&!mpAnfitriaoPodeTocarLocal("replay")) return;
   /* Repete o trecho do início. Sem limite de tempo, nada encerra a
      rodada; com limite ligado, o replay empurra o prazo para depois
      dele (nunca é cortado no meio). */
@@ -7552,7 +7643,7 @@ function renderizarLobby(){
   const exigir=mp.opcoes.exigirPronto!==false;
   const reais=jogadoresReais();
   const tv=linhaTv();
-  if(comTv()&&!mp.souTv){
+  if((comTv()||linhaTv())&&!mp.souTv){
     $("mp-tv-box").style.display="block";
     $("mp-tv-link").textContent=linkDaTv(mp.codigo);
     $("mp-tv-status").textContent=!tv
@@ -7666,7 +7757,9 @@ $("btn-mp-start").addEventListener("click",async()=>{
   if(!lista.length){ toast("Não há músicas nesse filtro.","error"); return; }
   lerOpcoesLobby();
   $("mp-opt-duration").value=mp.opcoes.duration;
-  if(comTv()&&mp.audioNaTv&&!(linhaTv()&&linhaTv().pronto)){
+  mpSincronizarDestinoAudio("inicio-da-partida");
+  if((comTv()||linhaTv())&&!mp.semTvExplicito&&
+     !(linhaTv()&&linhaTv().pronto)){
     const ok=await abrirModal("📺 A TV ainda não está pronta",
       "<p>"+
       (!linhaTv()
@@ -7676,7 +7769,8 @@ $("btn-mp-start").addEventListener("click",async()=>{
       [{rotulo:"Esperar a TV",valor:false,classe:"btn"},
        {rotulo:"Começar sem TV",valor:true,classe:"btn-outline"}]);
     if(!ok) return;
-    mp.audioNaTv=false;
+    mp.audioNaTv=false; mp.semTvExplicito=true;
+    mp.semTvExplicitoTvId=linhaTv()?linhaTv().id:null;
     toast("Beleza: o áudio vai sair neste celular nesta partida. 📱","success");
   }
   if(jogadoresReais().length<2){
@@ -7739,6 +7833,7 @@ async function mpHostEscreverEstado(){
   const estado={ fase:mp.estado, opcoes:mp.opcoes, rodada:mp.rodada,
     totalRodadas:mp.totalRodadas, rodadaDados:mp.rodadaDados,
     placar:mp.placar, modalidade:mp.modo, audioNaTv:mp.audioNaTv,
+    semTvExplicito:mp.semTvExplicito,
     tvId:mp.tvId, tvLiberada:mp.tvLiberada, historicoId:mp.historicoId||null };
   try{ await mpRpc("songguess_sala_estado",{ p_codigo:mp.codigo,
     p_anfitriao_token:mp.anfitriaoToken, p_estado:estado }); }
@@ -7751,7 +7846,8 @@ function mpHostChecarContagemAutomatica(){
   if(!mp.souAnfitriao) return;
   const podeContar=mp.opcoes.exigirPronto!==false&&mp.opcoes.inicioAutomatico&&
     jogadoresReais().length>=2&&todosProntosMp()&&
-    (!comTv()||!mp.audioNaTv||!!(linhaTv()&&linhaTv().pronto));
+    (mp.semTvExplicito||(!comTv()&&!linhaTv())||
+     !!(linhaTv()&&linhaTv().pronto));
   /* conjunto de prontos mudou desde o cancelamento: rearma a contagem */
   if(mp.autoAssinaturaCancelada&&
      assinaturaProntosMp()!==mp.autoAssinaturaCancelada)
@@ -7793,7 +7889,8 @@ function mpHostCancelarContagem(peloAnfitriao){
 }
 function mpHostIniciarPartida(listaFiltrada){
   mpLimparTimers();
-  if(audioNaTvAtivo()) audioMotor.parar(); /* com TV, anfitrião não toca */
+  mpSincronizarDestinoAudio("inicio-da-partida");
+  if(audioNaTvAtivo()) audioMotor.parar(); /* tela presente: anfitrião mudo */
   const formato=formatoValido(mp.opcoes.answerFormat);
   mp.playlist=playlistValida(listaFiltrada,
     Math.min(mp.opcoes.rounds,listaFiltrada.length),mp.opcoes.mode,formato);
@@ -7835,6 +7932,7 @@ function mpHostRodada(tentativa){
   mp.musicaAtual=m;
   mp.replaysUsados=0; mp.replayPreparando=false; mp.inicioRodada=0;
   mp.revealAgendado=false; mp.prazoRespostaAte=0; mp.replayAte=0;
+  mpSincronizarDestinoAudio("rodada");
   if(audioNaTvAtivo()) audioMotor.parar();
   const formato=formatoValido(mp.opcoes.answerFormat);
   const opcoesBase=mp.opcoes.mode==="alternativas"?montarOpcoes(m,formato):[];
@@ -7920,10 +8018,11 @@ function mpHostEncerrarRodada(){
   mpHostReveal();
 }
 function mpHostTocarAudioLocal(m){
-  /* Trava dura (v3.3): modalidade Com TV = som SOMENTE na TV. O
-     anfitrião só toca depois da escolha explícita de continuar/
-     começar sem TV, que desliga audioNaTv antes de chamar aqui. */
-  if(audioNaTvAtivo()){ audioMotor.parar(); return; }
+  /* Trava dura única (v3.3.3): com tela da sala, o anfitrião NÃO
+     toca — nem rodada, nem reserva, nem fallback. Só toca sem tela
+     escolhida ou após escolha explícita sem TV no modal. */
+  mpSincronizarDestinoAudio("rodada");
+  if(!mpAnfitriaoPodeTocarLocal("rodada")) return;
   audioMotor.preparar(m,mp.opcoes);
   audioMotor.aoErro=()=>{
     if(mp.estado!=="preparando"&&mp.estado!=="tocando") return;
@@ -7950,6 +8049,8 @@ async function mpHostTvSemSinal(){
   if(!mp.souAnfitriao||mp.estado!=="preparando") return;
   if(ok){
     mp.audioNaTv=false; mp.tvCaiuAvisado=true;
+    mp.semTvExplicito=true;
+    mp.semTvExplicitoTvId=linhaTv()?linhaTv().id:mp.tvId;
     toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
     mpHostEscreverEstado(); renderizarPartidaMp();
     if(mp.musicaAtual) mpHostTocarAudioLocal(mp.musicaAtual);
@@ -7994,7 +8095,7 @@ async function mpHostChecarTv(dados){
   }
   /* TV caiu no meio (sem presença há >15s) com áudio nela: oferece
      continuar sem TV em vez de travar a partida. */
-  if(!mp.audioNaTv||mp.tvCaiuAvisado||mp.tvModalAberto) return;
+  if(!audioNaTvAtivo()||mp.tvCaiuAvisado||mp.tvModalAberto) return;
   if(!["preparando","tocando","reveal"].includes(mp.estado)) return;
   if(!tv&&!mp.tvId) return; /* TV nunca entrou: quem cuida é o início */
   const silencio=!tv?999:(tv.vistoEm&&dados&&dados.agora
@@ -8011,6 +8112,8 @@ async function mpHostChecarTv(dados){
   if(!mp.souAnfitriao) return;
   if(ok){
     mp.audioNaTv=false; mp.tvCaiuAvisado=true;
+    mp.semTvExplicito=true;
+    mp.semTvExplicitoTvId=tv?tv.id:mp.tvId;
     toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
     mpHostEscreverEstado();
     if(mp.estado==="preparando"&&mp.musicaAtual){
@@ -8053,10 +8156,10 @@ function mpHostReveal(){
   mp.estado="reveal";
   mp.prazoRespostaAte=0;
   if(mp.rodadaDados) mp.rodadaDados.prazoRespostaAte=0;
-  /* Com TV, quem continua tocando no reveal é a TV — o anfitrião
-     nunca retoma áudio local (nem resíduo de partida anterior). */
-  if(audioNaTvAtivo()) audioMotor.parar();
-  else audioMotor.continuarTocando();
+  /* Com tela, quem continua tocando no reveal é a tela — o
+     anfitrião nunca retoma áudio local (nem resíduo anterior). */
+  mpSincronizarDestinoAudio("reveal");
+  if(mpAnfitriaoPodeTocarLocal("reveal")) audioMotor.continuarTocando();
   const m=mp.musicaAtual, formato=formatoValido(mp.opcoes.answerFormat);
   const certa=textoResposta(m,formato);
   jogadoresReais().forEach(j=>{
@@ -8133,6 +8236,8 @@ async function mpHostRevanche(){
   if(!mp.souAnfitriao) return;
   mpLimparTimers(); audioMotor.parar();
   mp.estado="lobby"; mp.rodada=0; mp.totalRodadas=0; mp.rodadaDados=null;
+  mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
+  mpSincronizarDestinoAudio("revanche");
   mp.historicoId=null;
   mp.autoAssinaturaCancelada="";
   mp.placar={};
@@ -8206,7 +8311,7 @@ function badgeGeneroMpHTML(){
 }
 /* ---------- TV: toca o áudio e mostra o jogo ---------- */
 function tvChecarAudio(){
-  if(!mp.souTv||!mp.audioNaTv||!mp.tvAudioLiberadoLocal) return;
+  if(!mp.souTv||!audioNaTvAtivo()||!mp.tvAudioLiberadoLocal) return;
   if(!["preparando","tocando"].includes(mp.estado)) return;
   const dados=mp.rodadaDados;
   if(!dados||!dados.musicaAudio) return;
@@ -8463,13 +8568,20 @@ function renderizarPartidaMp(){
   if(btnNextRound) btnNextRound.onclick=()=>{ mpLimparTimers(); mpHostProxima(); };
   const btnPlayRound=$("mp-btn-play-round");
   if(btnPlayRound) btnPlayRound.onclick=()=>{
+    mpSincronizarDestinoAudio("autoplay-desligado");
+    if(!mpAnfitriaoPodeTocarLocal("autoplay-desligado")){
+      renderizarPartidaMp(); return;
+    }
     if(mp.rodadaDados) mp.rodadaDados.aguardandoPlay=false;
     mpHostEscreverEstado();
     if(mp.musicaAtual) mpHostTocarAudioLocal(mp.musicaAtual);
     renderizarPartidaMp();
   };
   const btnTocar=$("mp-loading-tocar"), btnPular=$("mp-loading-pular");
-  if(btnTocar) btnTocar.onclick=()=>audioMotor.tentarDeNovo(true);
+  if(btnTocar) btnTocar.onclick=()=>{
+    if(mp.souAnfitriao&&!mpAnfitriaoPodeTocarLocal("loading")) return;
+    audioMotor.tentarDeNovo(true);
+  };
   if(btnPular) btnPular.onclick=()=>{
     audioMotor.parar(); mpLimparTimers();
     toast("Música pulada pelo anfitrião, sem contar erro de ninguém. ⏭️","success");
@@ -8518,6 +8630,9 @@ async function tentarReconectarSala(){
   if(!perfilAtual) return; /* entra com nome primeiro; salaPendente cuida */
   mp.codigo=guardada.codigo; mp.meuToken=guardada.meuToken;
   mp.modo=guardada.modo==="com-tv"?"com-tv":"sem-tv";
+  mp.audioNaTv=!!guardada.audioNaTv;
+  mp.semTvExplicito=!!guardada.semTvExplicito;
+  mp.destinoAudioSincronizado=false;
   mp.anfitriaoToken=guardada.anfitriaoToken||"";
   mp.souAnfitriao=!!guardada.souAnfitriao&&!!mp.anfitriaoToken;
   mp.euId=guardada.euId||null;
@@ -8527,6 +8642,9 @@ async function tentarReconectarSala(){
     const eu=(dados.jogadores||[]).find(j=>
       mp.souAnfitriao?j.eh_anfitriao:j.id===mp.euId);
     if(eu) mp.euId=eu.id;
+    if((dados.estado||{}).modalidade) mp.modo=dados.estado.modalidade;
+    mp.audioNaTv=!!(dados.estado||{}).audioNaTv;
+    mp.semTvExplicito=!!(dados.estado||{}).semTvExplicito;
     const fase=(dados.estado||{}).fase||"lobby";
     if(mp.souAnfitriao&&["contagem","preparando","tocando","reveal"].includes(fase)){
       /* A fila e o áudio viviam neste aparelho: sem eles a partida não

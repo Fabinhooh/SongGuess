@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.3.2, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.3.3, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -299,3 +299,6 @@ Já a **demora para começar** é o player do YouTube carregando e buscando o v�
 Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e a TV entra pelo **código, link `?sala=CODIGO&tv=1` ou QR, sem logar**: tela grande e legível de longe, com **botão grande para liberar o som** (exigência dos navegadores). A TV mostra lobby com código/QR grande, loading "Preparando a música…", capa no modo escolhido, alternativas grandes, quem já respondeu (sem vazar a certa), reveal simultâneo com "Era: música — artista", quem acertou/errou, placar ao vivo, reações voando na tela, pódio e revanche. O **áudio toca na TV** (com as fontes de reserva e o botão "Tocar de novo" nela); os celulares só respondem e reagem, com aviso de onde sai o som. Os timers só começam quando o áudio começa na TV — ela sinaliza, como o anfitrião fazia sem TV. A tela **não joga, não pontua e não conta no "todos prontos"**; quem configura e inicia continua sendo o anfitrião pelo celular.
 
 **Papel do aparelho (desenho do Fábio, 2026-12-19):** "tela da sala" é um papel que qualquer aparelho assume ao entrar, não um aparelho específico. **Ninguém abre por padrão no multiplayer — nem a TV**: todo aparelho abre na página inicial normal (decisão do Fábio em 2026-12-19, 3.0.2); o papel é pré-seleção ao entrar numa sala e o aparelho **lembra o papel escolhido** (🎧 Jogador × 📺 Tela da sala, trocável na tela de entrada). A **TV pode jogar como jogadora** (responde pelo controle/clique, conta no pronto e pontua como pessoa) e um **celular pode ser a tela** (toca o áudio e mostra o jogo, sem pontuar). **Uma tela por sala**: se outra tentar entrar, o jogo oferece assumir com confirmação e a tela antiga sai do papel com aviso. Se a tela cair no meio, o anfitrião pode **continuar sem TV** (áudio volta ao celular dele) ou encerrar. Recarregar a tela volta para a mesma sala sem duplicar (só apertar liberar som de novo). **Nenhum SQL novo**: reaproveita as tabelas/funções das salas da parte 2.
+
+
+**Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
