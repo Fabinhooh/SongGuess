@@ -8216,7 +8216,7 @@ $("btn-tv-liberar").addEventListener("click",async()=>{
         (window.__sgAudioCtxEstado||"desconhecido")+")" };
     await abrirModal("🔇 O navegador da TV bloqueou o som",
       "<p>Apertei o destrave, mas o navegador não liberou o áudio (nem o beep de confirmação saiu).</p>"+
-      "<p>Tente de novo apertando o botão grande. Se continuar mudo, confira o <b>volume da TV Box</b> e, no TV Bro, permita <b>reprodução automática de mídia</b> nas configurações do navegador.</p>",
+      "<p>Tente de novo apertando o botão grande. Se continuar mudo, confira o <b>volume da TV Box</b> e, no TV Bro, ative a opção <b>“reprodução automática de mídia”</b> nas configurações do navegador (passo recomendado).</p>",
       [{rotulo:"Entendi, tentar de novo",valor:true,classe:"btn"}]);
     renderizarLobby();
     return;
@@ -8976,7 +8976,7 @@ function diagTvHTML(){
     esc((diag&&diag.fonte)||FONTE_PRINCIPAL_ROTULO[fontePrincipalValida(mp.opcoes.fontePrincipal)])+
     "</b> · estado do player: <b>"+esc(String(estadoPlayer))+"</b>"+
     (diag&&diag.erro?'<br>Erro: <b>'+esc(diag.erro)+"</b>":"")+
-    "<br>Se o navegador da TV bloqueou o som automático, aperte o botão abaixo com o controle.</p>"+
+    "<br>Se o navegador da TV bloqueou o som automático, aperte o botão abaixo com o controle. No TV Bro, ative também <b>“reprodução automática de mídia”</b> nas configurações do navegador.</p>"+
     '<button class="btn tv-big-btn" id="tv-btn-tocar-grande">▶️ Tocar a música agora</button></div>';
 }
 function renderizarPartidaTv(){
