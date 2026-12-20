@@ -6,7 +6,7 @@ Este documento descreve o desenho do multiplayer do SongGuess: o que já funcion
 
 ## Papéis
 
-- **TV (tela da sala, real desde a 3.0)** — mostra a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música toca na tela. A tela não responde: ela é o palco. **Papel do aparelho** (desenho do Fábio): qualquer aparelho pode ser a tela (inclusive um celular) e a TV pode jogar como jogadora; TV/tela larga abre já no papel de tela e o aparelho lembra a escolha. Uma tela por sala, com assumir confirmado.
+- **TV (tela da sala, real desde a 3.0)** — mostra a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música toca na tela. A tela não responde: ela é o palco. **Papel do aparelho** (desenho do Fábio): qualquer aparelho pode ser a tela (inclusive um celular) e a TV pode jogar como jogadora; Ninguém abre por padrão no multiplayer, nem a TV (3.0.2): todo aparelho abre na home; o papel é pré-seleção lembrada ao entrar na sala. Uma tela por sala, com assumir confirmado.
 - **Celular do jogador (controle)** — cada jogador entra pelo celular, marca que está pronto, responde às alternativas, reage e acompanha o próprio placar. A música não precisa tocar no celular do jogador.
 - **Sem TV (real desde a 2.7)** — o anfitrião também joga: ele cria a sala, a música toca no celular dele e ele responde como os outros jogadores, acumulando o papel de anfitrião (configurar a partida, avançar rodadas) com o de jogador. Logado com a conta da casa entra direto com nome/foto da conta (ou apelido do jogo); convidado sem login entra só com o nome.
 

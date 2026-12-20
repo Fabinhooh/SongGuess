@@ -976,9 +976,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v3.0.1 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v3.0.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.0.1";
+const APP_VERSION = "3.0.2";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -5861,14 +5861,20 @@ function linkDaTv(codigo){ return APP_URL+"?sala="+codigo+"&tv=1"; }
 /* Papel do aparelho (desenho do Fábio, 2026-12-19): "tela da sala" é um
    papel que qualquer aparelho assume ao entrar — TV pode jogar como
    jogadora e celular pode ser a tela. Não é o antigo "ver como" de
-   prévia: é a forma de entrada de verdade. Padrão inteligente: tela
-   larga/navegador de TV abre como tela; o aparelho lembra a troca. */
+   prévia: é a forma de entrada de verdade. Ninguém abre por padrão no
+   multiplayer, nem a TV (decisão 2026-12-19, 3.0.2): todo aparelho abre
+   na home; o papel só pré-seleciona a entrada na sala e é lembrado. */
 const LS_PAPEL="songguess_papel_aparelho";
-function papelPadraoAparelho(){
+/* TV de verdade ou tela larga: só define o papel pré-selecionado
+   (tela) ao entrar numa sala — nunca redireciona a abertura. */
+function ehTvOuTelaLarga(){
   const ua=navigator.userAgent||"";
   if(/smart-?tv|hbbtv|webos|tizen|netcast|viera|bravia|android tv|googletv|appletv|roku/i.test(ua))
-    return "tela";
-  return window.innerWidth>=1000?"tela":"jogador";
+    return true;
+  return window.innerWidth>=1000;
+}
+function papelPadraoAparelho(){
+  return ehTvOuTelaLarga()?"tela":"jogador";
 }
 function papelAparelho(){
   try{
@@ -5889,8 +5895,8 @@ function atualizarPapelUI(){
   bt.classList.toggle("ativa",papel==="tela");
   document.body.classList.toggle("tv-mode",papel==="tela"||mp.souTv);
   $("papel-nota").textContent=papel==="tela"
-    ? "📺 Este aparelho abre como tela da sala: digite o código e entre — a música toca aqui."
-    : "🎧 Este aparelho abre como jogador: você responde e pontua aqui.";
+    ? "📺 Este aparelho entra como tela da sala: digite o código e entre — a música toca aqui."
+    : "🎧 Este aparelho entra como jogador: você responde e pontua aqui.";
   $("btn-mp-join-tv").className=papel==="tela"?"btn tv-big-btn":"btn btn-outline";
   $("btn-mp-join").className=papel==="jogador"?"btn":"btn btn-outline";
 }
@@ -7353,15 +7359,11 @@ function tratarSalaPendente(){
     else toast("Você foi convidado para a sala "+sala+"! Entre com seu nome. 👥","success");
   }else{
     tentarReconectarSala();
-    if(papelAparelho()==="tela"){
-      /* TV abre já na tela da TV, pronta para digitar o código. */
-      setTimeout(()=>{
-        if(!mp.codigo&&telaAtual==="screen-home"){
-          mudarTela("screen-mp"); atualizarPapelUI();
-          const campo=$("mp-join-code"); if(campo) campo.focus();
-        }
-      },700);
-    }
+    /* Decisão do Fábio (2026-12-19, 3.0.2): NINGUÉM abre por padrão no
+       multiplayer — nem a TV. Todo aparelho abre na home normal; o
+       papel lembrado só pré-seleciona Jogador × Tela da sala ao entrar
+       numa sala. Link ?sala=CODIGO&tv=1 segue entrando como tela
+       (link explícito, não padrão de abertura). */
   }
 })();
 
