@@ -2,7 +2,7 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio (v3.0, parte 3):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
+> **Estado atual, sem rodeio (v3.1):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
 
 ## Papéis
 
@@ -89,3 +89,13 @@ na mesma fase do multiplayer real, antes dos arquivos DLC grandes.
 ## Com TV real (parte 3, v3.0)
 
 Sem SQL novo: a tela é uma linha especial de participante nas mesmas tabelas/RPC da parte 2 (código + token do aparelho, sem login), marcada como tela; o campo de pronto dela significa "som liberado" e ela sinaliza ao anfitrião quando o áudio começa (ou falha, ou replay, ou pular) pelo mesmo canal de resposta. O anfitrião só libera timers/reveal com esse sinal; se a tela cair (silêncio de presença) ou não sinalizar, ele oferece continuar sem TV (áudio no celular dele, rodada reiniciada sem contar erro) ou encerrar. A rodada que viaja para a tela leva só o necessário para tocar (id/URL do áudio e ponto inicial), **sem título/artista** — o reveal continua segredo até a hora. Limite honesto: quem inspecionar a rede do próprio aparelho vê o id do vídeo; em jogo de família, aceitável. Sincronização segue por leitura a cada ~1s; anfitrião fechar/recarregar no meio encerra a sala (fila/opções vivem nele); recarregar a tela volta à mesma sala e pede liberar som de novo.
+
+
+## Paridade de opções Single × Multiplayer (3.1)
+
+Pedido do Fábio (2026-12-19): tudo que dá para marcar/desmarcar no single player existe no multiplayer, e vice-versa onde faz sentido.
+
+- **Opções da partida (anfitrião, valem para todos, viajam no estado da sala):** rodadas 1–100, trecho 5–15s, filtro/pacotes, modo (alternativas/digitar), formato da resposta, dificuldade (preset; mexer na mão vira Personalizado), modo da capa, intensidade do borrão, dica de gênero, pontuação (desligada = ranking por acertos, sem “pts” em placar/pódio/TV/share), tocar automaticamente (desligado = botão “Tocar trecho” em quem toca o áudio — anfitrião sem TV, tela com TV — e os outros aguardam), avanço depois de responder (automático 1–10s ou manual com botão “Próxima ▶” do anfitrião), tocar de novo (0/+1/+2/+3/sem limite), ocultar músicas com problema, fontes de reserva (prévia Apple/Deezer, MP3 direto — quem toca o áudio obedece às opções da partida, não às do aparelho), “Estou pronto” e contagem automática. Nascem das configurações/perfil do anfitrião ao criar a sala; salas antigas ganham os padrões novos ao serem lidas.
+- **Opções pessoais (cada aparelho, nunca viajam na sala):** volume (+ mudo), efeitos sonoros, vibração e tema — em “Minhas opções (só neste aparelho)” no lobby de todos os papéis e no botão ⚙️ durante a partida, sem sair do jogo.
+- **Jogadora/TV** veem o resumo completo das opções da partida no lobby; a tela mostra capa/borrão/dica conforme a partida.
+- Só do multiplayer (não fazem sentido no single): “Estou pronto”, contagem de início, papel tela/jogador, reações. O single já tinha todas as demais.
