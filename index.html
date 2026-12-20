@@ -3388,7 +3388,7 @@ function onYouTubeIframeAPIReady(){
      de funcionar no aparelho real do Fábio — revertido. Teoria dele:
      quem bloqueava os anúncios era o navegador Brave. */
   ytPlayer=new YT.Player("youtube-player",{height:"1",width:"1",
-    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0},
+    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,mute:0},
     events:{onReady:()=>{ ytPronto=true; aplicarVolume(); audioMotor._playerPronto(); },
             onStateChange:e=>{ /* v3.4: "playing" (1) NÃO libera o loading
               sozinho: o YouTube reporta playing ainda bufferizando/
@@ -3419,7 +3419,9 @@ function volumeEfetivo(){ return settings.muted?0:(settings.volume??80)/100; }
 function aplicarVolume(){
   const v=volumeEfetivo();
   mp3Player.volume=v; sfxCorrect.volume=v; sfxWrong.volume=v;
-  if(ytPlayer&&ytPlayer.setVolume){ try{ ytPlayer.setVolume(Math.round(v*100)); }catch(e){} }
+  if(ytPlayer&&ytPlayer.setVolume){ try{
+    if(v>0&&ytPlayer.unMute) ytPlayer.unMute();
+    ytPlayer.setVolume(Math.round(v*100)); }catch(e){} }
   $("btn-game-mute").textContent=settings.muted||settings.volume===0?"🔇":"🔊";
 }
 function tocarSfx(acertou){
@@ -3689,6 +3691,12 @@ const audioMotor={
         if(tentativa!==this._tentativa||!this.preparando||this._comecouFlag) return;
         diagAudio("empurrao-play",{musica:this.musica&&this.musica.titulo,
           aposMs:ms,estadoPlayer:this._estadoPlayer()});
+        /* pista do Fábio: mutar e desmutar faz o som voltar (player
+           nasce mudo/sem volume em alguns navegadores). Ciclo
+           automático e invisível como rede de segurança. */
+        try{ if(ytPlayer&&ytPlayer.mute){ ytPlayer.mute();
+          setTimeout(()=>{ try{ ytPlayer.unMute(); aplicarVolume(); }catch(e){} },180);
+        } }catch(e){}
         this.tentarDeNovo(ms>=9000);
       },ms));
     });
