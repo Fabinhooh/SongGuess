@@ -2,13 +2,13 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio:** não existe servidor nenhum ainda. O multiplayer que aparece no app hoje é uma **prévia local**: o fluxo completo da sala roda dentro do próprio navegador, só com quem entrou de verdade naquele aparelho, usando um transporte local. **Sem jogador de teste, sem bot** (regra do Fábio em 2026-12-19, vale também para a parte 2): sozinho, o lobby mostra espera e convida a compartilhar código/link, sem fingir companhia. Partidas reais entre aparelhos diferentes só vão existir quando a camada de servidor (proposta no fim deste documento) for implementada.
+> **Estado atual, sem rodeio (v2.7, parte 2):** o multiplayer **sem TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV é a parte 3** e ainda não existe (o botão avisa, sem fingir). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
 
 ## Papéis
 
-- **TV (tela de exibição / anfitriã visual)** — mostra a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música toca na TV. A TV não responde: ela é o palco.
+- **TV (tela de exibição / anfitriã visual) — parte 3, ainda não implementada** — mostrará a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música tocará na TV. A TV não responde: ela é o palco.
 - **Celular do jogador (controle)** — cada jogador entra pelo celular, marca que está pronto, responde às alternativas, reage e acompanha o próprio placar. A música não precisa tocar no celular do jogador.
-- **Sem TV** — o anfitrião também joga: ele cria a sala, a música toca no celular dele e ele responde como os outros jogadores, acumulando o papel de anfitrião (configurar a partida, avançar rodadas) com o de jogador.
+- **Sem TV (real desde a 2.7)** — o anfitrião também joga: ele cria a sala, a música toca no celular dele e ele responde como os outros jogadores, acumulando o papel de anfitrião (configurar a partida, avançar rodadas) com o de jogador. Logado com a conta da casa entra direto com nome/foto da conta (ou apelido do jogo); convidado sem login entra só com o nome.
 
 ## Sala: código e link
 
@@ -21,13 +21,15 @@ Este documento descreve o desenho do multiplayer do SongGuess: o que já funcion
 A partida avança por estados, e **todos os aparelhos avançam ao mesmo tempo** (ninguém fica numa tela atrasada em relação aos outros):
 
 ```
-lobby → contagem → tocando → respondendo → reveal → placar parcial → próxima rodada → … → pódio → revanche
+lobby → (contagem automática opcional) → contagem → preparando (loading) → tocando/respondendo → reveal → próxima rodada → … → pódio → revanche
 ```
 
-1. **Lobby** — jogadores entram, escolhem nome/avatar e marcam “pronto”. O anfitrião ajusta as configurações: quantidade de rodadas (1–30), duração do trecho (**5 a 15 segundos, padrão 15s**), **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou **pacote DLC** — só pacotes ativos, com seleção de valores — a partida sorteia só do filtro e, se houver menos músicas que rodadas, usa só as do filtro sem repetir), modo de resposta, **tempo de reveal de 1 a 10 segundos (padrão 5)** e **repetições do trecho por rodada** (0, +1, +3 ou sem limite).
+1. **Lobby** — jogadores entram e aparecem para todos em tempo real. O anfitrião ajusta as configurações (valem para todos e a jogadora vê o resumo): quantidade de rodadas (1–30), duração do trecho (**5 a 15 segundos, padrão 15s**), **filtro de músicas** (tudo misturado, gênero, artista, década, idioma, playlist/tag ou **pacote DLC** — só pacotes ativos, com seleção de valores — a partida sorteia só do filtro e, se houver menos músicas que rodadas, usa só as do filtro sem repetir), modo de resposta, **formato da resposta** (só música — padrão —, só artista ou música + artista), **tempo de reveal de 1 a 10 segundos (padrão 5)** e **repetições do trecho por rodada** (0, +1, +3 ou sem limite).
+   - **"Estou pronto" é opção do anfitrião e nasce ligado** (desenho do Fábio, 2026-12-19): ligado, cada jogador tem o botão, o lobby mostra quem já está pronto e o **Iniciar só libera com todos prontos**, com o nome de quem falta. Com todos prontos, o anfitrião escolhe: **confirmar para começar (padrão)** ou **começar automaticamente com contagem** visível para todos (**5 a 30 segundos, padrão 10s**); desfazer o pronto, entrar/sair alguém ou o anfitrião cancelar interrompe a contagem (depois de cancelar, ela só rearma quando o conjunto de prontos mudar). A contagem automática exige pelo menos 2 pessoas na sala.
+   - **Desligado**: sem botão de pronto para ninguém, anfitrião inicia quando quiser, e a sala mostra para todos: *"Não precisa avisar que está pronto — o anfitrião decide quando iniciar a partida."* Ligado, o aviso é o contrário: aperte "Estou pronto" e a partida só começa com todos prontos. Nada de pronto decorativo com início livre.
 2. **Contagem** — contagem regressiva curta e sincronizada antes da rodada começar.
-3. **Tocando** — o trecho da música toca (na TV, ou no celular do anfitrião sem TV), com a capa no modo escolhido (visível, borrada que revela, borrada sempre ou sem capa) na tela de exibição.
-4. **Respondendo** — as alternativas aparecem nos celulares e cada jogador responde dentro do tempo da rodada.
+3. **Preparando** — loading "Preparando a música…" para todos, respostas travadas, enquanto o áudio carrega no celular do anfitrião (fontes de reserva da 2.6). Se nenhuma fonte tocar, o anfitrião troca a música sem contar erro de ninguém.
+4. **Tocando/respondendo** — o trecho toca no celular do anfitrião (na TV, na parte 3); ele sinaliza o início e só então as alternativas liberam em todos os celulares e os timers andam. A capa aparece no modo escolhido pelo anfitrião (visível, borrada que revela, borrada sempre ou sem capa). Título/artista e a resposta certa **não viajam para os jogadores antes do reveal** — só alternativas e capa.
 5. **Reveal** — a música certa é revelada (título e artista; a capa desborra ou não, conforme o modo da capa) e quem acertou é destacado.
 6. **Placar parcial** — ranking atualizado da partida até aqui.
 7. **Próxima rodada** — volta para a contagem, até acabarem as rodadas.
@@ -36,70 +38,29 @@ lobby → contagem → tocando → respondendo → reveal → placar parcial →
 
 **Tempos padrão:** o reveal/placar parcial fica **5 segundos** por padrão, e o anfitrião pode ajustar de **1 a 10 segundos** nas configurações da sala. O avanço é **simultâneo para todos** — ninguém avança sozinho.
 
-**Áudio e “tocar de novo”:** com TV, o áudio sai **na TV** e o celular de cada jogador é só alternativas e reações; o botão “🔁 Tocar de novo” fica na tela da TV. Sem TV, o áudio sai **no celular do anfitrião** e o botão fica nele; nos celulares dos outros jogadores aparece só o estado (“o anfitrião pode repetir o trecho”), sem botão fingindo controlar o áudio alheio. Repetir respeita o limite escolhido no lobby, mostra quantas restam e **não mexe nos timers da rodada** (prazo de resposta e reveal simultâneo continuam os mesmos). No servidor futuro, repetir vira um evento do anfitrião/TV transmitido à sala, com o mesmo limite validado.
+**Áudio e “tocar de novo”:** sem TV, o áudio sai **no celular do anfitrião** e o botão “🔁 Tocar de novo” fica nele; nos outros celulares aparece só o estado (quantas repetições já foram), sem botão fingindo controlar o áudio alheio. Com TV (parte 3), o áudio sairá **na TV** e o botão ficará nela. Repetir respeita o limite escolhido no lobby, mostra quantas restam e **não mexe nos timers da rodada** (prazo de resposta e reveal simultâneo continuam os mesmos).
 
 ## Reações
 
-Durante a partida, cada jogador pode enviar reações rápidas pelo celular, que aparecem na tela de exibição (e nos outros aparelhos):
+Durante a partida, cada jogador pode enviar reações rápidas pelo celular, que aparecem flutuando nos outros aparelhos com o nome de quem reagiu. São **10, em 2 fileiras de 5** (desenho do Fábio, 2026-12-19):
 
-- 😊 feliz
-- 😢 triste
-- 😠 raiva
-- 🎤 cantando
-- 💃 dançando
-- 🤔 dúvida
+- Fileira 1 (carinho/aprovação): ❤️ coração · 🥰 rodeado por corações · 😃 feliz · 🎤 cantando · 💃 dançando
+- Fileira 2 (opinião/zoeira): 👍 like · 👎 dislike · 😢 triste · 😤 raiva · 🤔 dúvida
 
-Há um **resfriamento (cooldown) anti-spam** entre reações do mesmo jogador: não dá para floodar a tela apertando o botão sem parar.
+Há um **resfriamento (cooldown) anti-spam** de 1,5s entre reações do mesmo jogador: não dá para floodar a tela apertando o botão sem parar.
 
 ## Alternativas embaralhadas por jogador
 
 As 4 alternativas (1 certa + 3 erradas) são **embaralhadas em ordem diferente para cada jogador**. Assim, ninguém consegue copiar a posição da resposta do vizinho (“é a segunda!” não funciona), e cada celular mostra a sua própria ordem.
 
-## Camada de transporte (cliente)
+## Transporte real (parte 2, v2.7): salas no Supabase
 
-O cliente já separa a interface do jogo da comunicação: existe uma **camada de transporte abstraída**, com uma interface de eventos. A tela do multiplayer só fala com essa interface — ela não sabe (nem precisa saber) se por trás está a simulação local de hoje ou um servidor de verdade amanhã.
+Sem SDK, só REST com a chave publishable — o mesmo padrão do resto do jogo:
 
-### Ações que o cliente envia
-
-| Ação | Para quê |
-|---|---|
-| `criarSala` | Criar uma sala nova (gera o código de 6 caracteres) e entrar como anfitrião. |
-| `entrarSala` | Entrar numa sala existente pelo código ou pelo link `?sala=CODIGO`. |
-| `sairSala` | Sair da sala atual. |
-| `definirPronto` | Marcar/desmarcar “estou pronto” no lobby. |
-| `comecarPartida` | Anfitrião inicia a partida a partir do lobby. |
-| `responder` | Enviar a alternativa escolhida na rodada atual. |
-| `reagir` | Enviar uma reação (respeitando o resfriamento anti-spam). |
-| `avancarRodada` | Anfitrião avança para a próxima rodada/estado. |
-| `revanche` | Anfitrião inicia uma nova partida na mesma sala após o pódio. |
-
-### Eventos que o cliente recebe
-
-Para cada ação, há o **evento recebido equivalente**, que atualiza a tela de todos os aparelhos ao mesmo tempo: sala criada, jogador entrou, jogador saiu, jogador pronto/não pronto, partida começou, resposta registrada, reação recebida, rodada avançou (com o novo estado da máquina de estados), revanche iniciada — além dos eventos de mudança de estado da sala (contagem, tocando, respondendo, reveal, placar parcial, pódio).
-
-### Transporte de hoje: simulação local
-
-Hoje essa interface está ligada a um **transporte local de prévia**: tudo acontece dentro do próprio navegador, sem rede, e **só com pessoas de verdade** — nada de jogador de exemplo/bot entrando, ficando pronto, respondendo ou reagindo (regra do Fábio, também para a parte 2). Sozinho, o lobby fica em estado de espera convidando a compartilhar código/link; o fluxo (lobby → pódio → revanche) dá para ver com quem está no aparelho.
-
-Trocar a simulação por um servidor real, no futuro, deve significar **trocar só a implementação do transporte**, mantendo a mesma interface de eventos — a interface do jogo não muda.
-
-## Proposta de servidor (NÃO implementada)
-
-> ⚠️ **Isto é uma proposta de desenho, não algo que exista.** Nada abaixo está implementado, ligado ou testado. É o caminho cogitado para quando o multiplayer real for feito.
-
-A proposta é usar o **Supabase** como backend, de uma destas formas (a decidir na implementação):
-
-- **Tabelas + Realtime:** tabelas `salas`, `jogadores` e `respostas`, com os clientes assinando as mudanças via Supabase Realtime; ou
-- **Realtime broadcast + presence:** eventos efêmeros por broadcast no canal da sala, com presence para saber quem está conectado, sem gravar cada resposta em tabela.
-
-Pontos do desenho proposto:
-
-- **Autoridade do anfitrião** — o aparelho do anfitrião (TV ou celular) é quem comanda as transições de estado (começar, avançar rodada, revanche); os demais clientes só reagem aos eventos. Isso evita estados divergentes entre aparelhos.
-- **Sincronização de tempo por timestamp do servidor** — contagem, início do trecho e prazo de resposta são ancorados em timestamps do servidor, para todos os aparelhos avançarem juntos mesmo com relógios locais diferentes.
-- **Reconexão** — se um jogador cair (fechar o navegador, perder o sinal), ele pode voltar à mesma sala e retomar o lugar e o placar, em vez de virar um jogador novo.
-- **Entrada atrasada como espectador** — quem entrar com a partida já em andamento assiste como espectador até a próxima partida/revanche, sem bagunçar a rodada atual.
-- **Saída do anfitrião e migração** — se o anfitrião sair ou cair, o papel de anfitrião migra para outro jogador presente (ou a sala é encerrada de forma limpa, a decidir), para a partida não travar.
-- **Limpeza de salas expiradas** — salas abandonadas/expiradas são apagadas automaticamente depois de um tempo, para não acumular lixo no banco.
+- **Anfitrião é a autoridade da partida**: monta a fila (filtro, anti-ambiguidade e veto dele, da biblioteca sincronizada/local dele), toca o áudio e escreve o **estado da sala** (fase, opções, dados da rodada, placar) numa linha `songguess_salas`. Cada jogador escreve só a **própria linha** em `songguess_sala_jogadores` (pronto, resposta, reação, presença). Os dados da rodada viajam na sala, então convidado sem biblioteca joga igual.
+- **Leitura a cada 1s (polling curto)**: todos leem estado + jogadores via RPC. Escolha deliberada: simples e confiável sem websocket/SDK; o preço é ~1s de latência para ver o outro entrar/responder/reagir. Timers da rodada são do anfitrião (ele sinaliza o início do áudio e o reveal), então a latência não pune ninguém.
+- **Segurança**: as tabelas das salas têm RLS ligado e **nenhuma política de acesso direto** — ninguém lista salas nem toca na biblioteca da casa por elas. Tudo passa por funções `security definer` (`songguess_sala_criar/entrar/ler/jogador/estado/sair`, em `schema-supabase-songguess-salas.sql`) que conferem **código da sala + token secreto do aparelho** (o do anfitrião é separado). É isso que permite convidado sem login participar sem abrir a biblioteca. Nunca há `service_role` no cliente.
+- **Robustez**: recarregar a página volta para a mesma sala/lugar (mesmo token guardado no aparelho, sem duplicar a pessoa); código errado/expirado/encerrado tem erro em português claro; anfitrião sair encerra a sala com aviso para todos — e se ele **recarregar no meio da partida**, a sala também encerra com aviso, porque a fila e o áudio viviam no aparelho dele (limite honesto desta parte); jogador sem sinal é marcado no lobby e não trava o reveal; salas expiram em 6h e são apagadas na criação de salas novas. Começar sozinho só com confirmação explícita do anfitrião (sem bot para fazer companhia).
 
 ## Biblioteca de pacotes e sincronização
 
@@ -113,14 +74,14 @@ na mesma fase do multiplayer real, antes dos arquivos DLC grandes.
 
 ## Resumo do que falta
 
-1. Implementar o transporte real sobre Supabase (tabelas ou broadcast+presence) atrás da mesma interface de eventos.
-2. Sincronização de tempo e autoridade do anfitrião funcionando entre aparelhos reais.
-3. Reconexão, espectador atrasado, migração de anfitrião e limpeza de salas.
-4. Teste com aparelhos de verdade (TV + celulares) antes de anunciar como multiplayer real.
-
-Até lá, o que existe é a prévia local descrita acima — e ela é rotulada como prévia dentro do próprio app.
+1. **Parte 3 — TV participando**: TV entra pelo código sem logar, botão grande para liberar o áudio, TV toca e mostra opções/placar/quem acertou/errou/pódio/revanche; celulares só alternativas e reações.
+2. **Parte 4 — polimento**: o que aparecer nos testes reais (latência, anfitrião caindo, etc.).
+3. Teste com aparelhos de verdade (2 celulares, depois TV) antes de anunciar como pronto para a família toda — o teste headless simula dois aparelhos, mas áudio do YouTube e rede reais são do aparelho.
 
 ## Regras do Fábio (2026-12-19) — valem para as partes 2 e 3
 
 - **Sem jogador de teste, sem bot**: lobby e partida só com pessoas de verdade; sozinho, estado de espera convidando a compartilhar código/link, sem fingir companhia.
 - **Sem seletor "ver como TV/celular/anfitrião"** (removido na 2.6.1): o papel de cada tela vem da **modalidade escolhida + forma de entrada** — quem cria a sala é anfitrião, quem entra pelo código/link no celular é jogador, a tela da TV é a modalidade com TV (parte 3). Ninguém troca de papel na mão.
+- **"Estou pronto" configurável, ligado por padrão** (2026-12-19): ligado, Iniciar só com todos prontos; com todos prontos, anfitrião confirma (padrão) ou contagem automática 5–30s (padrão 10s, cancelável). Desligado, sem botão e aviso de que o anfitrião decide quando iniciar.
+- **10 reações em 2 fileiras de 5** (2026-12-19): ❤️ 🥰 😃 🎤 💃 / 👍 👎 😢 😤 🤔 — feliz é 😃.
+- **Tela de acesso redesenhada** (2026-12-19, print do Fábio): segmentado no celular, lado a lado só em tela larga, pouco texto.

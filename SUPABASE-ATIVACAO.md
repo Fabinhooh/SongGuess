@@ -1,10 +1,12 @@
-# SongGuess — Ativação do Supabase (parte 1: login + biblioteca da casa)
+# SongGuess — Ativação do Supabase
 
-Passo a passo curto para o Fábio. É a **parte 1** da fase Supabase:
-login com a conta da casa (EMOHOUSE) e biblioteca de pacotes
-compartilhada — se um importa, aparece para o outro. O multiplayer
-real entre aparelhos é a parte 2 e a TV participando é a parte 3;
-nada disso entra agora.
+Passo a passo curto para o Fábio, por partes:
+
+- **Parte 1 (v2.4)** — login com a conta da casa (EMOHOUSE) e
+  biblioteca de pacotes compartilhada. ✅ SQL já rodado.
+- **Parte 2 (v2.7)** — **multiplayer real sem TV**: salas de verdade
+  entre celulares. Precisa rodar **um SQL novo** (seção no fim deste
+  guia). A TV participando é a parte 3.
 
 Sem login, nada muda: dá para jogar como **convidado**, só com
 nome/perfil neste aparelho, com a biblioteca local normal.
@@ -148,3 +150,60 @@ SQLs do EMOHOUSE ainda não foi rodado. Rode **uma vez** no Supabase →
 Sem rodar, nada quebra: login, convidado e biblioteca sincronizada
 continuam normais; só criar conta com convite / pedir acesso /
 gerar convite avisam que falta ativar.
+
+## Parte 2 (v2.7): multiplayer real sem TV — o SQL das salas
+
+Para um celular criar a sala e o outro entrar de verdade, falta rodar
+**um arquivo** uma vez:
+
+1. Abra o painel do Supabase do projeto do EMOHOUSE.
+2. Vá em **SQL Editor** → **New query**.
+3. Cole todo o conteúdo do arquivo
+   [`schema-supabase-songguess-salas.sql`](schema-supabase-songguess-salas.sql)
+   deste repositório e clique em **Run**.
+4. Deve terminar sem erro. Pode rodar de novo quando quiser: ele não
+   apaga nada (é idempotente).
+
+Isso cria só as gavetas das salas (`songguess_salas` e
+`songguess_sala_jogadores`) e as funções que o jogo chama. As tabelas
+ficam **fechadas para acesso direto**: convidado sem login entra pelo
+código da sala, mas ninguém de fora lista salas nem toca na biblioteca
+da casa. Nada do EMOHOUSE é alterado.
+
+Sem rodar esse SQL, o jogo avisa na tela de multiplayer que falta
+ativar (com o nome do arquivo) e o single player/biblioteca continuam
+normais. Não precisa de Redirect URL nova nem de login para jogar:
+convidado entra só com o nome.
+
+### Testar com a Bruna (2 celulares)
+
+1. Os dois abrem o SongGuess e conferem o selo **versão 2.7**
+   (se abrir a antiga, esperar uns minutos e recarregar).
+2. No seu celular: **Multiplayer → Sem TV**. Aparece o código da sala,
+   o link e o QR. Você é o anfitrião: a música toca no seu celular.
+3. No celular da Bruna: abrir o link (ou **Multiplayer → Entrar numa
+   sala** e digitar o código). Ela entra logada com a conta da casa ou
+   como convidada só com o nome — e aparece no seu lobby na hora.
+4. Nas opções da sala você escolhe músicas, filtro, formato da
+   resposta etc. (vale para os dois). O **"Estou pronto" nasce ligado**:
+   cada um aperta o botão e o **Começar** só libera com os dois
+   prontos. Se quiser, desligue a exigência nas opções ou ligue a
+   **contagem automática** (5–30s) para começar sozinha.
+5. Na partida: loading "Preparando a música…" nos dois, alternativas
+   liberam quando o som começa no seu celular, reveal e placar juntos,
+   reações (❤️ 🥰 😃 🎤 💃 / 👍 👎 😢 😤 🤔) aparecendo no outro
+   aparelho, pódio e revanche na mesma sala.
+6. Testem também: recarregar a página no meio do lobby (volta para a
+   mesma sala), código errado (erro em português) e você sair da sala
+   (encerra para os dois, com aviso).
+
+Limites honestos desta parte: ver o outro entrar/responder/reagir pode
+levar ~1 segundo; se você (anfitrião) fechar/recarregar no meio da
+partida, a sala encerra com aviso, porque a fila e o áudio estavam no
+seu celular; salas expiram em algumas horas.
+
+### Como desfazer (parte 2)
+
+No SQL Editor, apagar as funções `songguess_sala_*` e as tabelas
+`songguess_sala_jogadores` e `songguess_salas` (nesta ordem) desativa
+as salas. Biblioteca da casa e EMOHOUSE não são afetados.
