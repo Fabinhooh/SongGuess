@@ -277,6 +277,23 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 .tv-player.right{border-color:var(--correct)} .tv-player.wrongp{border-color:var(--wrong)}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:20px 0}
 .podium-step{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.tv-mode .container{max-width:1180px}
+.tv-mode .room-code{font-size:clamp(56px,9vw,110px);letter-spacing:14px}
+.tv-mode .qr-box{padding:22px}
+.tv-mode .player-row{font-size:clamp(20px,2.6vw,30px);padding:16px 20px}
+.tv-mode .tv-stage h1{font-size:clamp(40px,6vw,72px)}
+.tv-mode .tv-stage .cover-wrap{width:min(380px,70vw);height:min(380px,70vw)}
+.tv-mode .option-btn{font-size:clamp(22px,3vw,34px);padding:22px 26px}
+.tv-mode .tv-player{font-size:clamp(18px,2.4vw,28px);min-width:150px;padding:18px 14px}
+.tv-mode .podium-bar{width:130px;font-size:36px}
+.tv-big-btn{font-size:clamp(24px,4vw,40px);padding:26px 34px;border-radius:24px;width:100%}
+.tv-erro{font-size:clamp(26px,4.5vw,44px);font-weight:800;text-align:center;line-height:1.35}
+.papel-seg{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin:14px auto 4px;max-width:520px}
+.papel-seg button{flex:1;border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:15px;font-weight:800;padding:12px 8px;border-radius:999px;cursor:pointer}
+.papel-seg button.ativa{background:var(--primary);color:#fff}
+.tv-mode .papel-seg button{font-size:clamp(18px,2.6vw,26px);padding:18px 10px}
+.tv-mode #mp-join-code{font-size:clamp(30px,5vw,48px);padding:18px}
+@media(min-width:1000px){.option-btn{font-size:22px;padding:20px 24px}}
 .podium-bar{width:84px;border-radius:12px 12px 0 0;background:var(--surface-2);border:1.5px solid var(--border);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:24px}
 .offline-banner{display:none;background:#8a6d00;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;font-weight:600}
 .offline-banner.show{display:block}
@@ -815,15 +832,23 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <button class="icon-btn" data-go="screen-home" aria-label="Voltar">←</button>
     <h1>👥 Multiplayer</h1><span style="width:44px"></span>
   </div>
-  <p class="small muted" style="margin-top:0">Quem cria a sala é o <b>anfitrião</b> (a música toca no celular dele) e quem entra pelo código/link no outro celular é <b>jogador</b> — partida de verdade, entre aparelhos, em tempo real. <b>Sem jogador de teste, sem bot:</b> só gente de verdade. Logado com a conta da casa entra direto; convidado entra só com o nome. A modalidade <b>com TV</b> entra na próxima parte.</p>
+  <p class="small muted" style="margin-top:0">Quem cria a sala é o <b>anfitrião</b> e quem entra pelo código/link no outro celular é <b>jogador</b> — partida de verdade, entre aparelhos, em tempo real. <b>Sem TV</b>, a música toca no celular do anfitrião. <b>Com TV</b>, a TV entra pelo código sem logar, toca a música e mostra o jogo na tela grande; os celulares só respondem. <b>Sem jogador de teste, sem bot:</b> só gente de verdade.</p>
   <div class="mode-cards">
     <button class="mode-card" id="btn-mp-notv"><span class="ico">📱</span><b>Sem TV</b><span>Crie a sala e mande o código/link. A música toca no celular de quem criou.</span></button>
-    <button class="mode-card" id="btn-mp-tv"><span class="ico">📺</span><b>Com TV</b><span>Na próxima parte: música, placar e QR na tela grande; alternativas no celular de cada um.</span></button>
+    <button class="mode-card" id="btn-mp-tv"><span class="ico">📺</span><b>Com TV</b><span>Crie a sala, abra o link da TV na tela grande: música, placar e QR nela; alternativas no celular de cada um.</span></button>
   </div>
+  <h3>Este aparelho é…</h3>
+  <div class="papel-seg" role="tablist" aria-label="Papel deste aparelho">
+    <button id="papel-jogador" type="button">🎧 Jogador</button>
+    <button id="papel-tela" type="button">📺 Tela da sala</button>
+  </div>
+  <p class="small muted" id="papel-nota"></p>
   <h3>Entrar numa sala</h3>
   <div class="input-group"><label for="mp-join-code">Código da sala</label>
     <input type="text" id="mp-join-code" placeholder="Ex.: ABC234" maxlength="6" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center"></div>
-  <button class="btn btn-outline" id="btn-mp-join">Entrar na sala</button>
+  <button class="btn btn-outline" id="btn-mp-join">🎧 Entrar como jogador</button>
+  <button class="btn btn-outline" id="btn-mp-join-tv">📺 Entrar como tela da sala (sem login)</button>
+  <p class="small muted">Qualquer aparelho pode ser a <b>tela da sala</b> (toca a música e mostra o jogo, sem pontuar) ou <b>jogador</b> (responde e pontua — inclusive na TV, pelo controle/clique). O aparelho lembra o papel escolhido. Como tela, não precisa de conta nem de nome: digite o código, entre e aperte o botão grande para liberar o som.</p>
 </section>
 
 <!-- ================= MULTIPLAYER: LOBBY ================= -->
@@ -841,6 +866,16 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <div class="grid-2">
     <button class="btn btn-outline btn-small" id="btn-mp-copy-code" style="margin-top:0">📋 Copiar código</button>
     <button class="btn btn-outline btn-small" id="btn-mp-copy-link" style="margin-top:0">🔗 Copiar link</button>
+  </div>
+  <div id="mp-tv-box" style="display:none">
+    <h3>📺 TV da sala</h3>
+    <p class="small" id="mp-tv-status" style="font-weight:700"></p>
+    <p class="small muted" style="word-break:break-all" id="mp-tv-link"></p>
+    <button class="btn btn-outline btn-small" id="btn-mp-copy-tv-link">🔗 Copiar link da TV</button>
+  </div>
+  <div id="mp-tv-liberar" style="display:none">
+    <button class="btn tv-big-btn" id="btn-tv-liberar">🔊 Liberar som da TV</button>
+    <p class="small muted" style="text-align:center">Aperte uma vez com o controle ou o mouse — é o navegador que exige, para a música poder tocar sozinha nas rodadas.</p>
   </div>
   <h3>Jogadores</h3>
   <div class="player-list" id="mp-player-list"></div>
@@ -921,7 +956,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <div id="mp-stage"></div>
   <div class="reactions-bar" id="mp-reactions"></div>
-  <p class="small muted">Reações aparecem flutuando para todo mundo na sala. 😄</p>
+  <p class="small muted" id="mp-reactions-note">Reações aparecem flutuando para todo mundo na sala. 😄</p>
 </section>
 
 <div id="youtube-player-container" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><div id="youtube-player"></div></div>
@@ -940,9 +975,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v2.7 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v3.0 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "2.7";
+const APP_VERSION = "3.0";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2228,10 +2263,11 @@ let telaAtual="screen-home", telaAnterior="screen-home";
 function mudarTela(id){
   telaAnterior=telaAtual; telaAtual=id;
   document.querySelectorAll(".screen").forEach(t=>t.classList.toggle("active",t.id===id));
-  $("app-container").classList.toggle("wide", id==="screen-mp-game" && mp.visao==="tv");
+  $("app-container").classList.toggle("wide", id==="screen-mp-game" && typeof mp!=="undefined" && mp.souTv);
   $("app-container").classList.toggle("access-wide", id==="screen-home" && !perfilAtual);
   window.scrollTo({top:0});
   if(id==="screen-home") atualizarHome();
+  if(id==="screen-mp"&&typeof atualizarPapelUI==="function") atualizarPapelUI();
   if(id==="screen-setup") prepararSetup();
   if(id==="screen-settings") prepararSettings();
   if(id==="screen-profile") prepararPerfil();
@@ -5721,12 +5757,18 @@ async function excluirPacoteCompartilhadoUI(id){
   }
 }
 
-/* ================= MULTIPLAYER REAL sem TV (parte 2, v2.7) =================
+/* ================= MULTIPLAYER REAL sem TV e com TV (partes 2 e 3, v3.0) =================
    Salas de verdade no Supabase: anfitrião cria, outro aparelho entra
    pelo código/link e os dois se veem em tempo real. Regras do Fábio
    (2026-12-19): SEM jogador de teste/bot (só gente de verdade; sozinho
    = espera convidando a compartilhar) e SEM seletor "ver como" (papel
-   = modalidade + forma de entrada). Modalidade com TV é a parte 3.
+   = modalidade + forma de entrada). Com TV (parte 3): a TV entra pelo
+   código/link sem logar, libera o som com um botão grande, toca o áudio
+   e mostra o jogo; celulares só respondem/reagem. Sem SQL novo: a TV é
+   uma linha especial da sala (foto "tv"), pronto=som liberado e os
+   sinais dela viajam na coluna resposta. Ela não joga nem pontua e não
+   conta no "todos prontos". Se a TV cair, o anfitrião pode continuar
+   sem TV (áudio volta ao celular dele) ou encerrar.
 
    Como funciona, sem SDK: o anfitrião é a autoridade da partida — ele
    monta a fila (filtro, anti-ambiguidade e veto dele), toca o áudio no
@@ -5771,7 +5813,10 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   replayPreparando:false, inicioRodada:0, desbloqueouEm:0, pollTimer:null,
   pollContador:0, lendo:false, reacoesVistas:{}, jogadoresConhecidos:new Set(), ocupado:false,
   respondiRodada:-1, minhaResposta:null, revealAgendado:false,
-  autoAssinaturaCancelada:"", autoContagemAte:0 };
+  autoAssinaturaCancelada:"", autoContagemAte:0,
+  souTv:false, tvId:null, tvLiberada:false, audioNaTv:false,
+  tvAudioLiberadoLocal:false, tvTocandoChave:"", tvEventoVisto:"",
+  tvCaiuAvisado:false, tvModalAberto:false, tvReconhecida:false };
 function mpTimer(fn,ms){ const t=setTimeout(fn,ms); mp.timers.push(t); return t; }
 function mpLimparTimers(){ mp.timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); mp.timers=[]; }
 function gerarCodigoSala(){
@@ -5787,6 +5832,58 @@ function tokenAleatorio(){
          Math.random().toString(36).slice(2);
 }
 function euMp(){ return mp.jogadores.find(j=>j.id===mp.euId)||null; }
+/* TV (parte 3): participante especial, sem login, não joga nem pontua.
+   Reaproveita as tabelas/RPC das salas (sem SQL novo): a linha da TV tem
+   foto "tv" (marcador), pronto=true significa "som liberado" e a coluna
+   resposta carrega os sinais dela para o anfitrião (áudio começou/erro/
+   replay/pular). Ela nunca entra em pronto/placar/respostas. */
+function ehLinhaTv(j){ return !!j&&(j.foto==="tv"||j.ehTv); }
+function jogadoresReais(){ return mp.jogadores.filter(j=>!ehLinhaTv(j)); }
+function linhaTv(){
+  const tvs=mp.jogadores.filter(j=>ehLinhaTv(j));
+  if(!tvs.length) return null;
+  /* Uma tela por sala: vale a que entrou por último (assumir troca). */
+  return tvs.sort((a,b)=>String(b.entrouEm||"").localeCompare(String(a.entrouEm||"")))[0];
+}
+function comTv(){ return mp.modo==="com-tv"; }
+function audioNaTvAtivo(){ return comTv()&&mp.audioNaTv&&!!linhaTv(); }
+function linkDaTv(codigo){ return APP_URL+"?sala="+codigo+"&tv=1"; }
+/* Papel do aparelho (desenho do Fábio, 2026-12-19): "tela da sala" é um
+   papel que qualquer aparelho assume ao entrar — TV pode jogar como
+   jogadora e celular pode ser a tela. Não é o antigo "ver como" de
+   prévia: é a forma de entrada de verdade. Padrão inteligente: tela
+   larga/navegador de TV abre como tela; o aparelho lembra a troca. */
+const LS_PAPEL="songguess_papel_aparelho";
+function papelPadraoAparelho(){
+  const ua=navigator.userAgent||"";
+  if(/smart-?tv|hbbtv|webos|tizen|netcast|viera|bravia|android tv|googletv|appletv|roku/i.test(ua))
+    return "tela";
+  return window.innerWidth>=1000?"tela":"jogador";
+}
+function papelAparelho(){
+  try{
+    const salvo=localStorage.getItem(LS_PAPEL);
+    if(salvo==="tela"||salvo==="jogador") return salvo;
+  }catch(e){}
+  return papelPadraoAparelho();
+}
+function definirPapelAparelho(papel){
+  try{ localStorage.setItem(LS_PAPEL,papel); }catch(e){}
+  atualizarPapelUI();
+}
+function atualizarPapelUI(){
+  const papel=papelAparelho();
+  const bj=$("papel-jogador"), bt=$("papel-tela");
+  if(!bj||!bt) return;
+  bj.classList.toggle("ativa",papel==="jogador");
+  bt.classList.toggle("ativa",papel==="tela");
+  document.body.classList.toggle("tv-mode",papel==="tela"||mp.souTv);
+  $("papel-nota").textContent=papel==="tela"
+    ? "📺 Este aparelho abre como tela da sala: digite o código e entre — a música toca aqui."
+    : "🎧 Este aparelho abre como jogador: você responde e pontua aqui.";
+  $("btn-mp-join-tv").className=papel==="tela"?"btn tv-big-btn":"btn btn-outline";
+  $("btn-mp-join").className=papel==="jogador"?"btn":"btn btn-outline";
+}
 function salaNaoAtivada(err){
   return rpcAusente(err)||supaTabelaAusente(err)||
     /songguess_sala|42P01|PGRST202|PGRST205/i.test(String(err&&err.message||""));
@@ -5800,6 +5897,8 @@ function traduzirErroSala(err){
     return "Essa sala expirou (salas valem por algumas horas). Peça um código novo para o anfitrião. ⏰";
   if(/sala_encerrada/.test(m))
     return "Essa sala já foi encerrada pelo anfitrião. Peça um código novo para jogar de novo. 👋";
+  if(/sala_sem_tv/.test(m))
+    return "Essa sala foi criada sem TV. Peça para o anfitrião criar uma sala “Com TV” e mandar o código novo. 📺";
   if(/fora_da_sala/.test(m))
     return "Você não está mais nessa sala (talvez ela tenha sido encerrada). Entre de novo pelo código. 👋";
   if(/codigo_em_uso/.test(m)) return "Esse código acabou de ser usado; tentando outro…";
@@ -5812,7 +5911,8 @@ function salvarSalaLocal(){
   try{ localStorage.setItem(LS_SALA_ATUAL,JSON.stringify({
     codigo:mp.codigo, meuToken:mp.meuToken,
     anfitriaoToken:mp.anfitriaoToken||"", euId:mp.euId,
-    souAnfitriao:mp.souAnfitriao, em:Date.now() })); }catch(e){}
+    souAnfitriao:mp.souAnfitriao, souTv:mp.souTv, modo:mp.modo,
+    em:Date.now() })); }catch(e){}
 }
 function limparSalaLocal(){ try{ localStorage.removeItem(LS_SALA_ATUAL); }catch(e){} }
 function nomeFotoParaSala(){
@@ -5821,11 +5921,15 @@ function nomeFotoParaSala(){
 }
 function estadoInicialSala(){
   return { fase:"lobby", opcoes:mp.opcoes, rodada:0, totalRodadas:0,
-           rodadaDados:null, placar:{} };
+           rodadaDados:null, placar:{}, modalidade:mp.modo,
+           audioNaTv:comTv(), tvId:null, tvLiberada:false };
 }
 const TransporteReal={
-  async criarSala(){
+  async criarSala(modo){
     if(mp.ocupado) return; mp.ocupado=true;
+    mp.modo=modo==="com-tv"?"com-tv":"sem-tv";
+    mp.souTv=false; mp.audioNaTv=comTv(); mp.tvId=null; mp.tvLiberada=false;
+    mp.tvCaiuAvisado=false;
     const {nome,foto}=nomeFotoParaSala();
     mp.meuToken=tokenAleatorio(); mp.anfitriaoToken=tokenAleatorio();
     mp.souAnfitriao=true; mp.estado="lobby"; mp.rodada=0; mp.placar={};
@@ -5850,7 +5954,9 @@ const TransporteReal={
       abrirLobby();
       mpIniciarPolling();
       await mpLerSala(true);
-      toast("Sala "+mp.codigo+" criada! Mande o código ou o link para a outra pessoa. 👥","success");
+      toast(comTv()
+        ? "Sala "+mp.codigo+" criada! Abra o link da TV na tela grande e mande o código para os jogadores. 📺"
+        : "Sala "+mp.codigo+" criada! Mande o código ou o link para a outra pessoa. 👥","success");
     }catch(e){
       toast(traduzirErroSala(e),"error");
       mp.codigo=""; mp.souAnfitriao=false;
@@ -5870,7 +5976,9 @@ const TransporteReal={
       const r=await mpRpc("songguess_sala_entrar",{
         p_codigo:codigo, p_jogador_token:mp.meuToken,
         p_nome:nome, p_foto:foto });
-      mp.codigo=codigo; mp.euId=r.jogador_id;
+      mp.codigo=codigo; mp.euId=r.jogador_id; mp.souTv=false;
+      mp.modo=(r.estado&&r.estado.modalidade)==="com-tv"?"com-tv":"sem-tv";
+      mp.audioNaTv=!!(r.estado&&r.estado.audioNaTv);
       mp.souAnfitriao=!!r.eh_anfitriao&&!!mp.anfitriaoToken;
       salvarSalaLocal();
       abrirLobby();
@@ -5883,6 +5991,64 @@ const TransporteReal={
       if(/sala_nao_encontrada|sala_expirada|sala_encerrada/.test(String(e.message||"")))
         limparSalaLocal();
     }finally{ mp.ocupado=false; }
+  },
+  async entrarComoTv(codigo){
+    if(mp.ocupado) return; mp.ocupado=true;
+    let guardada=null;
+    try{ guardada=JSON.parse(localStorage.getItem(LS_SALA_ATUAL)||"null"); }catch(e){}
+    const mesmoLugar=guardada&&guardada.codigo===codigo&&guardada.souTv&&guardada.meuToken;
+    mp.meuToken=mesmoLugar?guardada.meuToken:tokenAleatorio();
+    mp.anfitriaoToken="";
+    try{
+      const r=await mpRpc("songguess_sala_entrar",{
+        p_codigo:codigo, p_jogador_token:mp.meuToken,
+        p_nome:"📺 TV", p_foto:"tv" });
+      if(r.estado&&r.estado.modalidade&&r.estado.modalidade!=="com-tv"){
+        try{ await mpRpc("songguess_sala_sair",{ p_codigo:codigo,
+          p_jogador_token:mp.meuToken, p_anfitriao_token:null }); }catch(e){}
+        throw new Error("sala_sem_tv");
+      }
+      if(r.estado&&r.estado.tvId&&r.estado.tvId!==r.jogador_id){
+        const assumir=await abrirModal("📺 Já existe uma tela nesta sala",
+          "<p>Outra tela já está cuidando do som e do placar. Quer <b>assumir como tela</b> neste aparelho? A outra tela sai do papel (os jogadores continuam).</p>",
+          [{rotulo:"Assumir como tela",valor:true,classe:"btn"},
+           {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+        if(!assumir){
+          try{ await mpRpc("songguess_sala_sair",{ p_codigo:codigo,
+            p_jogador_token:mp.meuToken, p_anfitriao_token:null }); }catch(e){}
+          toast("Beleza, a outra tela continua. 📺","success");
+          return;
+        }
+      }
+      mp.codigo=codigo; mp.euId=r.jogador_id; mp.souTv=true;
+      mp.souAnfitriao=false;
+      mp.modo="com-tv"; mp.audioNaTv=true;
+      mp.tvAudioLiberadoLocal=false; mp.tvTocandoChave=""; mp.tvReconhecida=false;
+      document.body.classList.add("tv-mode");
+      salvarSalaLocal();
+      abrirLobby();
+      mpIniciarPolling();
+      await mpLerSala(true);
+      toast("TV conectada na sala "+codigo+"! Aperte o botão grande para liberar o som. 🔊","success");
+    }catch(e){
+      document.body.classList.add("tv-mode");
+      mudarTela("screen-mp");
+      const erro=document.createElement("div");
+      erro.className="tv-erro"; erro.id="tv-erro-entrada";
+      erro.textContent="📺 "+traduzirErroSala(e);
+      const antiga=$("tv-erro-entrada"); if(antiga) antiga.remove();
+      $("screen-mp").appendChild(erro);
+      toast(traduzirErroSala(e),"error");
+      if(/sala_nao_encontrada|sala_expirada|sala_encerrada/.test(String(e.message||"")))
+        limparSalaLocal();
+    }finally{ mp.ocupado=false; }
+  },
+  async sinalTv(evento,extra){
+    try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
+      p_jogador_token:mp.meuToken,
+      p_resposta:Object.assign({ tvEvento:evento, rodada:mp.rodada,
+        tentativa:mp.rodadaDados?mp.rodadaDados.tentativa||0:0,
+        em:Date.now() },extra||{}) }); }catch(e){}
   },
   async definirPronto(pronto){
     const eu=euMp(); if(eu) eu.pronto=pronto;
@@ -5925,7 +6091,9 @@ const TransporteReal={
     const eraAnfitriao=mp.souAnfitriao;
     mpPararPolling(); mpLimparTimers(); audioMotor.parar();
     mp.codigo=""; mp.jogadores=[]; mp.estado="lobby"; mp.euId=null;
-    mp.souAnfitriao=false; mp.anfitriaoToken=""; limparSalaLocal();
+    mp.souAnfitriao=false; mp.anfitriaoToken=""; mp.souTv=false;
+    mp.tvAudioLiberadoLocal=false; limparSalaLocal();
+    document.body.classList.remove("tv-mode");
     $("app-container").classList.remove("wide");
     mudarTela("screen-mp");
     if(codigo&&token){
@@ -5964,7 +6132,8 @@ async function mpLerSala(forcar){
     const m=String(e.message||"");
     if(/fora_da_sala|sala_nao_encontrada|sala_expirada/.test(m)){
       mpPararPolling(); mpLimparTimers(); audioMotor.parar();
-      limparSalaLocal(); mp.codigo=""; mp.jogadores=[];
+      limparSalaLocal(); mp.codigo=""; mp.jogadores=[]; mp.souTv=false;
+      document.body.classList.remove("tv-mode");
       mudarTela("screen-mp");
       toast("A sala foi encerrada pelo anfitrião. Crie outra ou entre com um código novo. 👋","error");
     }else{
@@ -5997,15 +6166,16 @@ function mpAplicarLeitura(dados){
     const respondeu=!!(j.resposta&&j.resposta.rodada===(estado.rodada??mp.rodada))||
       (j.id===mp.euId&&mp.respondiRodada===(estado.rodada??mp.rodada));
     return { id:j.id, nome:j.nome, foto:j.foto||"", pronto:!!j.pronto,
+      ehTv:j.foto==="tv",
       ehAnfitriao:!!j.eh_anfitriao, pontos:p.pontos||0, acertos:p.acertos||0,
       acertouUltima:p.acertouUltima??null, respondeu,
-      resposta:j.resposta||null, vistoEm:j.visto_em, reacao:j.reacao||null,
+      resposta:j.resposta||null, vistoEm:j.visto_em, entrouEm:j.entrou_em, reacao:j.reacao||null,
       opcoes:[] };
   });
   /* reações novas dos outros aparelhos (sem repetir reação velha de
      quem já estava na sala quando entrei) */
   mp.jogadores.forEach(j=>{
-    if(j.id===mp.euId) return;
+    if(j.id===mp.euId||ehLinhaTv(j)) return;
     const conhecido=mp.jogadoresConhecidos.has(j.id);
     if(j.reacao&&j.reacao.em&&mp.reacoesVistas[j.id]!==j.reacao.em){
       mp.reacoesVistas[j.id]=j.reacao.em;
@@ -6016,6 +6186,11 @@ function mpAplicarLeitura(dados){
   });
   if(mp.souAnfitriao){
     /* Anfitrião manda no estado; a leitura só traz jogadores/respostas. */
+    const tv=linhaTv();
+    const tvMudou=(tv?tv.id:null)!==mp.tvId||!!(tv&&tv.pronto)!==mp.tvLiberada;
+    mp.tvId=tv?tv.id:null; mp.tvLiberada=!!(tv&&tv.pronto);
+    if(comTv()&&tvMudou) mpHostEscreverEstado();
+    if(comTv()) mpHostChecarTv(dados);
     if(telaAtual==="screen-mp-lobby") renderizarLobby();
     if(mp.estado==="lobby"||mp.estado==="contagem-inicio")
       mpHostChecarContagemAutomatica();
@@ -6024,7 +6199,19 @@ function mpAplicarLeitura(dados){
       renderizarPartidaMp();
     return;
   }
-  /* Jogador: segue o estado que o anfitrião escreveu. */
+  /* Jogador/TV: segue o estado que o anfitrião escreveu. */
+  if(mp.souTv&&estado.tvId===mp.euId) mp.tvReconhecida=true;
+  if(mp.souTv&&mp.tvReconhecida&&estado.tvId&&estado.tvId!==mp.euId){
+    mpPararPolling(); audioMotor.parar(); limparSalaLocal();
+    mp.codigo=""; mp.jogadores=[]; mp.souTv=false;
+    document.body.classList.remove("tv-mode"); atualizarPapelUI();
+    mudarTela("screen-mp");
+    toast("Outra tela assumiu esta sala. 📺 Para voltar a ser a tela, entre de novo pelo código.","error");
+    return;
+  }
+  if(estado.modalidade) mp.modo=estado.modalidade;
+  mp.audioNaTv=!!estado.audioNaTv;
+  mp.tvId=estado.tvId||null; mp.tvLiberada=!!estado.tvLiberada;
   mp.opcoes=Object.assign({},mp.opcoes,estado.opcoes||{});
   mp.rodada=estado.rodada||0;
   mp.totalRodadas=estado.totalRodadas||0;
@@ -6042,6 +6229,7 @@ function mpAplicarLeitura(dados){
   }
   if(mp.estado==="encerrada"){
     mpPararPolling(); limparSalaLocal(); mp.codigo=""; mp.jogadores=[];
+    mp.souTv=false; document.body.classList.remove("tv-mode");
     mudarTela("screen-mp");
     toast("O anfitrião encerrou a sala. Crie outra ou entre com um código novo. 👋","error");
     return;
@@ -6058,6 +6246,7 @@ function mpAplicarLeitura(dados){
   if(telaAtual!=="screen-mp-game"){
     renderizarReacoes(); mudarTela("screen-mp-game");
   }
+  if(mp.souTv) tvChecarAudio();
   if(mp.estado==="contagem"&&faseAnterior!=="contagem") contagemVisualMp();
   else if(mp.estado!=="contagem"){
     if(mp.estado==="tocando"&&faseAnterior!=="tocando")
@@ -6066,7 +6255,7 @@ function mpAplicarLeitura(dados){
   }
   /* anfitrião sem sinal: avisa sem fingir que está tudo bem */
   const host=mp.jogadores.find(j=>j.ehAnfitriao);
-  if(host&&dados.agora&&host.vistoEm){
+  if(!mp.souTv&&host&&dados.agora&&host.vistoEm){
     const silencio=(new Date(dados.agora)-new Date(host.vistoEm))/1000;
     if(silencio>25&&telaAtual==="screen-mp-lobby"){
       const st=$("mp-conn-status");
@@ -6075,13 +6264,18 @@ function mpAplicarLeitura(dados){
     }
   }
 }
+function notaOndeSaiAudio(){
+  return audioNaTvAtivo()||(comTv()&&mp.audioNaTv)
+    ? "🔊 o áudio sai na TV — os celulares são só alternativas e reações"
+    : "🔊 o áudio sai no celular do anfitrião — os outros celulares são só alternativas e reações";
+}
 function contagemVisualMp(){
   let n=3;
   const desenhar=()=>{
     if(telaAtual!=="screen-mp-game"||mp.estado!=="contagem") return;
     $("mp-stage").innerHTML='<div class="tv-stage"><p class="muted">Preparem-se…</p>'+
       '<div style="font-size:84px;font-weight:800;color:var(--primary)">'+n+"</div>"+
-      '<p class="small muted">Sala '+esc(mp.codigo)+' · 🔊 o áudio sai no celular do anfitrião</p></div>';
+      '<p class="small muted">Sala '+esc(mp.codigo)+' · '+esc(notaOndeSaiAudio())+'</p></div>';
     atualizarVisaoMp();
   };
   desenhar();
@@ -6094,15 +6288,23 @@ function contagemVisualMp(){
 }
 /* ---------- lobby ---------- */
 function abrirLobby(){
-  $("mp-lobby-title").textContent="📱 Sala sem TV";
-  $("mp-lobby-desc").innerHTML=mp.souAnfitriao
-    ? "Você é o <b>anfitrião</b>: mande o código ou o link para a outra pessoa entrar como jogador no celular dela. Sem bot: só aparece quem entrou de verdade."
-    : "Você entrou como <b>jogador</b>. Marque “Estou pronto” e espere o anfitrião começar — a música toca no celular dele.";
-  $("mp-audio-note").textContent=
-    "🔊 O áudio sai no celular do anfitrião (quem criou a sala) — os outros celulares são só alternativas e reações.";
+  document.body.classList.toggle("tv-mode",!!mp.souTv);
+  $("mp-lobby-title").textContent=mp.souTv?"📺 TV da sala":
+    comTv()?"📺 Sala com TV":"📱 Sala sem TV";
+  $("mp-lobby-desc").innerHTML=mp.souTv
+    ? "Aponte a câmera do celular para o QR ou digite o código para entrar como jogador. A música e o placar aparecem aqui na TV."
+    : mp.souAnfitriao
+    ? (comTv()
+      ? "Você é o <b>anfitrião</b>: abra o <b>link da TV</b> na tela grande e mande o código/link para os jogadores entrarem no celular. Você configura e inicia daqui."
+      : "Você é o <b>anfitrião</b>: mande o código ou o link para a outra pessoa entrar como jogador no celular dela. Sem bot: só aparece quem entrou de verdade.")
+    : "Você entrou como <b>jogador</b>. Marque “Estou pronto” e espere o anfitrião começar.";
+  $("mp-audio-note").textContent=notaOndeSaiAudio()+".";
   $("mp-room-code").textContent=mp.codigo;
   $("mp-room-link").textContent=linkDaSala(mp.codigo);
-  desenharQRCode($("mp-qr"),linkDaSala(mp.codigo),{tamanho:190});
+  desenharQRCode($("mp-qr"),linkDaSala(mp.codigo),{tamanho:mp.souTv?300:190});
+  $("mp-tv-box").style.display=(comTv()&&!mp.souTv)?"block":"none";
+  $("mp-tv-link").textContent=linkDaTv(mp.codigo);
+  $("mp-tv-liberar").style.display=mp.souTv&&!mp.tvAudioLiberadoLocal?"block":"none";
   $("mp-host-options").style.display=mp.souAnfitriao?"block":"none";
   $("mp-guest-options").style.display=mp.souAnfitriao?"none":"block";
   $("btn-mp-start").style.display=mp.souAnfitriao?"block":"none";
@@ -6209,7 +6411,8 @@ function rotuloReplayMp(){
   return "🔁 Tocar de novo ("+restam+(restam===1?" restante":" restantes")+")";
 }
 function replayDisponivelMp(){
-  return mp.souAnfitriao&&mp.estado==="tocando"&&!mp.replayPreparando&&
+  const quemToca=mp.souTv||(mp.souAnfitriao&&!audioNaTvAtivo());
+  return quemToca&&mp.estado==="tocando"&&!mp.replayPreparando&&
          mp.replaysUsados<mp.opcoes.replays;
 }
 function tocarDeNovoMp(){
@@ -6220,7 +6423,9 @@ function tocarDeNovoMp(){
   audioMotor.aoComecar=()=>{
     mp.replayPreparando=false; mp.replaysUsados++;
     if(mp.rodadaDados) mp.rodadaDados.replaysUsados=mp.replaysUsados;
-    mpHostEscreverEstado(); renderizarPartidaMp();
+    if(mp.souTv) TransporteReal.sinalTv("replay",{replaysUsados:mp.replaysUsados});
+    else mpHostEscreverEstado();
+    renderizarPartidaMp();
   };
   audioMotor.aoErro=()=>{ mp.replayPreparando=false; renderizarPartidaMp(); };
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
@@ -6228,15 +6433,19 @@ function tocarDeNovoMp(){
 function botaoReplayHTML(){
   if(mp.opcoes.replays<=0)
     return '<p class="small muted">🔁 Repetir o trecho: desligado pelo anfitrião.</p>';
-  if(!mp.souAnfitriao)
-    return '<p class="small muted">🔁 O anfitrião pode tocar o trecho de novo ('+
+  if(mp.souAnfitriao&&audioNaTvAtivo())
+    return '<p class="small muted">🔁 Tocar de novo fica na TV ('+
+      (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+"x")+
+      ' por rodada)'+(mp.replaysUsados?" — já repetiu "+mp.replaysUsados+"x":"")+'.</p>';
+  if(!mp.souAnfitriao&&!mp.souTv)
+    return '<p class="small muted">🔁 '+(audioNaTvAtivo()?"Na TV dá":"O anfitrião pode")+' tocar o trecho de novo ('+
       (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+"x")+
       ' por rodada)'+(mp.replaysUsados?" — já repetiu "+mp.replaysUsados+"x":"")+'.</p>';
   return '<button class="btn btn-outline" id="mp-btn-replay"'+
     (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
 }
 function notaAudioMpHTML(){
-  return '<p class="small muted">🔊 O áudio sai no celular do anfitrião — os outros celulares só com alternativas e reações.</p>';
+  return '<p class="small muted">'+esc(notaOndeSaiAudio())+'.</p>';
 }
 function resumoOpcoesMpHTML(){
   const o=mp.opcoes;
@@ -6254,16 +6463,30 @@ function resumoOpcoesMpHTML(){
       : "🎵 Sem “Estou pronto”: o anfitrião decide quando iniciar");
 }
 function todosProntosMp(){
-  return mp.jogadores.length>0&&mp.jogadores.every(j=>j.pronto);
+  const reais=jogadoresReais();
+  return reais.length>0&&reais.every(j=>j.pronto);
 }
 function assinaturaProntosMp(){
-  return mp.jogadores.map(j=>j.id+(j.pronto?":1":":0")).sort().join(",");
+  return jogadoresReais().map(j=>j.id+(j.pronto?":1":":0")).sort().join(",");
 }
 function renderizarLobby(){
   if(telaAtual!=="screen-mp-lobby") return;
   const agora=Date.now();
   const exigir=mp.opcoes.exigirPronto!==false;
-  $("mp-player-list").innerHTML=mp.jogadores.map(j=>{
+  const reais=jogadoresReais();
+  const tv=linhaTv();
+  if(comTv()&&!mp.souTv){
+    $("mp-tv-box").style.display="block";
+    $("mp-tv-link").textContent=linkDaTv(mp.codigo);
+    $("mp-tv-status").textContent=!tv
+      ? "⏳ Aguardando a TV entrar: abra o link abaixo na TV (ou digite o código nela e toque em “Entrar como TV”)."
+      : tv.pronto
+      ? "✅ TV conectada e som liberado — a música vai tocar nela."
+      : "📺 TV conectada! Falta apertar o botão grande “Liberar som da TV” nela.";
+  }
+  $("mp-tv-liberar").style.display=mp.souTv&&!mp.tvAudioLiberadoLocal?"block":"none";
+  $("mp-audio-note").textContent=notaOndeSaiAudio()+".";
+  $("mp-player-list").innerHTML=reais.map(j=>{
     const semSinal=j.vistoEm&&(agora-new Date(j.vistoEm).getTime()>25000);
     const estado=semSinal?"📴 sem sinal"
       :exigir?(j.pronto?"✅ pronto":"⏳ aguardando"):"🎵 na sala";
@@ -6272,17 +6495,23 @@ function renderizarLobby(){
     (j.ehAnfitriao?' <span class="small">👑 anfitrião</span>':"")+"</span>"+
     '<span class="state'+(exigir&&j.pronto?" ready":"")+'">'+estado+"</span></div>";
   }).join("");
-  if(mp.jogadores.length<2)
-    $("mp-player-list").innerHTML+='<p class="small muted" style="text-align:center;margin:10px 0">⏳ Só você por aqui por enquanto. Compartilhe o <b>código</b> ou o <b>link</b> da sala — quem entrar no outro celular aparece aqui na hora. Sem jogador de teste, sem bot.</p>';
+  if(reais.length<2)
+    $("mp-player-list").innerHTML+='<p class="small muted" style="text-align:center;margin:10px 0">⏳ '+
+      (mp.souTv?"Aguardando os jogadores entrarem pelo código/QR…"
+       :"Só você por aqui por enquanto. Compartilhe o <b>código</b> ou o <b>link</b> da sala — quem entrar no outro celular aparece aqui na hora. Sem jogador de teste, sem bot.")+"</p>";
   /* aviso claro para todos, nos dois modos (desenho do Fábio) */
-  $("mp-pronto-aviso").textContent=exigir
+  $("mp-pronto-aviso").textContent=mp.souTv
+    ? (mp.tvAudioLiberadoLocal
+        ? "✅ Som liberado! Aguardando o anfitrião começar pelo celular…"
+        : "🔊 Aperte o botão grande acima para liberar o som da TV.")
+    : exigir
     ? (mp.opcoes.inicioAutomatico
         ? "✅ Aperte “Estou pronto” — com todos prontos, a contagem de "+
           (mp.opcoes.contagemInicio||10)+"s começa e a partida inicia sozinha."
         : "✅ Aperte “Estou pronto” — a partida só começa quando todos estiverem prontos.")
     : "Não precisa avisar que está pronto — o anfitrião decide quando iniciar a partida.";
   const eu=euMp();
-  $("btn-mp-ready").style.display=exigir?"block":"none";
+  $("btn-mp-ready").style.display=(exigir&&!mp.souTv)?"block":"none";
   $("btn-mp-ready").textContent=eu&&eu.pronto?"↩️ Não estou pronto":"✅ Estou pronto";
   const contando=mp.estado==="contagem-inicio";
   const areaContagem=$("mp-auto-countdown");
@@ -6301,7 +6530,7 @@ function renderizarLobby(){
     const btn=$("btn-mp-start");
     btn.style.display=contando?"none":"block";
     if(exigir&&!todosProntosMp()){
-      const faltam=mp.jogadores.filter(j=>!j.pronto).map(j=>j.nome);
+      const faltam=jogadoresReais().filter(j=>!j.pronto).map(j=>j.nome);
       btn.disabled=true;
       btn.textContent="▶ Começar partida (falta: "+faltam.join(", ")+")";
     }else{
@@ -6313,20 +6542,43 @@ function renderizarLobby(){
 }
 $("btn-mp-notv").addEventListener("click",()=>{
   if(!perfilAtual){ toast("Entre com seu nome primeiro. 🙂","error"); mudarTela("screen-home"); return; }
-  TransporteReal.criarSala();
+  TransporteReal.criarSala("sem-tv");
 });
-$("btn-mp-tv").addEventListener("click",async()=>{
-  const ok=await abrirModal("📺 Com TV: próxima parte",
-    "<p>A modalidade com TV (música e placar na tela grande, alternativas no celular de cada um) entra na <b>parte 3</b> — não vou fingir que já funciona.</p>"+
-    "<p>Por enquanto dá para jogar de verdade <b>sem TV</b>: você cria a sala, a música toca no seu celular e a outra pessoa responde no celular dela.</p>",
-    [{rotulo:"Criar sala sem TV",valor:true,classe:"btn"},
-     {rotulo:"Agora não",valor:false,classe:"btn-outline"}]);
-  if(ok){
-    if(!perfilAtual){ toast("Entre com seu nome primeiro. 🙂","error"); mudarTela("screen-home"); return; }
-    TransporteReal.criarSala();
-  }
+$("btn-mp-tv").addEventListener("click",()=>{
+  if(!perfilAtual){ toast("Entre com seu nome primeiro. 🙂","error"); mudarTela("screen-home"); return; }
+  TransporteReal.criarSala("com-tv");
+});
+$("papel-jogador").addEventListener("click",()=>definirPapelAparelho("jogador"));
+$("papel-tela").addEventListener("click",()=>definirPapelAparelho("tela"));
+$("btn-mp-join-tv").addEventListener("click",()=>{
+  definirPapelAparelho("tela");
+  const codigo=$("mp-join-code").value.trim().toUpperCase();
+  if(!/^[A-Z2-9]{6}$/.test(codigo)){ toast("O código tem 6 letras/números (sem 0, O, 1 e I).","error"); return; }
+  TransporteReal.entrarComoTv(codigo);
+});
+$("btn-mp-copy-tv-link").addEventListener("click",async()=>
+  toast(await copiarTexto(linkDaTv(mp.codigo))?"Link da TV copiado! 📺":"Não consegui copiar.","success"));
+$("btn-tv-liberar").addEventListener("click",async()=>{
+  /* Gesto do usuário que libera o áudio nos navegadores da TV. */
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,600))]);
+    const osc=ctx.createOscillator(), ganho=ctx.createGain();
+    ganho.gain.value=0; osc.connect(ganho); ganho.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime+0.05);
+  }catch(e){}
+  try{ mp3Player.muted=true;
+    await Promise.race([Promise.resolve(mp3Player.play()).catch(()=>{}),
+                        new Promise(r=>setTimeout(r,600))]);
+    mp3Player.pause(); mp3Player.muted=false; }catch(e){}
+  mp.tvAudioLiberadoLocal=true;
+  $("mp-tv-liberar").style.display="none";
+  await TransporteReal.definirPronto(true);
+  toast("Som da TV liberado! 🔊 A música vai tocar aqui.","success");
+  tvChecarAudio();
 });
 $("btn-mp-join").addEventListener("click",()=>{
+  definirPapelAparelho("jogador");
   const codigo=$("mp-join-code").value.trim().toUpperCase();
   if(!/^[A-Z2-9]{6}$/.test(codigo)){ toast("O código tem 6 letras/números (sem 0, O, 1 e I).","error"); return; }
   if(!perfilAtual){ toast("Entre com seu nome primeiro. 🙂","error"); salaPendente=codigo; mudarTela("screen-home"); return; }
@@ -6347,9 +6599,22 @@ $("btn-mp-start").addEventListener("click",async()=>{
   if(!lista.length){ toast("Não há músicas nesse filtro.","error"); return; }
   lerOpcoesLobby();
   $("mp-opt-duration").value=mp.opcoes.duration;
-  if(mp.jogadores.length<2){
+  if(comTv()&&mp.audioNaTv&&!(linhaTv()&&linhaTv().pronto)){
+    const ok=await abrirModal("📺 A TV ainda não está pronta",
+      "<p>"+
+      (!linhaTv()
+        ? "A TV ainda não entrou na sala. Abra o <b>link da TV</b> na tela grande (está no lobby) ou digite o código nela."
+        : "A TV entrou, mas falta apertar o botão grande <b>“Liberar som da TV”</b> nela.")+
+      "</p><p>Dá para esperar a TV, ou começar assim mesmo com o áudio neste celular.</p>",
+      [{rotulo:"Esperar a TV",valor:false,classe:"btn"},
+       {rotulo:"Começar sem TV",valor:true,classe:"btn-outline"}]);
+    if(!ok) return;
+    mp.audioNaTv=false;
+    toast("Beleza: o áudio vai sair neste celular nesta partida. 📱","success");
+  }
+  if(jogadoresReais().length<2){
     const ok=await abrirModal("Começar sozinho?",
-      "<p>Só você está na sala por enquanto — sem bot, sem jogador de teste. Dá para começar assim mesmo (o áudio toca no seu celular e você responde), ou esperar a outra pessoa entrar pelo código/link.</p>",
+      "<p>Só você está na sala por enquanto — sem bot, sem jogador de teste. Dá para começar assim mesmo (você responde no celular), ou esperar a outra pessoa entrar pelo código/link.</p>",
       [{rotulo:"Começar sozinho",valor:true,classe:"btn"},
        {rotulo:"Esperar",valor:false,classe:"btn-outline"}]);
     if(!ok) return;
@@ -6365,7 +6630,9 @@ $("btn-mp-start").addEventListener("click",async()=>{
 $("btn-mp-leave").addEventListener("click",()=>TransporteReal.sairSala());
 $("btn-mp-quit").addEventListener("click",async()=>{
   const ok=await abrirModal("Sair da partida?",
-    mp.souAnfitriao
+    mp.souTv
+      ? "<p>A TV sai da sala. O anfitrião pode continuar a partida sem TV, com o áudio no celular dele.</p>"
+      : mp.souAnfitriao
       ? "<p>Você é o anfitrião: sair <b>encerra a sala para todo mundo</b>.</p>"
       : "<p>Você sai da sala e perde o lugar nesta partida.</p>",
     [{rotulo:"Sair",valor:true,classe:"btn-danger"},{rotulo:"Continuar",valor:false,classe:"btn-outline"}]);
@@ -6404,7 +6671,8 @@ async function mpHostEscreverEstado(){
   if(!mp.souAnfitriao||!mp.codigo) return;
   const estado={ fase:mp.estado, opcoes:mp.opcoes, rodada:mp.rodada,
     totalRodadas:mp.totalRodadas, rodadaDados:mp.rodadaDados,
-    placar:mp.placar };
+    placar:mp.placar, modalidade:mp.modo, audioNaTv:mp.audioNaTv,
+    tvId:mp.tvId, tvLiberada:mp.tvLiberada };
   try{ await mpRpc("songguess_sala_estado",{ p_codigo:mp.codigo,
     p_anfitriao_token:mp.anfitriaoToken, p_estado:estado }); }
   catch(e){ /* polling seguinte tenta de novo; estado local segue */ }
@@ -6415,7 +6683,8 @@ function mpHostChecarContagemAutomatica(){
      depois de cancelar, só rearma quando o conjunto de prontos mudar. */
   if(!mp.souAnfitriao) return;
   const podeContar=mp.opcoes.exigirPronto!==false&&mp.opcoes.inicioAutomatico&&
-    mp.jogadores.length>=2&&todosProntosMp();
+    jogadoresReais().length>=2&&todosProntosMp()&&
+    (!comTv()||!mp.audioNaTv||!!(linhaTv()&&linhaTv().pronto));
   /* conjunto de prontos mudou desde o cancelamento: rearma a contagem */
   if(mp.autoAssinaturaCancelada&&
      assinaturaProntosMp()!==mp.autoAssinaturaCancelada)
@@ -6466,7 +6735,7 @@ function mpHostIniciarPartida(listaFiltrada){
   }
   mp.totalRodadas=mp.playlist.length;
   mp.rodada=0; mp.placar={};
-  mp.jogadores.forEach(j=>{ mp.placar[j.id]={pontos:0,acertos:0,acertouUltima:null}; });
+  jogadoresReais().forEach(j=>{ mp.placar[j.id]={pontos:0,acertos:0,acertouUltima:null}; });
   mp.estado="contagem"; mp.rodadaDados=null;
   mpHostEscreverEstado();
   renderizarReacoes();
@@ -6489,11 +6758,34 @@ function mpHostRodada(tentativa){
   mp.estado="preparando"; mp.preparando=true;
   mp.rodadaDados={ tentativa:tentativa||0, opcoesBase:opcoesBase||[],
     capa:capaDaMusica(m)||"", genero:m.genero||"", replaysUsados:0,
-    musicaReveal:null, certaReveal:"" };
+    musicaReveal:null, certaReveal:"",
+    /* fonte para a TV tocar (sem título/artista: reveal continua segredo) */
+    musicaAudio:{ id:m.id, provedor:m.provedor||"youtube",
+      audio_url:m.audio_url, inicio_segundos:m.inicio_segundos||0,
+      preview_url:m.preview_url||"", mp3_url:m.mp3_url||"" } };
   const eu=euMp();
   if(eu) eu.opcoes=opcoesEmbaralhadasEstavel(mp.rodadaDados.opcoesBase);
   mpHostEscreverEstado();
   renderizarPartidaMp();
+  if(audioNaTvAtivo()){
+    /* Quem toca é a TV: ela lê rodadaDados.musicaAudio, toca com as
+       fontes de reserva e sinaliza "áudio começou" na própria linha.
+       Loading para todos até esse sinal chegar. */
+    mpTimer(()=>mpHostTvSemSinal(),30000);
+    return;
+  }
+  mpHostTocarAudioLocal(m);
+}
+function mpHostAudioComecou(){
+  if(mp.estado!=="preparando") return;
+  mpLimparTimers();
+  mp.preparando=false; mp.estado="tocando";
+  mp.inicioRodada=performance.now(); mp.desbloqueouEm=mp.inicioRodada;
+  mpHostEscreverEstado();
+  renderizarPartidaMp();
+  mpTimer(()=>mpHostReveal(),(mp.opcoes.duration+8)*1000);
+}
+function mpHostTocarAudioLocal(m){
   audioMotor.preparar(m);
   audioMotor.aoErro=()=>{
     if(mp.estado!=="preparando"&&mp.estado!=="tocando") return;
@@ -6502,17 +6794,83 @@ function mpHostRodada(tentativa){
     mpHostSubstituirOuPular();
   };
   /* Loading para todos; timers e respostas só andam quando o áudio
-     começa de verdade no celular do anfitrião (ele sinaliza). */
+     começa de verdade (aqui ou na TV, que sinaliza). */
   audioMotor.aoPreparando=()=>{ mp.preparando=true; renderizarPartidaMp(); };
-  audioMotor.aoComecar=()=>{
-    if(mp.estado!=="preparando") return;
-    mp.preparando=false; mp.estado="tocando";
-    mp.inicioRodada=performance.now(); mp.desbloqueouEm=mp.inicioRodada;
-    mpHostEscreverEstado();
-    renderizarPartidaMp();
-    mpTimer(()=>mpHostReveal(),(mp.opcoes.duration+8)*1000);
-  };
+  audioMotor.aoComecar=()=>mpHostAudioComecou();
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
+}
+async function mpHostTvSemSinal(){
+  if(!mp.souAnfitriao||mp.estado!=="preparando"||!audioNaTvAtivo()) return;
+  const ok=await abrirModal("📺 A TV não respondeu",
+    "<p>A música não começou na TV (ela pode ter fechado, travado ou perdido a rede).</p>"+
+    "<p>Continuar a partida com o áudio <b>neste celular</b>, ou encerrar a sala?</p>",
+    [{rotulo:"Continuar sem TV",valor:true,classe:"btn"},
+     {rotulo:"Encerrar sala",valor:false,classe:"btn-danger"}]);
+  if(!mp.souAnfitriao||mp.estado!=="preparando") return;
+  if(ok){
+    mp.audioNaTv=false; mp.tvCaiuAvisado=true;
+    toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
+    mpHostEscreverEstado(); renderizarPartidaMp();
+    if(mp.musicaAtual) mpHostTocarAudioLocal(mp.musicaAtual);
+  }else TransporteReal.sairSala();
+}
+/* Sinais da TV + queda dela, conferidos a cada leitura do anfitrião. */
+async function mpHostChecarTv(dados){
+  const tv=linhaTv();
+  if(tv&&tv.resposta&&tv.resposta.tvEvento){
+    const chave=tv.resposta.tvEvento+"|"+tv.resposta.rodada+"|"+
+      tv.resposta.tentativa+"|"+tv.resposta.em;
+    if(chave!==mp.tvEventoVisto){
+      mp.tvEventoVisto=chave;
+      const mesmaRodada=tv.resposta.rodada===mp.rodada&&
+        (tv.resposta.tentativa||0)===(mp.rodadaDados?mp.rodadaDados.tentativa||0:0);
+      if(mesmaRodada&&tv.resposta.tvEvento==="audio-comecou"&&mp.estado==="preparando")
+        mpHostAudioComecou();
+      else if(mesmaRodada&&tv.resposta.tvEvento==="audio-erro"&&
+              (mp.estado==="preparando"||mp.estado==="tocando")){
+        mpLimparTimers();
+        toast("⚠️ A música não tocou na TV em nenhuma fonte — trocando, sem contar erro de ninguém.","error");
+        mpHostSubstituirOuPular();
+      }else if(mesmaRodada&&tv.resposta.tvEvento==="replay"&&mp.estado==="tocando"){
+        mp.replaysUsados=tv.resposta.replaysUsados||mp.replaysUsados;
+        if(mp.rodadaDados) mp.rodadaDados.replaysUsados=mp.replaysUsados;
+        mpHostEscreverEstado(); renderizarPartidaMp();
+      }else if(mesmaRodada&&tv.resposta.tvEvento==="pular"&&
+               (mp.estado==="preparando"||mp.estado==="tocando")){
+        mpLimparTimers();
+        toast("Música pulada na TV, sem contar erro de ninguém. ⏭️","success");
+        mpHostSubstituirOuPular();
+      }
+    }
+  }
+  /* TV caiu no meio (sem presença há >15s) com áudio nela: oferece
+     continuar sem TV em vez de travar a partida. */
+  if(!tv||!mp.audioNaTv||mp.tvCaiuAvisado||mp.tvModalAberto) return;
+  if(!["preparando","tocando","reveal"].includes(mp.estado)) return;
+  const silencio=tv.vistoEm&&dados&&dados.agora
+    ? (new Date(dados.agora)-new Date(tv.vistoEm))/1000 : 0;
+  if(silencio<=15) return;
+  mp.tvModalAberto=true;
+  const ok=await abrirModal("📺 A TV saiu da sala",
+    "<p>A TV está sem sinal há "+Math.round(silencio)+"s (fechou ou perdeu a rede).</p>"+
+    "<p>Continuar a partida com o áudio <b>neste celular</b>, ou encerrar a sala?</p>",
+    [{rotulo:"Continuar sem TV",valor:true,classe:"btn"},
+     {rotulo:"Encerrar sala",valor:false,classe:"btn-danger"}]);
+  mp.tvModalAberto=false;
+  if(!mp.souAnfitriao) return;
+  if(ok){
+    mp.audioNaTv=false; mp.tvCaiuAvisado=true;
+    toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
+    mpHostEscreverEstado();
+    if(mp.estado==="preparando"&&mp.musicaAtual){
+      mpLimparTimers(); mpHostTocarAudioLocal(mp.musicaAtual);
+    }else if(mp.estado==="tocando"){
+      /* trecho estava na TV: repete a rodada do início aqui, sem
+         contar replay nem erro de ninguém */
+      mpLimparTimers();
+      mpHostRodada((mp.rodadaDados?mp.rodadaDados.tentativa||0:0)+1);
+    }else renderizarPartidaMp();
+  }else TransporteReal.sairSala();
 }
 function mpHostSubstituirOuPular(){
   const formato=formatoValido(mp.opcoes.answerFormat);
@@ -6531,7 +6889,7 @@ function mpHostSubstituirOuPular(){
 function mpHostChecarRespostas(){
   if(!mp.souAnfitriao||mp.estado!=="tocando") return;
   const agora=Date.now();
-  const ativos=mp.jogadores.filter(j=>j.ehAnfitriao||
+  const ativos=jogadoresReais().filter(j=>j.ehAnfitriao||
     !j.vistoEm||agora-new Date(j.vistoEm).getTime()<20000);
   if(ativos.length&&ativos.every(j=>j.respondeu)&&!mp.revealAgendado){
     mp.revealAgendado=true;
@@ -6545,7 +6903,7 @@ function mpHostReveal(){
   audioMotor.continuarTocando();
   const m=mp.musicaAtual, formato=formatoValido(mp.opcoes.answerFormat);
   const certa=textoResposta(m,formato);
-  mp.jogadores.forEach(j=>{
+  jogadoresReais().forEach(j=>{
     const p=mp.placar[j.id]||(mp.placar[j.id]={pontos:0,acertos:0,acertouUltima:null});
     const r=(j.resposta&&j.resposta.rodada===mp.rodada)?j.resposta
       :(j.id===mp.euId&&mp.minhaResposta&&mp.minhaResposta.rodada===mp.rodada
@@ -6592,7 +6950,7 @@ async function mpHostRevanche(){
   mp.estado="lobby"; mp.rodada=0; mp.totalRodadas=0; mp.rodadaDados=null;
   mp.autoAssinaturaCancelada="";
   mp.placar={};
-  mp.jogadores.forEach(j=>{ j.pronto=false; });
+  jogadoresReais().forEach(j=>{ j.pronto=false; });
   try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
     p_jogador_token:mp.meuToken, p_pronto:false }); }catch(e){}
   await mpHostEscreverEstado();
@@ -6600,7 +6958,7 @@ async function mpHostRevanche(){
   toast("Revanche! Marquem “Estou pronto” de novo. 🔁","success");
 }
 function rankingMp(){
-  return [...mp.jogadores].sort((a,b)=>b.pontos-a.pontos||b.acertos-a.acertos);
+  return jogadoresReais().sort((a,b)=>b.pontos-a.pontos||b.acertos-a.acertos);
 }
 function textoShareMp(){
   const ranking=rankingMp();
@@ -6623,7 +6981,10 @@ function atualizarVisaoMp(){
   /* Papel = modalidade + forma de entrada (regra do Fábio): quem cria é
      anfitrião; quem entra pelo código no celular é jogador. Sem TV
      nesta parte, sem seletor "ver como", sem trocar na mão. */
-  $("app-container").classList.remove("wide");
+  $("app-container").classList.toggle("wide",!!mp.souTv);
+  document.body.classList.toggle("tv-mode",!!mp.souTv);
+  $("mp-reactions").style.display=mp.souTv?"none":"grid";
+  $("mp-reactions-note").style.display=mp.souTv?"none":"block";
   $("mp-game-title").textContent=mp.estado==="podio"?"🏆 Resultado":
     "Música "+Math.min(mp.rodada+1,mp.totalRodadas||1)+" de "+(mp.totalRodadas||1);
 }
@@ -6643,9 +7004,101 @@ function capaMpHTML(reveal){
   return '<div class="'+classe+'"><img src="'+esc(capa||"Logo_SongGuess.png")+
     '" alt="Capa do álbum"><div class="cover-q">?</div></div>';
 }
+/* ---------- TV: toca o áudio e mostra o jogo ---------- */
+function tvChecarAudio(){
+  if(!mp.souTv||!mp.audioNaTv||!mp.tvAudioLiberadoLocal) return;
+  if(!["preparando","tocando"].includes(mp.estado)) return;
+  const dados=mp.rodadaDados;
+  if(!dados||!dados.musicaAudio) return;
+  const chave=mp.rodada+"|"+(dados.tentativa||0);
+  if(mp.tvTocandoChave===chave) return;
+  mp.tvTocandoChave=chave;
+  const m=Object.assign({ titulo:"", artista:"" },dados.musicaAudio);
+  audioMotor.preparar(m);
+  audioMotor.aoPreparando=()=>renderizarPartidaMp();
+  audioMotor.aoComecar=()=>{ TransporteReal.sinalTv("audio-comecou"); renderizarPartidaMp(); };
+  audioMotor.aoErro=()=>{ TransporteReal.sinalTv("audio-erro"); };
+  audioMotor.tocar(mp.opcoes.duration,()=>{},null);
+}
+function renderizarPartidaTv(){
+  const stage=$("mp-stage");
+  const dados=mp.rodadaDados||{};
+  const reais=jogadoresReais();
+  if(mp.estado==="contagem") return;
+  if(mp.estado==="podio"){
+    const ranking=rankingMp();
+    if(!ranking.length){ stage.innerHTML=""; return; }
+    const alturas=[220,150,105], medalhas=["🥇","🥈","🥉"];
+    const ordem=[ranking[1],ranking[0],ranking[2]].filter(Boolean);
+    stage.innerHTML='<div class="tv-stage"><img class="logo-img" src="Logo_SongGuess.png" alt="" style="width:110px;height:110px">'+
+      "<h1>"+esc(ranking[0].nome)+" venceu! 🎉</h1>"+
+      '<div class="podium">'+ordem.map(j=>{
+        const pos=ranking.indexOf(j);
+        return '<div class="podium-step">'+avatarHTML(j.nome,j.foto,72)+
+          "<span>"+esc(j.nome)+"</span>"+
+          '<span class="muted">'+j.pontos+" pts</span>"+
+          '<div class="podium-bar" style="height:'+alturas[pos]+'px">'+medalhas[pos]+"</div></div>";
+      }).join("")+"</div>"+placarHTML()+
+      '<p class="muted" style="font-size:22px">🔁 Revanche: o anfitrião começa outra partida pelo celular, nesta mesma sala.</p></div>';
+    return;
+  }
+  const reveal=mp.estado==="reveal";
+  const preparando=mp.estado==="preparando";
+  let corpo='<div class="tv-stage">';
+  corpo+=capaMpHTML(reveal);
+  if(!mp.tvAudioLiberadoLocal)
+    corpo+='<button class="btn tv-big-btn" id="tv-btn-liberar-game">🔊 Liberar som da TV</button>';
+  if(preparando){
+    corpo+=loadingMusicaHTML(true);
+    corpo+='<p class="muted" style="font-size:22px">A música está carregando aqui na TV — as alternativas liberam nos celulares quando o som começar. 🎵</p>';
+  }
+  if(reveal&&dados.musicaReveal){
+    corpo+='<p style="font-size:clamp(26px,4vw,42px)">Era <b>'+esc(dados.musicaReveal.titulo)+
+      "</b> — "+esc(dados.musicaReveal.artista)+
+      (dados.musicaReveal.ano?' <span class="muted">('+dados.musicaReveal.ano+")</span>":"")+"</p>";
+    corpo+='<div class="tv-players">'+reais.map(j=>
+      '<div class="tv-player '+(j.acertouUltima?"right":"wrongp")+'">'+
+      avatarHTML(j.nome,j.foto,56)+"<span>"+esc(j.nome)+"</span>"+
+      '<span class="muted">'+(j.acertouUltima?"✅ acertou":j.respondeu?"❌ errou":"⏳ não respondeu")+"</span>"+
+      '<span class="score" style="color:var(--primary);font-weight:800">'+j.pontos+" pts</span></div>"
+    ).join("")+"</div>"+placarHTML();
+    if(mp.opcoes.mode==="alternativas"&&(dados.opcoesBase||[]).length){
+      corpo+='<div class="options-grid">'+dados.opcoesBase.map(op=>
+        '<button class="option-btn'+(op===dados.certaReveal?" correct-choice":"")+'" disabled><span>'+
+        esc(op)+'</span><span class="mark">'+(op===dados.certaReveal?"✓":"")+"</span></button>"
+      ).join("")+"</div>";
+    }
+  }else if(!preparando){
+    if(mp.replayPreparando) corpo+=loadingMusicaHTML(false);
+    if(mp.opcoes.mode==="alternativas"&&(dados.opcoesBase||[]).length)
+      corpo+='<div class="options-grid">'+dados.opcoesBase.map((op,i)=>
+        '<button class="option-btn" disabled><span class="key">'+(i+1)+"</span><span>"+esc(op)+"</span></button>"
+      ).join("")+"</div>";
+    else corpo+='<p style="font-size:26px">✍️ Respondam digitando no celular!</p>';
+    corpo+=botaoReplayHTML();
+    corpo+='<div class="tv-players">'+reais.map(j=>
+      '<div class="tv-player'+(j.respondeu?" answered":"")+'">'+
+      avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome)+"</span>"+
+      '<span class="muted">'+(j.respondeu?"✔ já respondeu":"⏳ pensando…")+"</span></div>"
+    ).join("")+"</div>";
+  }
+  corpo+="</div>";
+  stage.innerHTML=corpo;
+  const btnLiberar=$("tv-btn-liberar-game");
+  if(btnLiberar) btnLiberar.onclick=()=>$("btn-tv-liberar").click();
+  const btnReplay=$("mp-btn-replay");
+  if(btnReplay) btnReplay.onclick=tocarDeNovoMp;
+  const btnTocar=$("mp-loading-tocar"), btnPular=$("mp-loading-pular");
+  if(btnTocar) btnTocar.onclick=()=>audioMotor.tentarDeNovo(true);
+  if(btnPular) btnPular.onclick=()=>{
+    audioMotor.parar();
+    TransporteReal.sinalTv("pular");
+  };
+}
 function renderizarPartidaMp(){
   if(telaAtual!=="screen-mp-game") return;
   atualizarVisaoMp();
+  if(mp.souTv){ renderizarPartidaTv(); return; }
   const stage=$("mp-stage");
   const eu=euMp();
   if(mp.estado==="podio"){
@@ -6684,14 +7137,16 @@ function renderizarPartidaMp(){
       (dados.musicaReveal.ano?' <span class="muted">('+dados.musicaReveal.ano+")</span>":"")+"</p>"
     : "";
   let corpo="";
-  corpo+=mp.souAnfitriao
+  corpo+=audioNaTvAtivo()
+    ? '<p class="small muted" style="margin-top:0">🎧 O áudio sai na TV — aqui é só responder.</p>'
+    : mp.souAnfitriao
     ? '<p class="small muted" style="margin-top:0">🎧 Você é o anfitrião: o áudio sai neste celular e você também responde.</p>'
     : '<p class="small muted" style="margin-top:0">🎧 O áudio sai no celular do anfitrião — aqui é só responder.</p>';
   corpo+=capaMpHTML(reveal);
   if(preparando){
-    corpo+=loadingMusicaHTML(mp.souAnfitriao);
+    corpo+=loadingMusicaHTML(mp.souAnfitriao&&!audioNaTvAtivo());
     if(!mp.souAnfitriao)
-      corpo+='<p class="small muted">A música está carregando no celular do anfitrião — as alternativas liberam quando o som começar. 🎵</p>';
+      corpo+='<p class="small muted">A música está carregando '+(audioNaTvAtivo()?"na TV":"no celular do anfitrião")+' — as alternativas liberam quando o som começar. 🎵</p>';
   }
   if(!reveal&&!preparando){
     if(mp.replayPreparando) corpo+=loadingMusicaHTML(false);
@@ -6699,7 +7154,7 @@ function renderizarPartidaMp(){
   }
   if(reveal){
     corpo+=era+
-      '<div class="tv-players">'+mp.jogadores.map(j=>
+      '<div class="tv-players">'+jogadoresReais().map(j=>
         '<div class="tv-player '+(j.acertouUltima?"right":"wrongp")+'">'+
         avatarHTML(j.nome,j.foto,44)+"<span>"+esc(j.nome)+"</span>"+
         '<span class="small muted">'+(j.acertouUltima?"✅ acertou":
@@ -6709,8 +7164,8 @@ function renderizarPartidaMp(){
       '<p class="muted" id="mp-countdown">Avançando juntos em instantes…</p>';
   }else if(eu&&eu.respondeu){
     corpo+='<p style="font-size:17px">✔ Resposta enviada!</p><p class="muted">Aguardando os outros jogadores…</p>'+
-      '<p class="small muted">'+mp.jogadores.filter(j=>j.respondeu).length+
-      " de "+mp.jogadores.length+" já responderam</p>";
+      '<p class="small muted">'+jogadoresReais().filter(j=>j.respondeu).length+
+      " de "+jogadoresReais().length+" já responderam</p>";
   }else if(mp.opcoes.mode==="digitar"){
     const fmt=formatoValido(mp.opcoes.answerFormat);
     corpo+='<div class="input-group"><label for="mp-input-answer">'+
@@ -6722,8 +7177,8 @@ function renderizarPartidaMp(){
   }else{
     corpo+='<div class="options-grid" id="mp-options"></div>';
   }
-  if(!reveal&&mp.jogadores.length>1)
-    corpo+='<p class="small muted">'+mp.jogadores.map(j=>
+  if(!reveal&&jogadoresReais().length>1)
+    corpo+='<p class="small muted">'+jogadoresReais().map(j=>
       esc(j.nome)+(j.respondeu?" ✔":" ⏳")).join(" · ")+"</p>";
   const inputAntes=$("mp-input-answer");
   const textoDigitado=inputAntes?inputAntes.value:"";
@@ -6780,8 +7235,10 @@ async function tentarReconectarSala(){
   try{ guardada=JSON.parse(localStorage.getItem(LS_SALA_ATUAL)||"null"); }catch(e){}
   if(!guardada||!guardada.codigo||!guardada.meuToken) return;
   if(Date.now()-(guardada.em||0)>6*60*60*1000){ limparSalaLocal(); return; }
+  if(guardada.souTv){ TransporteReal.entrarComoTv(guardada.codigo); return; }
   if(!perfilAtual) return; /* entra com nome primeiro; salaPendente cuida */
   mp.codigo=guardada.codigo; mp.meuToken=guardada.meuToken;
+  mp.modo=guardada.modo==="com-tv"?"com-tv":"sem-tv";
   mp.anfitriaoToken=guardada.anfitriaoToken||"";
   mp.souAnfitriao=!!guardada.souAnfitriao&&!!mp.anfitriaoToken;
   mp.euId=guardada.euId||null;
@@ -6876,13 +7333,25 @@ function tratarSalaPendente(){
   detectarIOS();
   atualizarOffline();
   const params=new URLSearchParams(location.search);
+  atualizarPapelUI();
   const sala=(params.get("sala")||"").trim().toUpperCase();
-  if(/^[A-Z2-9]{6}$/.test(sala)){
+  if(/^[A-Z2-9]{6}$/.test(sala)&&params.get("tv")==="1"){
+    TransporteReal.entrarComoTv(sala);
+  }else if(/^[A-Z2-9]{6}$/.test(sala)){
     salaPendente=sala;
     if(perfilAtual) tratarSalaPendente();
     else toast("Você foi convidado para a sala "+sala+"! Entre com seu nome. 👥","success");
   }else{
     tentarReconectarSala();
+    if(papelAparelho()==="tela"){
+      /* TV abre já na tela da TV, pronta para digitar o código. */
+      setTimeout(()=>{
+        if(!mp.codigo&&telaAtual==="screen-home"){
+          mudarTela("screen-mp"); atualizarPapelUI();
+          const campo=$("mp-join-code"); if(campo) campo.focus();
+        }
+      },700);
+    }
   }
 })();
 

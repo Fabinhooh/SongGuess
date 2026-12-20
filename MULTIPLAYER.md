@@ -2,11 +2,11 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio (v2.7, parte 2):** o multiplayer **sem TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV é a parte 3** e ainda não existe (o botão avisa, sem fingir). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
+> **Estado atual, sem rodeio (v3.0, parte 3):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
 
 ## Papéis
 
-- **TV (tela de exibição / anfitriã visual) — parte 3, ainda não implementada** — mostrará a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música tocará na TV. A TV não responde: ela é o palco.
+- **TV (tela da sala, real desde a 3.0)** — mostra a sala, o código/QR para entrar, a contagem, a capa no modo escolhido pelo anfitrião, o reveal da música, o placar parcial e o pódio. A música toca na tela. A tela não responde: ela é o palco. **Papel do aparelho** (desenho do Fábio): qualquer aparelho pode ser a tela (inclusive um celular) e a TV pode jogar como jogadora; TV/tela larga abre já no papel de tela e o aparelho lembra a escolha. Uma tela por sala, com assumir confirmado.
 - **Celular do jogador (controle)** — cada jogador entra pelo celular, marca que está pronto, responde às alternativas, reage e acompanha o próprio placar. A música não precisa tocar no celular do jogador.
 - **Sem TV (real desde a 2.7)** — o anfitrião também joga: ele cria a sala, a música toca no celular dele e ele responde como os outros jogadores, acumulando o papel de anfitrião (configurar a partida, avançar rodadas) com o de jogador. Logado com a conta da casa entra direto com nome/foto da conta (ou apelido do jogo); convidado sem login entra só com o nome.
 
@@ -74,14 +74,18 @@ na mesma fase do multiplayer real, antes dos arquivos DLC grandes.
 
 ## Resumo do que falta
 
-1. **Parte 3 — TV participando**: TV entra pelo código sem logar, botão grande para liberar o áudio, TV toca e mostra opções/placar/quem acertou/errou/pódio/revanche; celulares só alternativas e reações.
+1. ~~**Parte 3 — TV participando**~~ **feita na 3.0**: tela entra pelo código sem logar, botão grande para liberar o áudio, toca e mostra opções/placar/quem acertou/errou/pódio/revanche; celulares só alternativas e reações; papel tela/jogador por aparelho, lembrado.
 2. **Parte 4 — polimento**: o que aparecer nos testes reais (latência, anfitrião caindo, etc.).
 3. Teste com aparelhos de verdade (2 celulares, depois TV) antes de anunciar como pronto para a família toda — o teste headless simula dois aparelhos, mas áudio do YouTube e rede reais são do aparelho.
 
 ## Regras do Fábio (2026-12-19) — valem para as partes 2 e 3
 
 - **Sem jogador de teste, sem bot**: lobby e partida só com pessoas de verdade; sozinho, estado de espera convidando a compartilhar código/link, sem fingir companhia.
-- **Sem seletor "ver como TV/celular/anfitrião"** (removido na 2.6.1): o papel de cada tela vem da **modalidade escolhida + forma de entrada** — quem cria a sala é anfitrião, quem entra pelo código/link no celular é jogador, a tela da TV é a modalidade com TV (parte 3). Ninguém troca de papel na mão.
+- **Sem seletor "ver como TV/celular/anfitrião"** (removido na 2.6.1): o papel de cada tela vem da **modalidade escolhida + forma de entrada** — quem cria a sala é anfitrião, quem entra pelo código/link no celular é jogador, a tela da sala é o papel escolhido ao entrar (3.0): entrar como tela ou como jogador é a forma de entrada de verdade, com padrão inteligente por aparelho e memória da escolha — não é o antigo "ver como" de prévia.
 - **"Estou pronto" configurável, ligado por padrão** (2026-12-19): ligado, Iniciar só com todos prontos; com todos prontos, anfitrião confirma (padrão) ou contagem automática 5–30s (padrão 10s, cancelável). Desligado, sem botão e aviso de que o anfitrião decide quando iniciar.
 - **10 reações em 2 fileiras de 5** (2026-12-19): ❤️ 🥰 😃 🎤 💃 / 👍 👎 😢 😤 🤔 — feliz é 😃.
 - **Tela de acesso redesenhada** (2026-12-19, print do Fábio): segmentado no celular, lado a lado só em tela larga, pouco texto.
+
+## Com TV real (parte 3, v3.0)
+
+Sem SQL novo: a tela é uma linha especial de participante nas mesmas tabelas/RPC da parte 2 (código + token do aparelho, sem login), marcada como tela; o campo de pronto dela significa "som liberado" e ela sinaliza ao anfitrião quando o áudio começa (ou falha, ou replay, ou pular) pelo mesmo canal de resposta. O anfitrião só libera timers/reveal com esse sinal; se a tela cair (silêncio de presença) ou não sinalizar, ele oferece continuar sem TV (áudio no celular dele, rodada reiniciada sem contar erro) ou encerrar. A rodada que viaja para a tela leva só o necessário para tocar (id/URL do áudio e ponto inicial), **sem título/artista** — o reveal continua segredo até a hora. Limite honesto: quem inspecionar a rede do próprio aparelho vê o id do vídeo; em jogo de família, aceitável. Sincronização segue por leitura a cada ~1s; anfitrião fechar/recarregar no meio encerra a sala (fila/opções vivem nele); recarregar a tela volta à mesma sala e pede liberar som de novo.

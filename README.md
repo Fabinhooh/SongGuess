@@ -1,12 +1,12 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 2.7, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.0, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
 Repositório: `Fabinhooh/SongGuess`
 
-Perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta para jogar: sem login, você joga como **convidado**, só neste aparelho. Desde a **2.4 (Supabase parte 1)**, quem entra com a **conta da casa (mesmo e-mail/senha do EMOHOUSE)** sincroniza a biblioteca de pacotes com a casa — se um importa, aparece para o outro. Ativação passo a passo em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md); desenho completo em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Desde a **2.7 (Supabase parte 2)**, o **multiplayer sem TV é real**: sala com código/link/QR, outro celular entra e joga a mesma partida em tempo real (ativação em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md)). A TV participando é a parte 3.
+Perfis, configurações e conquistas ficam no `localStorage` do navegador, e a **biblioteca de pacotes/músicas fica no IndexedDB** (aguenta vários pacotes acumulados sem estourar o teto do `localStorage`). Não é preciso conta para jogar: sem login, você joga como **convidado**, só neste aparelho. Desde a **2.4 (Supabase parte 1)**, quem entra com a **conta da casa (mesmo e-mail/senha do EMOHOUSE)** sincroniza a biblioteca de pacotes com a casa — se um importa, aparece para o outro. Ativação passo a passo em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md); desenho completo em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Desde a **2.7 (Supabase parte 2)**, o **multiplayer sem TV é real**: sala com código/link/QR, outro celular entra e joga a mesma partida em tempo real (ativação em [`SUPABASE-ATIVACAO.md`](SUPABASE-ATIVACAO.md)). Desde a **3.0 (parte 3)**, a **TV participa de verdade**: ela entra pelo código sem logar, toca o áudio e mostra o jogo em tela grande — e o papel é do aparelho: a TV pode jogar como jogadora e um celular pode ser a tela da sala.
 
 ## Entrar: conta da casa ou convidado (2.6.1)
 
@@ -97,9 +97,9 @@ Exemplo completo em JSON, com as três fontes:
 
 Arquivos antigos, sem `preview_url`/`mp3_url`, continuam importando igual — e a exportação (JSON e CSV) já inclui os campos novos. Na biblioteca sincronizada da casa, as reservas sobem junto se o SQL opcional [`schema-supabase-songguess-fontes.sql`](schema-supabase-songguess-fontes.sql) tiver sido rodado; sem ele, valem só neste aparelho e nada quebra.
 
-## Multiplayer real sem TV (2.7)
+## Multiplayer real sem TV (2.7) e com TV (3.0)
 
-Partida de verdade entre aparelhos: quem **cria a sala** é o anfitrião (a música toca no celular dele, com as fontes de reserva) e quem **entra pelo código de 6 caracteres, link `?sala=CODIGO` ou QR** no outro celular é jogador. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar. **Papel = modalidade + forma de entrada**, sem seletor "ver como". Logado com a conta da casa entra direto com nome/foto da conta (ou apelido do jogo); **convidado sem login entra só com o nome** — as salas passam por funções seguras no servidor que conferem código + token do aparelho, sem abrir a biblioteca da casa. A modalidade **com TV** entra na parte 3 (o botão avisa, sem fingir que já funciona).
+Partida de verdade entre aparelhos: quem **cria a sala** é o anfitrião (a música toca no celular dele, com as fontes de reserva) e quem **entra pelo código de 6 caracteres, link `?sala=CODIGO` ou QR** no outro celular é jogador. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar. **Papel = modalidade + forma de entrada**, sem seletor "ver como". Logado com a conta da casa entra direto com nome/foto da conta (ou apelido do jogo); **convidado sem login entra só com o nome** — as salas passam por funções seguras no servidor que conferem código + token do aparelho, sem abrir a biblioteca da casa.
 
 No lobby, o anfitrião escolhe e vale para todos: rodadas (1–30), filtro de músicas (tudo misturado, gênero, artista, década, idioma, playlist/tag ou pacote), **duração do trecho de 5 a 15 segundos (padrão 15s)**, modo de resposta, **formato da resposta (só música — padrão —, só artista ou música + artista)**, **tempo no reveal de 1 a 10 segundos (padrão 5, avanço simultâneo para todos)** e **quantas vezes pode tocar de novo por rodada** (0, +1, +3 ou sem limite; o botão fica no celular do anfitrião). Se o filtro tiver menos músicas que as rodadas pedidas, a partida usa só as músicas do filtro, sem repetir. A fila respeita filtro, regras anti-ambiguidade e o veto do anfitrião; os dados da rodada viajam na sala, então convidado sem biblioteca joga igual — e título/artista/resposta certa só aparecem no reveal.
 
@@ -238,7 +238,7 @@ Pop Internacional;;International Example;Example Artist;Pop;2015;en;festa;mp3;ht
 
 ## Multiplayer
 
-O desenho completo do multiplayer — papéis, código de sala, máquina de estados, reações e o transporte real sobre o Supabase — está em [`MULTIPLAYER.md`](MULTIPLAYER.md). A sincronização da biblioteca de pacotes entre usuários (se um importa, aparece para o outro) está desenhada em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Resumo honesto: **multiplayer sem TV é real desde a 2.7** (parte 2); a TV participando é a parte 3.
+O desenho completo do multiplayer — papéis, código de sala, máquina de estados, reações e o transporte real sobre o Supabase — está em [`MULTIPLAYER.md`](MULTIPLAYER.md). A sincronização da biblioteca de pacotes entre usuários (se um importa, aparece para o outro) está desenhada em [`SINCRONIZACAO.md`](SINCRONIZACAO.md). Resumo honesto: **multiplayer sem TV é real desde a 2.7** (parte 2) e **com TV desde a 3.0** (parte 3).
 
 ### Atualização de pacote, veto e link quebrado (2.3)
 - **Reimportar pacote com o mesmo `id`** mostra o **diff** na prévia: músicas novas, alteradas (mesmo link, dados diferentes) e removidas em relação ao instalado, com a versão instalada → versão do arquivo. Você escolhe **aplicar a atualização** ou **manter a atual**; nada duplica. Removida sai do pacote e, se só estava nele, sai da biblioteca.
@@ -285,3 +285,9 @@ Já a **demora para começar** é o player do YouTube carregando e buscando o v�
 - **"Estou pronto" configurável, ligado por padrão**: ligado, Iniciar só libera com todos prontos (nome de quem falta); com todos prontos, anfitrião confirma (padrão) ou contagem automática de 5–30s (padrão 10s, cancelável por desfazer pronto/entrar/sair/anfitrião). Desligado, sem botão de pronto e aviso de que o anfitrião decide quando iniciar.
 - **Tela de acesso redesenhada** (print do Fábio: "tá feio"): no celular, escolha segmentada 🏠 Conta da casa × 🎧 Sem login com um formulário respirando por vez; lado a lado só em tela larga. Textos curtos (explicação em "Como funciona?"), campos confortáveis sem placeholder cortado, botão proporcional e links secundários discretos.
 - **10 reações em 2 fileiras de 5**: ❤️ 🥰 😃 🎤 💃 (carinho/aprovação) e 👍 👎 😢 😤 🤔 (opinião/zoeira), feliz agora é 😃.
+
+### Com TV de verdade e papel do aparelho (3.0)
+
+Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e a TV entra pelo **código, link `?sala=CODIGO&tv=1` ou QR, sem logar**: tela grande e legível de longe, com **botão grande para liberar o som** (exigência dos navegadores). A TV mostra lobby com código/QR grande, loading "Preparando a música…", capa no modo escolhido, alternativas grandes, quem já respondeu (sem vazar a certa), reveal simultâneo com "Era: música — artista", quem acertou/errou, placar ao vivo, reações voando na tela, pódio e revanche. O **áudio toca na TV** (com as fontes de reserva e o botão "Tocar de novo" nela); os celulares só respondem e reagem, com aviso de onde sai o som. Os timers só começam quando o áudio começa na TV — ela sinaliza, como o anfitrião fazia sem TV. A tela **não joga, não pontua e não conta no "todos prontos"**; quem configura e inicia continua sendo o anfitrião pelo celular.
+
+**Papel do aparelho (desenho do Fábio, 2026-12-19):** "tela da sala" é um papel que qualquer aparelho assume ao entrar, não um aparelho específico. Ao abrir o jogo numa **TV/tela larga, ele já abre na tela da TV**, pronto para digitar o código; o aparelho **lembra o papel escolhido** (🎧 Jogador × 📺 Tela da sala, trocável na tela de entrada). A **TV pode jogar como jogadora** (responde pelo controle/clique, conta no pronto e pontua como pessoa) e um **celular pode ser a tela** (toca o áudio e mostra o jogo, sem pontuar). **Uma tela por sala**: se outra tentar entrar, o jogo oferece assumir com confirmação e a tela antiga sai do papel com aviso. Se a tela cair no meio, o anfitrião pode **continuar sem TV** (áudio volta ao celular dele) ou encerrar. Recarregar a tela volta para a mesma sala sem duplicar (só apertar liberar som de novo). **Nenhum SQL novo**: reaproveita as tabelas/funções das salas da parte 2.

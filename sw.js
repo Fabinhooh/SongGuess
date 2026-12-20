@@ -1,7 +1,7 @@
 /* SongGuess — service worker v2.7
    Cache versionado: a cada versão nova, troque o número abaixo para
    ninguém ficar preso numa versão velha. */
-const CACHE = "songguess-v2.7";
+const CACHE = "songguess-v3.0";
 const ARQUIVOS = [
   "./",
   "index.html",

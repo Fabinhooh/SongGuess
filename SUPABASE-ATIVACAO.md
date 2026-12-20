@@ -6,7 +6,7 @@ Passo a passo curto para o Fábio, por partes:
   biblioteca de pacotes compartilhada. ✅ SQL já rodado.
 - **Parte 2 (v2.7)** — **multiplayer real sem TV**: salas de verdade
   entre celulares. Precisa rodar **um SQL novo** (seção no fim deste
-  guia). A TV participando é a parte 3.
+  guia).
 
 Sem login, nada muda: dá para jogar como **convidado**, só com
 nome/perfil neste aparelho, com a biblioteca local normal.
@@ -207,3 +207,17 @@ seu celular; salas expiram em algumas horas.
 No SQL Editor, apagar as funções `songguess_sala_*` e as tabelas
 `songguess_sala_jogadores` e `songguess_salas` (nesta ordem) desativa
 as salas. Biblioteca da casa e EMOHOUSE não são afetados.
+
+## Parte 3 (v3.0): TV participando — nenhum SQL novo
+
+A TV/tela da sala reaproveita as **mesmas tabelas e funções das salas**
+(parte 2, já rodadas): a tela entra pelo código sem login como participante
+especial, com o mesmo código + token do aparelho. **Não precisa rodar nada
+no Supabase para a 3.0** — só abrir o jogo atualizado (selo **versão 3.0**).
+
+Teste com a TV de verdade: 1) no celular, criar sala **Com TV**; 2) na TV,
+abrir o SongGuess (tela larga já abre pronta para o código) ou o link/QR da
+sala, digitar o código e apertar o botão grande de **liberar o som**;
+3) jogadores entram pelo código nos celulares, todos dão "Estou pronto" e o
+anfitrião inicia; 4) conferir áudio na TV, alternativas nos celulares,
+reveal/placar/pódio na TV e reações voando nela.
