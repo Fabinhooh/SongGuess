@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.3.3, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.4, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -22,7 +22,7 @@ Sem conta ainda? **"Criar conta (com convite)"** usa o mesmo convite do EMOHOUSE
 ### Single player
 
 1. Escolha o filtro das músicas: tudo misturado, por gênero, por artista, por década, idioma, playlist/tag ou **pacote (DLC)** — só entram músicas de pacotes ativos.
-2. Ajuste a quantidade de músicas, a **duração do trecho (5 a 15 segundos, padrão 15s)** e, se quiser, um preset de dificuldade (Fácil 15s, Normal 10s, Hardcore 5s).
+2. Ajuste a quantidade de músicas, a **duração do trecho (5 a 30 segundos)** e, se quiser, um preset de dificuldade (Fácil 20s, Normal 15s, Hardcore 5s).
 3. Ouça o trecho e tente adivinhar.
 
 Há dois modos de resposta:
@@ -302,3 +302,14 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 
 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
+
+
+## Novidades da 3.4
+
+- **Loading até sair música de verdade:** a causa do trecho vazio de ~10s era o jogo liberar a rodada quando o YouTube reportava estado "playing", ainda bufferizando/buscando o ponto inicial. Agora "começou" só quando o tempo da mídia passou do ponto inicial e está avançando; cronômetro/trecho só contam depois. **Tempo máximo de espera configurável de 1 a 60s (padrão 20s)** no perfil, no single e no lobby (anfitrião, vale para todos); estourou sem tocar, tenta a fonte reserva sem contar erro. Sem detecção de anúncio/keepalive.
+- **Trecho de 5 a 30s** (presets: Fácil 20s, Normal 15s, Hardcore 5s) e **quantidade padrão de 10 músicas/rodadas** no single e multiplayer para quem nunca configurou.
+- **Pular música:** botão no single; no multiplayer, **votação dos jogadores por padrão** (mais de 50% pula; modo direto opcional no lobby). **A TV não tem botão de pular** — só mostra a votação. Música pulada **não é contabilizada**: sem erro, sem ponto, não conta como rodada respondida; entra outra no lugar (sem substituta, a rodada sai do total). Ativar/desativar (padrão ligado) e limite de pulos 1–ilimitado (padrão ilimitado, digitável).
+- **Ouvir de novo com opções próprias, separadas do pular:** ativar/desativar pelo limite de replays (padrão +3), modo **votação** (padrão: cada jogador vota no celular, >50% repete) ou **direto pela TV/anfitrião** (botão na tela que toca). O som sempre reproduz no destino (TV/tela ou anfitrião sem TV), nunca no celular de quem votou.
+- **Contagem regressiva automática por padrão** quando todos estão prontos (5–30s, padrão 10s; anfitrião pode voltar para confirmar na mão; desfazer pronto/entrar/sair/cancelar cancela), com **números verdes bem grandes** no meio da tela, pouca transparência, em todos os aparelhos e na TV.
+- **TV Bro/WebView:** na tela da sala o player do YouTube fica visível pequeno no canto (1x1 fora da tela pode ser estrangulado pelo WebView), liberar som toca beep audível de confirmação e desmuta o player, tentativas de play escalonadas enquanto espera, troca para fonte reserva se o YouTube não sair, e **diagnóstico visível na tela grande** (fonte, estado, erro) com botão grande "Tocar" — nunca silêncio sem explicação. Se nem o beep sair, a tela avisa que o navegador bloqueou e orienta volume/autoplay do TV Bro.
+- **Admin busca completa:** qualquer informação da música e do pacote (autor inclusive), vários termos, filtros combináveis de pacote, autor, gênero, ano/década, idioma, tag, estado ✅/⚠️/❌ e fonte disponível, junto de ordenar/paginação, sem travar com 5.500 músicas.

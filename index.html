@@ -270,6 +270,18 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 .float-reaction .who{display:block;font-size:11px;font-weight:700;color:var(--text);background:rgba(0,0,0,.55);border-radius:999px;padding:1px 8px;margin-top:2px}
 @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-46dvh) scale(1);opacity:0}}
 .tv-stage{text-align:center}
+/* TV Bro/WebView: player 1x1 fora da tela pode ser pausado/
+   estrangulado pelo WebView. Na tela da sala ele fica visível,
+   pequeno no canto — condição que o YouTube/WebView aceita tocar. */
+body.tv-mode #youtube-player-container{position:fixed!important;left:auto!important;
+  right:14px!important;bottom:14px!important;width:220px!important;height:124px!important;overflow:hidden!important;
+  border-radius:12px;z-index:40;opacity:.95;background:#000}
+body.tv-mode #youtube-player-container iframe{width:220px!important;height:124px!important}
+.contagem-grande{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;pointer-events:none;background:rgba(0,0,0,.18)}
+.contagem-grande.show{display:flex}
+.contagem-grande .numero{font-size:clamp(120px,38vw,340px);font-weight:900;line-height:1;color:#1ed760;opacity:.92;text-shadow:0 8px 40px rgba(0,0,0,.55)}
+.contagem-grande .rotulo{font-size:clamp(18px,4vw,34px);font-weight:800;opacity:.92;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.votacao-pular{border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--surface)}
 .tv-stage .cover-wrap{width:min(300px,60vw);height:min(300px,60vw)}
 .tv-stage h1{font-size:clamp(28px,5vw,46px)}
 .tv-players{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0}
@@ -470,8 +482,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <div class="grid-2">
     <div class="input-group"><label for="input-rounds">Qtd. de músicas</label>
       <input type="number" id="input-rounds" value="10" min="1" max="100"></div>
-    <div class="input-group"><label for="input-duration">Trecho (5 a 15 segundos)</label>
-      <input type="number" id="input-duration" value="15" min="5" max="15"></div>
+    <div class="input-group"><label for="input-duration">Trecho (5 a 30 segundos)</label>
+      <input type="number" id="input-duration" value="15" min="5" max="30"></div>
   </div>
   <div class="input-group"><label for="select-replays">🔁 Ouvir o trecho de novo nesta rodada</label>
       <select id="select-replays">
@@ -501,6 +513,17 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <option value="90">90 segundos</option><option value="120">120 segundos</option>
     </select>
     <p class="small muted" style="margin:6px 0 0">O fim do trecho não encerra a rodada: as alternativas ficam abertas até você responder. Com limite ligado, a contagem aparece na tela e ouvir de novo empurra o prazo.</p></div>
+  <div class="input-group"><label for="input-espera-audio">⏳ Esperar a música carregar (1 a 60s)</label>
+    <input type="number" id="input-espera-audio" value="20" min="1" max="60">
+    <p class="small muted" style="margin:6px 0 0">O loading “Preparando a música…” fica até o som começar de verdade. Se passar desse tempo sem tocar, o jogo tenta a fonte reserva, sem contar erro. Padrão: 20s.</p></div>
+  <div class="switch-row"><div class="txt"><b>⏭️ Poder pular música</b><span>Ligado (padrão): botão para trocar a música sem contar como erro nem como rodada respondida.</span></div>
+    <label class="switch"><input type="checkbox" id="check-pular-ativo" checked><span class="track"></span></label></div>
+  <div class="grid-2">
+    <div class="input-group"><label for="input-pulos-max">Quantos pulos na partida</label>
+      <input type="number" id="input-pulos-max" value="3" min="1" max="999"></div>
+    <div class="switch-row" style="margin-top:22px"><div class="txt"><b>♾️ Pulos ilimitados</b><span>Padrão: ilimitado</span></div>
+      <label class="switch"><input type="checkbox" id="check-pulos-ilimitado" checked><span class="track"></span></label></div>
+  </div>
   <button id="btn-start" class="btn">Iniciar partida</button>
 </section>
 
@@ -564,6 +587,17 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         <option value="90">90 segundos</option><option value="120">120 segundos</option>
       </select>
       <p class="small muted" style="margin:6px 0 0">O fim do trecho não encerra a rodada: dá para pensar e ouvir de novo. Com limite ligado, a contagem aparece na tela.</p></div>
+    <div class="input-group"><label for="set-espera-audio">⏳ Esperar a música carregar (1 a 60s)</label>
+      <input type="number" id="set-espera-audio" value="20" min="1" max="60">
+      <p class="small muted" style="margin:6px 0 0">Sua preferência: o loading fica até o som começar de verdade; estourou o tempo, tenta a fonte reserva sem contar erro. Padrão: 20s. No single dá para trocar na partida; no multiplayer, o anfitrião escolhe no lobby.</p></div>
+    <div class="switch-row"><div class="txt"><b>⏭️ Poder pular música</b><span>Ligado (padrão): no single, botão de pular; no multiplayer, votação — pula quando mais de 50% dos jogadores votarem. Música pulada não é contabilizada.</span></div>
+      <label class="switch"><input type="checkbox" id="set-pular-ativo" checked><span class="track"></span></label></div>
+    <div class="grid-2">
+      <div class="input-group"><label for="set-pulos-max">Quantos pulos por partida</label>
+        <input type="number" id="set-pulos-max" value="3" min="1" max="999"></div>
+      <div class="switch-row" style="margin-top:22px"><div class="txt"><b>♾️ Pulos ilimitados</b><span>Padrão: ilimitado</span></div>
+        <label class="switch"><input type="checkbox" id="set-pulos-ilimitado" checked><span class="track"></span></label></div>
+    </div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
       <label class="switch"><input type="checkbox" id="set-scoring"><span class="track"></span></label></div>
     <div class="input-group"><label for="set-auto-advance">Avanço depois de responder: <b id="auto-advance-label" class="highlight">Automático em 5s</b></label>
@@ -697,6 +731,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     </div></div>
   <div id="genre-badge-wrap"><span id="music-genre-badge" class="genre-badge">Gênero</span></div>
   <button id="btn-play" class="btn">▶ Ouvir trecho</button>
+  <button id="btn-skip-single" class="btn btn-outline" style="display:none">⏭️ Pular esta música</button>
+  <p class="small muted" id="skip-single-note" style="display:none;margin:6px 0 0"></p>
   <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
   <p class="status-text" id="status-text">Clique para ouvir a música!</p>
   <div id="area-alternativas" class="options-grid"></div>
@@ -774,7 +810,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <button class="btn btn-danger btn-small" id="btn-admin-delete-selected" style="width:auto;margin-top:0">🗑️ Excluir seleção</button>
     </div>
     <div class="grid-2" style="margin-top:12px">
-      <div class="input-group"><input type="text" id="admin-search" placeholder="🔎 Buscar título, artista, gênero, tag…"></div>
+      <div class="input-group"><input type="text" id="admin-search" placeholder="🔎 Buscar qualquer coisa: música, artista, ano, gênero, tag, pacote, autor…"></div>
       <div class="input-group"><select id="admin-pack-filter" aria-label="Filtrar por pacote"><option value="">Todos os pacotes</option></select></div>
     </div>
     <div class="grid-2" style="margin-top:8px">
@@ -802,6 +838,37 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       </select>
       <p class="small muted left" id="admin-estado-contagens" style="margin:6px 0 0"></p>
       <p class="small muted left" style="margin:2px 0 0">✅ sem problema conhecido (o 🔎 confirma o YouTube) · ⚠️ a fonte principal falhou/bloqueou, mas a prévia ou o MP3 reserva cobre · ❌ sem fonte que toque — troque o link ou cadastre uma reserva. Ordenar, estado e página ficam lembrados.</p>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="input-group"><label for="admin-autor-filter">Autor do pacote</label>
+        <select id="admin-autor-filter"><option value="">Todos os autores</option></select></div>
+      <div class="input-group"><label for="admin-genero-filter">Gênero</label>
+        <select id="admin-genero-filter"><option value="">Todos os gêneros</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="input-group"><label for="admin-ano-filter">Ano / década</label>
+        <select id="admin-ano-filter"><option value="">Todos os anos</option></select></div>
+      <div class="input-group"><label for="admin-idioma-filter">Idioma</label>
+        <select id="admin-idioma-filter"><option value="">Todos os idiomas</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="input-group"><label for="admin-tag-filter">Tag / playlist</label>
+        <select id="admin-tag-filter"><option value="">Todas as tags</option></select></div>
+      <div class="input-group"><label for="admin-fonte-filter">Fonte disponível</label>
+        <select id="admin-fonte-filter">
+          <option value="">Qualquer fonte</option>
+          <option value="youtube">▶️ Tem YouTube</option>
+          <option value="apple">🍎 Tem prévia Apple</option>
+          <option value="deezer">🎧 Tem prévia Deezer</option>
+          <option value="previa">🎧 Tem prévia (Apple ou Deezer)</option>
+          <option value="mp3">🔗 Tem MP3 direto</option>
+          <option value="reserva">🛟 Tem reserva cadastrada</option>
+          <option value="sem-reserva">⚠️ Sem reserva cadastrada</option>
+        </select></div>
+    </div>
+    <div class="pack-actions" style="margin:4px 0 8px">
+      <button class="btn btn-outline btn-small" id="btn-admin-limpar-filtros" style="margin-top:0">🧹 Limpar busca e filtros</button>
+      <span class="small muted" id="admin-filtro-resumo"></span>
     </div>
     <div class="input-group" style="margin-top:8px">
       <label for="admin-por-pagina">Músicas por página</label>
@@ -983,8 +1050,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <h3>Opções da partida <span class="small muted">(anfitrião)</span></h3>
     <p class="small muted left" style="margin-top:0">👑 Você é o anfitrião: estas opções valem <b>para todos</b> na sala. Volume, efeitos, vibração e tema são <b>pessoais</b> — cada um ajusta no próprio aparelho, mais abaixo. 💛</p>
     <div class="grid-2">
-      <div class="input-group"><label for="mp-opt-rounds">Músicas</label><input type="number" id="mp-opt-rounds" value="5" min="1" max="100"></div>
-      <div class="input-group"><label for="mp-opt-duration">Trecho (5 a 15s)</label><input type="number" id="mp-opt-duration" value="15" min="5" max="15"></div>
+      <div class="input-group"><label for="mp-opt-rounds">Músicas</label><input type="number" id="mp-opt-rounds" value="10" min="1" max="100"></div>
+      <div class="input-group"><label for="mp-opt-duration">Trecho (5 a 30s)</label><input type="number" id="mp-opt-duration" value="15" min="5" max="30"></div>
     </div>
     <div class="input-group"><label for="mp-opt-filter-type">Filtrar músicas</label>
       <select id="mp-opt-filter-type">
@@ -1082,6 +1149,30 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <label class="switch"><input type="checkbox" id="mp-opt-preview-reserve" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>💾 MP3 direto como reserva</b><span>Quando a principal não é o MP3: usa o link cadastrado se a principal e a prévia não tocarem</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-mp3-reserve" checked><span class="track"></span></label></div>
+    <div class="input-group"><label for="mp-opt-espera-audio">⏳ Esperar a música carregar (1 a 60s)</label>
+      <input type="number" id="mp-opt-espera-audio" value="20" min="1" max="60">
+      <p class="small muted" style="margin:6px 0 0">O loading fica até o som começar de verdade (na TV ou no seu celular); estourou o tempo, tenta a fonte reserva sem contar erro de ninguém. Padrão: 20s.</p></div>
+    <div class="switch-row"><div class="txt"><b>⏭️ Poder pular música (votação)</b><span>Ligado (padrão): qualquer jogador pode votar para pular; pula quando mais de 50% dos jogadores votarem. A TV não vota. Música pulada não é contabilizada.</span></div>
+      <label class="switch"><input type="checkbox" id="mp-opt-pular-ativo" checked><span class="track"></span></label></div>
+    <div class="grid-2">
+      <div class="input-group"><label for="mp-opt-pulos-max">Quantos pulos na partida</label>
+        <input type="number" id="mp-opt-pulos-max" value="3" min="1" max="999"></div>
+      <div class="switch-row" style="margin-top:22px"><div class="txt"><b>♾️ Pulos ilimitados</b><span>Padrão: ilimitado</span></div>
+        <label class="switch"><input type="checkbox" id="mp-opt-pulos-ilimitado" checked><span class="track"></span></label></div>
+    </div>
+    <div class="grid-2">
+      <div class="input-group"><label for="mp-opt-pular-modo">⏭️ Como pular música</label>
+        <select id="mp-opt-pular-modo">
+          <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
+          <option value="direto">👆 Direto: qualquer jogador clica e pula</option>
+        </select></div>
+      <div class="input-group"><label for="mp-opt-replay-modo">🔁 Como ouvir de novo</label>
+        <select id="mp-opt-replay-modo">
+          <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
+          <option value="direto">👆 Direto: qualquer jogador clica e repete</option>
+        </select></div>
+    </div>
+    <p class="small muted" style="margin:2px 0 8px">Pular e ouvir de novo têm opções separadas (ativar/desativar, votação/direto e limite de cada um). Padrão dos dois: votação. A TV só mostra a votação — sem botão de pular nela.</p>
     <div class="switch-row"><div class="txt"><b>✅ Exigir “Estou pronto” de todos</b>
       <span>Ligado (padrão): cada um aperta “Estou pronto” e a partida só começa com todos prontos. Desligado: sem botão de pronto, você inicia quando quiser.</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-exigir-pronto" checked><span class="track"></span></label></div>
@@ -1142,6 +1233,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <p class="small muted" id="mp-reactions-note">Reações aparecem flutuando para todo mundo na sala. 😄</p>
 </section>
 
+<div class="contagem-grande" id="contagem-grande" aria-live="polite"><div class="rotulo" id="contagem-grande-rotulo">Começando em…</div><div class="numero" id="contagem-grande-numero">10</div></div>
 <div id="youtube-player-container" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><div id="youtube-player"></div></div>
 </div>
 
@@ -1160,7 +1252,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.3.3";
+const APP_VERSION = "3.4";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -1962,13 +2054,13 @@ const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:3, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
-  revelarCorreta:true, tempoResposta:0,
+  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:0, pularModo:"votacao", replayModo:"votacao", inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
-  facil:{ rotulo:"Fácil", desc:"Trecho de 15s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
-          duration:15, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99, answerFormat:"completo" },
-  normal:{ rotulo:"Normal", desc:"Trecho de 10s, capa borrada que revela ao responder, resposta só com o nome da música, dica de gênero e até 3 replays. 🎵",
-          duration:10, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3, answerFormat:"musica" },
+  facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
+          duration:20, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99, answerFormat:"completo" },
+  normal:{ rotulo:"Normal", desc:"Trecho de 15s, capa borrada que revela ao responder, resposta só com o nome da música, dica de gênero e até 3 replays. 🎵",
+          duration:15, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3, answerFormat:"musica" },
   hardcore:{ rotulo:"Hardcore", desc:"Trecho de 5s, sem capa, resposta só com o nome da música, sem dica de gênero e só uma ouvida. 🔥",
           duration:5, coverMode:"none", blurLevel:"hard", genreHint:false, replays:0, answerFormat:"musica" },
   personalizado:{ rotulo:"Personalizado", desc:"Você ajusta cada detalhe do seu jeito. 🎛️" }
@@ -2024,13 +2116,28 @@ function normalizarSettings(bruto){
      trecho nunca encerra a rodada sozinho. */
   s.tempoResposta=[0,15,30,45,60,90,120].includes(parseInt(bruto&&bruto.tempoResposta))
     ? parseInt(bruto.tempoResposta) : 0;
+  /* v3.4: espera do loading 1-60s (padrão 20); pular ligado por
+     padrão; pulosMax 0 = ilimitado (padrão). */
+  s.esperaAudio=limitarEsperaAudio(bruto&&bruto.esperaAudio);
+  s.pularAtivo=!(bruto&&bruto.pularAtivo===false);
+  s.pulosMax=limitarPulosMax(bruto&&bruto.pulosMax);
+  s.pularModo=(bruto&&bruto.pularModo)==="direto"?"direto":"votacao";
+  s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
+  /* v3.4 (Fábio): todos prontos -> contagem automática POR PADRÃO;
+     quem já escolheu "anfitrião confirma" mantém a escolha. */
+  s.inicioAutomatico=!(bruto&&bruto.inicioAutomatico===false);
+  s.contagemInicio=Math.min(30,Math.max(5,parseInt(bruto&&bruto.contagemInicio)||10));
   /* Admin (v3.2): ordenar + filtrar por estado, escolha lembrada. */
   if(!["nome","musica","artista","ano","genero"].includes(s.adminOrdenar)) s.adminOrdenar="nome";
   if(!["asc","desc"].includes(s.adminOrdem)) s.adminOrdem="asc";
   if(!["todas","funciona","alerta","nao-funciona"].includes(s.adminEstado)) s.adminEstado="todas";
   return s;
 }
-function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(15,Math.max(5,n)):15; }
+function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(30,Math.max(5,n)):15; }
+function limitarEsperaAudio(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(60,Math.max(1,n)):20; }
+/* pulosMax: 0 = ilimitado (padrão); 1..999 = limite por partida */
+function limitarPulosMax(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 0; return Math.min(999,n); }
+function rotuloPulosMax(v){ const n=limitarPulosMax(v); return n===0?"ilimitados":String(n); }
 function classeCapa(revelado){
   const modo=COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal";
   const nivel=settings.blurLevel==="soft"?"-soft":settings.blurLevel==="hard"?"-hard":"";
@@ -2808,6 +2915,26 @@ function rotuloFiltro(tipo,selecionados){
     ? selecionados.map(id=>{ const p=pacotePorId(id); return p?p.nome:id; }) : selecionados;
   return (nomes[tipo]||tipo)+": "+rotulos.join(", ");
 }
+/* v3.4: controles de pular (ativo + quantidade/ilimitado) */
+function preencherControlesPular(prefixo,ativo,pulosMax){
+  const chk=$(prefixo+"pular-ativo"), ilim=$(prefixo+"pulos-ilimitado"), num=$(prefixo+"pulos-max");
+  if(chk) chk.checked=ativo!==false;
+  const max=limitarPulosMax(pulosMax);
+  if(ilim) ilim.checked=max===0;
+  if(num){ num.value=max===0?3:max; num.disabled=max===0; }
+}
+function lerControlesPular(prefixo){
+  const chk=$(prefixo+"pular-ativo"), ilim=$(prefixo+"pulos-ilimitado"), num=$(prefixo+"pulos-max");
+  return { pularAtivo:chk?chk.checked:true,
+           pulosMax:(ilim&&ilim.checked)?0:limitarPulosMax(num?num.value:0)||1 };
+}
+["","set-","mp-opt-"].forEach(prefixo=>{
+  const ilim=document.getElementById(prefixo+"pulos-ilimitado");
+  if(ilim) ilim.addEventListener("change",()=>{
+    const num=document.getElementById(prefixo+"pulos-max");
+    if(num) num.disabled=ilim.checked;
+  });
+});
 function prepararSetup(){
   document.querySelectorAll("#preset-chips .chip").forEach(c=>
     c.classList.toggle("selected",c.dataset.preset===settings.preset));
@@ -2826,6 +2953,11 @@ function prepararSetup(){
     " Trocar aqui vale só para esta partida; a preferência do perfil fica em Configurações → Jogo.";
   $("check-revelar-correta").checked=settings.revelarCorreta!==false;
   $("select-tempo-resposta").value=String(settings.tempoResposta||0);
+  $("input-espera-audio").value=limitarEsperaAudio(settings.esperaAudio);
+  $("check-pular-ativo").checked=settings.pularAtivo!==false;
+  $("check-pulos-ilimitado").checked=limitarPulosMax(settings.pulosMax)===0;
+  $("input-pulos-max").value=limitarPulosMax(settings.pulosMax)||3;
+  $("input-pulos-max").disabled=limitarPulosMax(settings.pulosMax)===0;
 }
 function atualizarSubcategorias(){
   const tipo=$("select-category-type").value;
@@ -2866,6 +2998,9 @@ $("select-fonte-principal").addEventListener("change",e=>{
     FONTE_PRINCIPAL_DESC[fontePrincipalValida(e.target.value)]+
     " Trocar aqui vale só para esta partida; a preferência do perfil fica em Configurações → Jogo.";
 });
+$("check-pulos-ilimitado").addEventListener("change",e=>{
+  $("input-pulos-max").disabled=e.target.checked;
+});
 $("btn-setup-settings").addEventListener("click",()=>abrirSettings("jogo"));
 
 /* ================= CONFIGURAÇÕES ================= */
@@ -2888,6 +3023,8 @@ function prepararSettings(){
   $("set-genre-hint").checked=!!settings.genreHint;
   $("set-revelar-correta").checked=settings.revelarCorreta!==false;
   $("set-tempo-resposta").value=String(settings.tempoResposta||0);
+  $("set-espera-audio").value=limitarEsperaAudio(settings.esperaAudio);
+  preencherControlesPular("set-",settings.pularAtivo,settings.pulosMax);
   $("set-hide-broken").checked=settings.ocultarProblema!==false;
   $("set-fonte-principal").value=fontePrincipalValida(settings.fontePrincipal);
   $("set-fonte-principal-desc").textContent=FONTE_PRINCIPAL_DESC[fontePrincipalValida(settings.fontePrincipal)];
@@ -2935,6 +3072,14 @@ function ligarSetting(id,chave,transformar){
 ligarSetting("set-genre-hint","genreHint");
 ligarSetting("set-revelar-correta","revelarCorreta");
 ligarSetting("set-tempo-resposta","tempoResposta",el=>parseInt(el.value)||0);
+ligarSetting("set-espera-audio","esperaAudio",el=>limitarEsperaAudio(el.value));
+ligarSetting("set-pular-ativo","pularAtivo");
+$("set-pulos-ilimitado").addEventListener("change",()=>{
+  const v=lerControlesPular("set-"); settings.pulosMax=v.pulosMax; salvarSettings();
+});
+$("set-pulos-max").addEventListener("change",()=>{
+  const v=lerControlesPular("set-"); settings.pulosMax=v.pulosMax; salvarSettings();
+});
 ligarSetting("set-hide-broken","ocultarProblema");
 $("set-fonte-principal").addEventListener("change",e=>{
   settings.fontePrincipal=fontePrincipalValida(e.target.value); salvarSettings();
@@ -3204,20 +3349,34 @@ let audioLiberadoLocal=false;
    play/pause mudo do MP3. A 3.3.1 trocou por keepalive permanente e
    chamou também no clique do anfitrião; revertido junto com a
    detecção de anúncio para o caminho de reprodução voltar ao da 3.0. */
-async function liberarAudioAparelho(){
+async function liberarAudioAparelho(audivel){
+  /* v3.4 (relato da TV muda): o gesto precisa destravar o áudio DE
+     VERDADE neste navegador — beep audível de confirmação na TV,
+     desmutar o player do YouTube e reaplicar o volume. Se o beep
+     não sair, o problema é o navegador/TV, não a música. */
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
     await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,600))]);
     const osc=ctx.createOscillator(), ganho=ctx.createGain();
-    ganho.gain.value=0; osc.connect(ganho); ganho.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime+0.05);
-  }catch(e){}
+    osc.frequency.value=660;
+    ganho.gain.value=audivel?0.12:0;
+    osc.connect(ganho); ganho.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime+(audivel?0.22:0.05));
+    window.__sgAudioCtxEstado=ctx.state;
+    ctx.onstatechange=()=>{ window.__sgAudioCtxEstado=ctx.state; };
+  }catch(e){ window.__sgAudioCtxEstado="erro"; }
+  try{ if(ytPlayer&&ytPlayer.unMute) ytPlayer.unMute(); }catch(e){}
+  try{ if(mp.souTv&&ytPlayer&&ytPlayer.setSize) ytPlayer.setSize(220,124); }catch(e){}
+  try{ aplicarVolume(); }catch(e){}
+  let mp3Ok=false;
   try{ mp3Player.muted=true;
-    await Promise.race([Promise.resolve(mp3Player.play()).catch(()=>{}),
+    await Promise.race([Promise.resolve(mp3Player.play())
+      .then(()=>{mp3Ok=true;}).catch(()=>{}),
                         new Promise(r=>setTimeout(r,600))]);
     mp3Player.pause(); mp3Player.muted=false; }catch(e){}
-  audioLiberadoLocal=true;
-  return true;
+  const ctxOk=window.__sgAudioCtxEstado==="running";
+  audioLiberadoLocal=ctxOk||mp3Ok;
+  return audioLiberadoLocal;
 }
 const mp3Player=new Audio(); mp3Player.preload="auto";
 const sfxCorrect=new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
@@ -3231,7 +3390,12 @@ function onYouTubeIframeAPIReady(){
   ytPlayer=new YT.Player("youtube-player",{height:"1",width:"1",
     playerVars:{autoplay:0,controls:0,playsinline:1,rel:0},
     events:{onReady:()=>{ ytPronto=true; aplicarVolume(); audioMotor._playerPronto(); },
-            onStateChange:e=>{ if(e.data===1&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo==="youtube") audioMotor._comecou(); },
+            onStateChange:e=>{ /* v3.4: "playing" (1) NÃO libera o loading
+              sozinho: o YouTube reporta playing ainda bufferizando/
+              buscando o ponto inicial, e era isso que soltava a rodada
+              em silêncio por vários segundos (trecho vazio; no replay,
+              já com buffer, tocava mais). Quem confirma é a vigia,
+              vendo o tempo passar do ponto inicial e avançar. */ },
             onError:e=>{ if(audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo==="youtube")
               audioMotor._erro("vídeo indisponível no YouTube (erro "+e.data+")"); }}});
 }
@@ -3246,7 +3410,9 @@ mp3Player.addEventListener("error",()=>{
     audioMotor._erro(audioMotor.fonteAtual.tipo==="mp3"?"MP3 não carregou":"prévia não carregou");
 });
 mp3Player.addEventListener("playing",()=>{
-  if(audioMotor.musica&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo!=="youtube")
+  /* v3.4: só confirma com tempo já andando; senão a vigia confirma */
+  if(audioMotor.musica&&audioMotor.fonteAtual&&audioMotor.fonteAtual.tipo!=="youtube"&&
+     mp3Player.currentTime>0.05)
     audioMotor._comecou();
 });
 function volumeEfetivo(){ return settings.muted?0:(settings.volume??80)/100; }
@@ -3266,9 +3432,12 @@ function tocarSfx(acertou){
    v2.5: enquanto o áudio não começou DE VERDADE (evento playing do YouTube/
    MP3), fica em estado "preparando" (loading na tela) e o cronômetro do
    trecho NÃO anda — o trecho sempre toca inteiro, do ponto inicial.
-   Espera máxima: 15s (há música válida que leva ~10s para iniciar);
-   erro do player pula na hora, como antes. */
-const LIMITE_ESPERA_AUDIO_MS=15000;
+   v3.4: "começou" só quando o tempo da mídia passou do ponto inicial
+   e está avançando (som de verdade), não no estado "playing" do
+   YouTube, que chega ainda no buffer/seek e liberava a rodada em
+   silêncio. Espera máxima configurável: 1 a 60s, padrão 20s
+   (perfil/single/lobby); estourou, tenta a fonte reserva sem contar
+   erro. Sem detecção de anúncio nem keepalive (quebraram na 3.3). */
 /* Diagnóstico discreto do player (Admin mostra o último): se o loading
    travar no aparelho, dá para ver estado do player e tentativas. */
 function diagAudio(evento,extra){
@@ -3403,13 +3572,18 @@ const audioMotor={
     if(!m||!fonte) return false;
     const tentativa=++this._tentativa;
     if(this.preparando&&!this.livre) this._iniciarVigia(tentativa);
-    /* watchdog por fonte: 15s sem começar = tenta a reserva (ou pula) */
+    /* watchdog por fonte: espera configurável (1-60s, padrão 20)
+       sem o som começar de verdade = tenta a reserva (ou pula),
+       sem contar erro de ninguém */
     clearTimeout(this._watchdog);
     if(!this.livre){
+      const esperaSeg=limitarEsperaAudio(
+        this.opcoesFontes&&this.opcoesFontes.esperaAudio!=null
+          ? this.opcoesFontes.esperaAudio : settings.esperaAudio);
       this._watchdog=setTimeout(()=>{
         if(this.preparando&&!this._comecouFlag&&!this.livre&&tentativa===this._tentativa)
-          this._erro("o áudio não começou em 15 segundos");
-      },LIMITE_ESPERA_AUDIO_MS);
+          this._erro("o áudio não começou em "+esperaSeg+" segundos");
+      },esperaSeg*1000);
     }
     try{
       if(fonte.semLink){
@@ -3469,8 +3643,9 @@ const audioMotor={
   },
   /* Rede de segurança do loading: mesmo se o evento "playing" se perder
      (seek sem novo evento, estado já tocando, player reutilizado), se o
-     tempo estiver avançando o loading sai. E se nada começar, empurra o
-     play de novo aos 4s e 9s antes de desistir aos 15s. */
+     tempo passar do ponto inicial avançando o loading sai. E se nada
+     começar, empurra o play de novo aos 4s e 9s antes de desistir no
+     limite configurável (padrão 20s). */
   _iniciarVigia(tentativa){
     this._pararVigia(); this._ultimoTempo=null;
     this._vigia=setInterval(()=>{
@@ -3491,14 +3666,25 @@ const audioMotor={
         const avancando=tempo!==null&&this._ultimoTempo!==null&&
           tempo>this._ultimoTempo+0.35;
         if(tempo!==null) this._ultimoTempo=tempo;
-        if(tocando||avancando){
+        /* v3.4: confirma só com som de verdade — tempo já passou do
+           ponto inicial E avançando. "tocando" sozinho (estado
+           playing do YouTube no buffer/seek) não libera mais. */
+        const inicioEsperado=(this.fonteAtual&&this.fonteAtual.tipo==="youtube")
+          ? (this.musica.inicio_segundos||0)
+          : ((this.fonteAtual&&this.fonteAtual.inicio)||0);
+        const passouDoInicio=tempo!==null&&tempo>=inicioEsperado+0.25;
+        if((passouDoInicio&&avancando)||
+           (tempo!==null&&tempo>=inicioEsperado+2&&tocando)){
           diagAudio("comecou-pela-vigia",{musica:this.musica&&this.musica.titulo,
             estadoPlayer:this._estadoPlayer()});
           this._comecou();
         }
       }catch(e){}
     },400);
-    [4000,9000].forEach(ms=>{
+    /* TV Bro: tentativas de play repetidas e escalonadas enquanto
+       a rodada espera (autoplay de WebView costuma ceder numa delas);
+       estourou a espera, o watchdog troca para a fonte reserva. */
+    (mp.souTv?[1500,3000,5000,8000,12000]:[4000,9000]).forEach(ms=>{
       this._empurroes.push(setTimeout(()=>{
         if(tentativa!==this._tentativa||!this.preparando||this._comecouFlag) return;
         diagAudio("empurrao-play",{musica:this.musica&&this.musica.titulo,
@@ -3573,7 +3759,7 @@ const audioMotor={
     this.restante=0; this.livre=false;
   }
 };
-function loadingMusicaHTML(comBotoes=true){
+function loadingMusicaHTML(comBotoes=true,comPular=true){
   /* Botões Tocar/Pular só fazem sentido no aparelho que toca o áudio
      (anfitrião); para os outros é só o loading, sem fingir controle. */
   return '<div class="loading-card show" role="status" aria-live="polite">'+
@@ -3583,7 +3769,7 @@ function loadingMusicaHTML(comBotoes=true){
     (comBotoes
       ? '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">'+
         '<button type="button" class="btn btn-small" id="mp-loading-tocar" style="width:auto;margin-top:0">▶️ Tocar</button>'+
-        '<button type="button" class="btn btn-outline btn-small" id="mp-loading-pular" style="width:auto;margin-top:0">⏭️ Pular</button>'+
+        (comPular?'<button type="button" class="btn btn-outline btn-small" id="mp-loading-pular" style="width:auto;margin-top:0">⏭️ Pular</button>':"")+
         '</div>'
       : "")+
     '</div>';
@@ -3676,6 +3862,11 @@ $("btn-start").addEventListener("click",()=>{
   settings.autoplay=$("check-autoplay").checked;
   settings.revelarCorreta=$("check-revelar-correta").checked;
   settings.tempoResposta=parseInt($("select-tempo-resposta").value)||0;
+  settings.esperaAudio=limitarEsperaAudio($("input-espera-audio").value);
+  $("input-espera-audio").value=settings.esperaAudio;
+  settings.pularAtivo=$("check-pular-ativo").checked;
+  settings.pulosMax=$("check-pulos-ilimitado").checked
+    ? 0 : (limitarPulosMax($("input-pulos-max").value)||1);
   settings.filterType=tipo; settings.filterValues=selecionados;
   salvarSettings();
   iniciarPartida(filtradas, rotuloFiltro(tipo,selecionados),
@@ -3695,6 +3886,12 @@ function iniciarPartida(filtradas, filtroLabel, fontePrincipal){
     modo:settings.mode, formato, duracao:settings.duration, filtroLabel,
     fontePrincipal:fontePrincipalValida(fontePrincipal||settings.fontePrincipal),
     historico:[], pontos:0, sequencia:0, maiorSequencia:0,
+    esperaAudio:limitarEsperaAudio(settings.esperaAudio),
+    pularAtivo:settings.pularAtivo!==false,
+    pulosMax:limitarPulosMax(settings.pulosMax),
+    pularModo:settings.pularModo==="direto"?"direto":"votacao",
+    replayModo:settings.replayModo==="direto"?"direto":"votacao", pulosUsados:0,
+    pool:filtradas.slice(),
     respondeu:false, replaysUsados:0, primeiraOuvidaEm:0, pausada:false,
     timerAvanco:null, contagemAvanco:null, opcoesAtuais:[],
     prazoRespostaAte:0, timerPrazo:null, replayAte:0
@@ -3741,8 +3938,10 @@ function carregarRodada(){
   btnPlay.textContent="▶ Ouvir trecho ("+partida.duracao+"s)";
   $("status-text").textContent=settings.autoplay?"Prepare-se… 🎧":"Clique para ouvir a música!";
   audioMotor.preparar(m,{ fontePrincipal:partida.fontePrincipal,
+    esperaAudio:partida.esperaAudio,
     usarPreviaReserva:settings.usarPreviaReserva!==false,
     usarMp3Reserva:settings.usarMp3Reserva!==false });
+  atualizarBotaoPularSingle();
   if(partida.modo==="alternativas"){
     $("area-alternativas").style.display="grid"; $("area-digitar").style.display="none";
     partida.opcoesAtuais=montarOpcoes(m,partida.formato)||[textoResposta(m,partida.formato)];
@@ -3767,23 +3966,70 @@ function carregarRodada(){
   }
   if(settings.autoplay) setTimeout(()=>{ if(partida&&!partida.respondeu&&!partida.pausada) ouvirTrecho(); },700);
 }
-function pularRodadaProblema(){
-  if(!partida||partida.respondeu) return;
+function atualizarBotaoPularSingle(){
+  const btn=$("btn-skip-single"), nota=$("skip-single-note");
+  if(!btn||!partida) return;
+  const pode=partida.pularAtivo&&!partida.respondeu&&
+    (partida.pulosMax===0||partida.pulosUsados<partida.pulosMax);
+  btn.style.display=partida.pularAtivo?"":"none";
+  btn.disabled=!pode;
+  btn.textContent="⏭️ Pular esta música";
+  if(nota){
+    nota.style.display=partida.pularAtivo?"":"none";
+    nota.textContent=!partida.pularAtivo?""
+      : partida.pulosMax===0
+        ? "Pular não conta como erro nem como rodada respondida — entra outra música no lugar. Pulos ilimitados."
+        : "Pular não conta como erro nem como rodada respondida — entra outra música no lugar. Pulos: "+
+          partida.pulosUsados+" de "+partida.pulosMax+" usados.";
+  }
+}
+/* Substitui a música da rodada por outra do filtro, sem contabilizar
+   (nem erro, nem ponto, nem rodada respondida). Sem substituta,
+   avança reduzindo o total — a rodada pulada não entra na conta. */
+function substituirRodadaSemContar(){
   const idsNaPartida=new Set(partida.playlist.map(m=>m.id));
-  const substituta=playlistValida(
-    musicasAtivas().filter(m=>!idsNaPartida.has(m.id)),1,partida.modo,partida.formato)[0];
+  const pool=(partida.pool&&partida.pool.length?partida.pool:musicasAtivas())
+    .filter(m=>!idsNaPartida.has(m.id));
+  const substituta=playlistValida(pool,1,partida.modo,partida.formato)[0];
   if(substituta){
     partida.playlist[partida.rodada]=substituta;
     carregarRodada();
     $("status-text").textContent="Troquei por outra música — essa vale! 🎵";
-  } else {
-    partida.respondeu=true;
-    avancarRodada();
+    return true;
   }
+  partida.playlist.splice(partida.rodada,1);
+  partida.total=Math.max(0,partida.total-1);
+  $("total-rounds-text").textContent=partida.total;
+  const dot=$("dot-"+partida.rodada); if(dot) dot.remove();
+  if(partida.rodada<partida.total) carregarRodada();
+  else finalizarJogo();
+  return false;
 }
+function pularRodadaProblema(){
+  if(!partida||partida.respondeu) return;
+  substituirRodadaSemContar();
+}
+$("btn-skip-single").addEventListener("click",()=>{
+  if(!partida||partida.respondeu||!partida.pularAtivo) return;
+  if(partida.pulosMax>0&&partida.pulosUsados>=partida.pulosMax){
+    toast("Acabaram os pulos desta partida. 😅","error"); return;
+  }
+  partida.pulosUsados++;
+  audioMotor.parar(); mostrarLoadingSingle(false); travarRespostasSingle(false);
+  clearInterval(partida.timerPrazo);
+  substituirRodadaSemContar();
+  toast("⏭️ Música pulada — não contou como erro nem como rodada.","success");
+});
 $("btn-loading-tocar").addEventListener("click",()=>audioMotor.tentarDeNovo(true));
 $("btn-loading-pular").addEventListener("click",()=>{
-  /* pular manual durante o loading: sem contar erro, sem marcar problema */
+  /* pular manual durante o loading: sem contar erro, sem marcar
+     problema; conta como pulo da partida quando pular está ativo */
+  if(partida&&partida.pularAtivo){
+    if(partida.pulosMax>0&&partida.pulosUsados>=partida.pulosMax){
+      toast("Acabaram os pulos desta partida. 😅","error"); return;
+    }
+    partida.pulosUsados++;
+  }
   audioMotor.parar(); mostrarLoadingSingle(false); travarRespostasSingle(false);
   pularRodadaProblema();
 });
@@ -3962,6 +4208,7 @@ function calcularPontos(acertou){
 }
 function finalizarRodada(acertou, indiceEscolhido){
   partida.respondeu=true;
+  atualizarBotaoPularSingle();
   clearInterval(partida.timerPrazo);
   mostrarLoadingSingle(false);
   const m=partida.playlist[partida.rodada];
@@ -4366,15 +4613,103 @@ function compararMusicasAdmin(a,b){
   else r=txt(a.titulo+" "+a.artista,b.titulo+" "+b.artista);
   return settings.adminOrdem==="desc"?-r:r;
 }
+/* Admin busca completa (v3.4): qualquer informação da música e do
+   pacote (autor inclusive), filtros combináveis sem travar com
+   5.500 músicas — índice de texto por música em cache e selects
+   reconstruídos só quando a biblioteca muda. */
+let _adminIndiceCache={chave:"",mapa:new Map()};
+function textoBuscaAdmin(m){
+  const pacs=(m.pacotes||[]).map(id=>pacotePorId(id)).filter(Boolean);
+  return normalizarTexto([
+    m.titulo,m.artista,m.genero,m.ano||"",m.ano?rotuloDecada(m.ano):"",
+    m.idioma||"",(m.tags||[]).join(" "),(m.opcoes_erradas||[]).join(" "),
+    m.provedor||"",m.audio_url||"",m.preview_url||"",
+    m.preview_apple_url||"",m.preview_deezer_url||"",m.mp3_url||"",
+    m.inicio_segundos!=null?"inicio "+m.inicio_segundos:"",
+    m.yt_status||"",m.problema?m.problema.motivo:"",
+    ESTADO_MUSICA_ROTULO[estadoMusica(m)],
+    pacs.map(x=>[x.nome,x.autor||"",x.descricao||"",x.versao||"",x.origem||""].join(" ")).join(" ")
+  ].join(" "));
+}
+function indiceBuscaAdmin(){
+  const chave=bancoDeMusicas.length+"|"+pacotes.length+"|"+
+    pacotes.map(x=>x.id+x.nome+(x.autor||"")).join(",");
+  if(_adminIndiceCache.chave!==chave){
+    _adminIndiceCache={chave,mapa:new Map(
+      bancoDeMusicas.map(m=>[m.id,textoBuscaAdmin(m)]))};
+  }
+  return _adminIndiceCache.mapa;
+}
+function autoresDaMusica(m){
+  return (m.pacotes||[]).map(id=>pacotePorId(id)).filter(Boolean)
+    .map(x=>x.autor||"").filter(Boolean);
+}
+function fonteDisponivelAdmin(m,fonte){
+  if(!fonte) return true;
+  if(fonte==="youtube") return (m.provedor||"youtube")==="youtube"&&!!m.audio_url;
+  if(fonte==="apple") return !!(m.preview_apple_url||
+    (m.preview_url&&/apple|itunes/i.test(m.preview_url)));
+  if(fonte==="deezer") return !!(m.preview_deezer_url||
+    (m.preview_url&&/deezer/i.test(m.preview_url)));
+  if(fonte==="previa") return !!(m.preview_url||m.preview_apple_url||m.preview_deezer_url);
+  if(fonte==="mp3") return !!m.mp3_url||((m.provedor||"")==="mp3"&&!!m.audio_url);
+  if(fonte==="reserva") return temReservaCadastrada(m);
+  if(fonte==="sem-reserva") return !temReservaCadastrada(m);
+  return true;
+}
+let _adminFiltrosAssinatura="";
+function preencherFiltrosAdmin(){
+  const assinatura=bancoDeMusicas.length+"|"+pacotes.length;
+  if(assinatura===_adminFiltrosAssinatura) return;
+  _adminFiltrosAssinatura=assinatura;
+  const unicos=vals=>[...new Set(vals.filter(Boolean))]
+    .sort((a,b)=>String(a).localeCompare(String(b),"pt-BR"));
+  const preencher=(id,rotulo,vals)=>{
+    const sel=$(id); if(!sel) return;
+    const atual=sel.value;
+    sel.innerHTML='<option value="">'+rotulo+"</option>"+vals.map(v=>
+      '<option value="'+esc(v)+'">'+esc(v)+"</option>").join("");
+    sel.value=vals.includes(atual)?atual:"";
+  };
+  preencher("admin-autor-filter","Todos os autores",
+    unicos(pacotes.map(x=>x.autor||"")));
+  preencher("admin-genero-filter","Todos os gêneros",
+    unicos(bancoDeMusicas.map(m=>m.genero||"")));
+  const anos=unicos(bancoDeMusicas.map(m=>m.ano?String(m.ano):""))
+    .sort((a,b)=>Number(a)-Number(b));
+  const decadas=unicos(bancoDeMusicas.map(m=>m.ano?rotuloDecada(m.ano):""));
+  preencher("admin-ano-filter","Todos os anos",[...decadas,...anos]);
+  preencher("admin-idioma-filter","Todos os idiomas",
+    unicos(bancoDeMusicas.map(m=>m.idioma||"")));
+  preencher("admin-tag-filter","Todas as tags",
+    unicos(bancoDeMusicas.flatMap(m=>m.tags||[])));
+}
 function renderizarListaAdmin(){
-  const busca=normalizarTexto($("admin-search").value);
+  preencherFiltrosAdmin();
+  const termos=normalizarTexto($("admin-search").value).split(" ").filter(Boolean);
   const filtroPacote=$("admin-pack-filter")?$("admin-pack-filter").value:"";
+  const filtroAutor=($("admin-autor-filter")||{}).value||"";
+  const filtroGenero=($("admin-genero-filter")||{}).value||"";
+  const filtroAno=($("admin-ano-filter")||{}).value||"";
+  const filtroIdioma=($("admin-idioma-filter")||{}).value||"";
+  const filtroTag=($("admin-tag-filter")||{}).value||"";
+  const filtroFonte=($("admin-fonte-filter")||{}).value||"";
   const filtroEstado=settings.adminEstado||"todas";
   $ ("admin-count").textContent=bancoDeMusicas.length;
+  const indice=termos.length?indiceBuscaAdmin():null;
   const base=bancoDeMusicas.filter(m=>
     (!filtroPacote||(m.pacotes||[]).includes(filtroPacote)) &&
-    (!busca||normalizarTexto(m.titulo+" "+m.artista+" "+m.genero+" "+m.tags.join(" ")+" "+
-      (m.ano||"")+" "+nomesPacotesDaMusica(m).join(" ")).includes(busca)));
+    (!filtroAutor||autoresDaMusica(m).includes(filtroAutor)) &&
+    (!filtroGenero||m.genero===filtroGenero) &&
+    (!filtroAno||String(m.ano||"")===filtroAno||
+      (m.ano&&rotuloDecada(m.ano)===filtroAno)) &&
+    (!filtroIdioma||m.idioma===filtroIdioma) &&
+    (!filtroTag||(m.tags||[]).includes(filtroTag)) &&
+    fonteDisponivelAdmin(m,filtroFonte) &&
+    (!termos.length||termos.every(t=>(indice.get(m.id)||"").includes(t))));
+  const resumo=$("admin-filtro-resumo");
+  if(resumo) resumo.textContent=base.length+" de "+bancoDeMusicas.length+
+    " música(s) com busca+filtros atuais.";
   const contagens={funciona:0,alerta:0,"nao-funciona":0};
   base.forEach(m=>{ contagens[estadoMusica(m)]++; });
   const elCont=$("admin-estado-contagens");
@@ -4407,6 +4742,7 @@ function renderizarListaAdmin(){
         '<br><small class="muted">'+esc(m.genero)+(m.ano?" · "+m.ano:"")+(m.idioma?" · "+esc(m.idioma):"")+
         (m.tags.length?" · "+esc(m.tags.join(", ")):"")+
         '<br>📦 '+esc(nomesPacotesDaMusica(m).join(", ")||"—")+
+        (autoresDaMusica(m).length?' · ✍️ '+esc([...new Set(autoresDaMusica(m))].join(", ")):"")+
         (musicaAtiva(m)?"":" · 💤 fora do jogo (pacote desativado)")+
         (m.problema?' · <span class="status-err">⚠️ com problema: '+esc(m.problema.motivo)+'</span>':"")+
         (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+
@@ -4467,7 +4803,25 @@ function renderizarListaAdmin(){
     }
   }
 }
-$("admin-search").addEventListener("input",()=>{ adminPagina=0; renderizarListaAdmin(); });
+let _adminBuscaTimer=null;
+$("admin-search").addEventListener("input",()=>{
+  clearTimeout(_adminBuscaTimer);
+  _adminBuscaTimer=setTimeout(()=>{ adminPagina=0; renderizarListaAdmin(); },120);
+});
+["admin-autor-filter","admin-genero-filter","admin-ano-filter",
+ "admin-idioma-filter","admin-tag-filter","admin-fonte-filter"].forEach(id=>{
+  const el=$(id);
+  if(el) el.addEventListener("change",()=>{ adminPagina=0; renderizarListaAdmin(); });
+});
+$("btn-admin-limpar-filtros").addEventListener("click",()=>{
+  $("admin-search").value="";
+  ["admin-pack-filter","admin-autor-filter","admin-genero-filter",
+   "admin-ano-filter","admin-idioma-filter","admin-tag-filter",
+   "admin-fonte-filter"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+  settings.adminEstado="todas"; salvarSettings();
+  adminPagina=0; renderizarListaAdmin();
+  toast("Busca e filtros do Admin limpos. 🧹","success");
+});
 $("admin-por-pagina").addEventListener("change",e=>{
   const n=parseInt(e.target.value,10);
   settings.adminPorPagina=ADMIN_POR_PAGINA_OPCOES.includes(n)?n:50;
@@ -6603,15 +6957,16 @@ const LS_SALA_ATUAL="songguess_sala_atual";
 const MSG_SALA_NAO_ATIVADA="As salas multiplayer ainda não foram ativadas no servidor: falta rodar o SQL schema-supabase-songguess-salas.sql no Supabase (passo exato no SUPABASE-ATIVACAO.md). O single player e a biblioteca continuam normais. 🏠";
 const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   totalRodadas:0, playlist:[], euId:null, meuToken:"", anfitriaoToken:"",
-  opcoes:{rounds:5,duration:15,mode:"alternativas",answerFormat:"musica",
+  opcoes:{rounds:10,duration:15,mode:"alternativas",answerFormat:"musica",
           revealTime:5,replays:3,filterType:"tudo",filterValues:[],
           filtroRotulo:"Tudo misturado",coverMode:"blur-reveal",
           blurLevel:"normal",genreHint:true,scoring:true,autoplay:true,
           ocultarProblema:true,fontePrincipal:"youtube",
           usarPreviaReserva:true,usarMp3Reserva:true,
           revelarCorreta:true,tempoResposta:0,
+          esperaAudio:20,pularAtivo:true,pulosMax:0,pularModo:"votacao",replayModo:"votacao",
           preset:"personalizado",
-          exigirPronto:true,inicioAutomatico:false,contagemInicio:10},
+          exigirPronto:true,inicioAutomatico:true,contagemInicio:10},
   souAnfitriao:false, timers:[], ultimaReacao:0, musicaAtual:null,
   rodadaDados:null, placar:{}, replaysUsados:0, preparando:false,
   replayPreparando:false, inicioRodada:0, desbloqueouEm:0, pollTimer:null,
@@ -6623,7 +6978,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   destinoAudioSincronizado:false, ultimoBloqueioAudioHost:null,
   tvAudioLiberadoLocal:false, tvTocandoChave:"", tvEventoVisto:"",
   tvCaiuAvisado:false, tvModalAberto:false, tvReconhecida:false,
-  prazoRespostaAte:0, replayAte:0 };
+  prazoRespostaAte:0, replayAte:0, pulosUsados:0, voteiPularChave:"" };
 function mpTimer(fn,ms){ const t=setTimeout(fn,ms); mp.timers.push(t); return t; }
 /* Paridade Single × Multiplayer (v3.1, pedido do Fábio): tudo que o
    single tem de personalização existe no multiplayer. Quem manda:
@@ -6652,11 +7007,14 @@ function opcoesPartidaDoPerfil(){
     revelarCorreta:settings.revelarCorreta!==false,
     tempoResposta:[0,15,30,45,60,90,120].includes(settings.tempoResposta)
       ? settings.tempoResposta : 0,
+    esperaAudio:limitarEsperaAudio(settings.esperaAudio),
+    pularAtivo:settings.pularAtivo!==false,
+    pulosMax:limitarPulosMax(settings.pulosMax),
     preset:PRESETS[settings.preset]?settings.preset:"personalizado" };
 }
 function normalizarOpcoesMp(bruto){
   const o=Object.assign({},mp.opcoes,bruto||{});
-  o.rounds=Math.min(100,Math.max(1,parseInt(o.rounds)||5));
+  o.rounds=Math.min(100,Math.max(1,parseInt(o.rounds)||10));
   o.duration=limitarDuracao(o.duration);
   o.mode=o.mode==="digitar"?"digitar":"alternativas";
   o.answerFormat=formatoValido(o.answerFormat);
@@ -6675,9 +7033,14 @@ function normalizarOpcoesMp(bruto){
   o.revelarCorreta=o.revelarCorreta!==false;
   o.tempoResposta=[0,15,30,45,60,90,120].includes(parseInt(o.tempoResposta))
     ? parseInt(o.tempoResposta) : 0;
+  o.esperaAudio=limitarEsperaAudio(o.esperaAudio);
+  o.pularAtivo=o.pularAtivo!==false;
+  o.pulosMax=limitarPulosMax(o.pulosMax);
+  o.pularModo=o.pularModo==="direto"?"direto":"votacao";
+  o.replayModo=o.replayModo==="direto"?"direto":"votacao";
   if(!PRESETS[o.preset]) o.preset="personalizado";
   o.exigirPronto=o.exigirPronto!==false;
-  o.inicioAutomatico=!!o.inicioAutomatico;
+  o.inicioAutomatico=o.inicioAutomatico!==false; /* v3.4: padrão ligado */
   o.contagemInicio=Math.min(30,Math.max(5,parseInt(o.contagemInicio)||10));
   return o;
 }
@@ -6876,7 +7239,7 @@ const TransporteReal={
     mp.meuToken=tokenAleatorio(); mp.anfitriaoToken=tokenAleatorio();
     mp.souAnfitriao=true; mp.estado="lobby"; mp.rodada=0; mp.placar={};
     mp.opcoes=normalizarOpcoesMp(Object.assign({},mp.opcoes,opcoesPartidaDoPerfil(),
-      {exigirPronto:true,inicioAutomatico:false,contagemInicio:10}));
+      {exigirPronto:true,inicioAutomatico:settings.inicioAutomatico!==false,contagemInicio:settings.contagemInicio||10}));
     try{
       let ultimoErro=null;
       for(let tentativa=0;tentativa<5;tentativa++){
@@ -7024,6 +7387,50 @@ const TransporteReal={
     if(mp.souAnfitriao) mpHostChecarRespostas();
     else mpLerSala(false);
   },
+  async votarPular(){
+    /* v3.4: voto para pular viaja no canal de reação (não apaga a
+       resposta de quem já respondeu); o anfitrião conta e publica
+       os votos em rodadaDados.votosPular para todos/TV verem. */
+    if(mp.souTv||mp.opcoes.pularAtivo===false) return;
+    if(!["preparando","tocando"].includes(mp.estado)) return;
+    const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+    if(mp.voteiPularChave===chave) return;
+    mp.voteiPularChave=chave;
+    if(mp.rodadaDados){
+      mp.rodadaDados.votosPular=mp.rodadaDados.votosPular||[];
+      if(!mp.rodadaDados.votosPular.includes(mp.euId))
+        mp.rodadaDados.votosPular.push(mp.euId);
+    }
+    renderizarPartidaMp();
+    try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
+      p_jogador_token:mp.meuToken,
+      p_reacao:{ id:"voto-pular", rodada:mp.rodada,
+        tentativa:(mp.rodadaDados||{}).tentativa||0, em:Date.now() } }); }catch(e){}
+    if(mp.souAnfitriao){ mpHostChecarVotosPular(); mpHostEscreverEstado(); }
+    else mpLerSala(false);
+  },
+  async votarReplay(){
+    /* Ouvir de novo pelo celular de cada jogador: voto (ou direto,
+       conforme o anfitrião escolheu); o trecho repete no aparelho
+       que toca o som (TV ou anfitrião). TV não vota. */
+    if(mp.souTv||mp.estado!=="tocando"||mp.opcoes.replays<=0) return;
+    const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0)+"|"+mp.replaysUsados;
+    if(mp.voteiReplayChave===chave) return;
+    mp.voteiReplayChave=chave;
+    if(mp.rodadaDados){
+      mp.rodadaDados.votosReplay=mp.rodadaDados.votosReplay||[];
+      if(!mp.rodadaDados.votosReplay.includes(mp.euId))
+        mp.rodadaDados.votosReplay.push(mp.euId);
+    }
+    renderizarPartidaMp();
+    try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
+      p_jogador_token:mp.meuToken,
+      p_reacao:{ id:"voto-replay", rodada:mp.rodada,
+        tentativa:(mp.rodadaDados||{}).tentativa||0,
+        votacao:mp.replaysUsados, em:Date.now() } }); }catch(e){}
+    if(mp.souAnfitriao){ mpHostChecarVotosReplay(); mpHostEscreverEstado(); }
+    else mpLerSala(false);
+  },
   async reagir(reacaoId){
     mostrarReacao(mp.euId,reacaoId);
     try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
@@ -7061,6 +7468,8 @@ function mpIniciarPolling(){
       renderizarLobby();
     if(mp.estado==="tocando"&&telaAtual==="screen-mp-game"&&
        mp.rodadaDados&&mp.rodadaDados.prazoRespostaAte)
+      renderizarPartidaMp();
+    if(mp.souTv&&mp.estado==="preparando"&&telaAtual==="screen-mp-game")
       renderizarPartidaMp();
   },1000);
 }
@@ -7128,7 +7537,7 @@ function mpAplicarLeitura(dados){
     const conhecido=mp.jogadoresConhecidos.has(j.id);
     if(j.reacao&&j.reacao.em&&mp.reacoesVistas[j.id]!==j.reacao.em){
       mp.reacoesVistas[j.id]=j.reacao.em;
-      if(conhecido&&Date.now()-j.reacao.em<15000)
+      if(conhecido&&Date.now()-j.reacao.em<15000&&j.reacao.id!=="voto-pular"&&j.reacao.id!=="voto-replay")
         mostrarReacao(j.id,j.reacao.id);
     }
     mp.jogadoresConhecidos.add(j.id);
@@ -7158,6 +7567,8 @@ function mpAplicarLeitura(dados){
     if(telaAtual==="screen-mp-lobby") renderizarLobby();
     if(mp.estado==="lobby"||mp.estado==="contagem-inicio")
       mpHostChecarContagemAutomatica();
+    if(["preparando","tocando"].includes(mp.estado)) mpHostChecarVotosPular();
+    if(mp.estado==="tocando") mpHostChecarVotosReplay();
     if(mp.estado==="tocando") mpHostChecarRespostas();
     if(telaAtual==="screen-mp-game"&&mp.estado!=="contagem")
       renderizarPartidaMp();
@@ -7185,6 +7596,7 @@ function mpAplicarLeitura(dados){
   mp.totalRodadas=estado.totalRodadas||0;
   mp.rodadaDados=estado.rodadaDados||null;
   mp.replaysUsados=mp.rodadaDados?mp.rodadaDados.replaysUsados||0:0;
+  mp.pulosUsados=estado.pulosUsados||0;
   mp.estado=estado.fase||"lobby";
   mp.preparando=mp.estado==="preparando";
   if(estado.historicoId) mp.historicoId=estado.historicoId;
@@ -7217,7 +7629,7 @@ function mpAplicarLeitura(dados){
   if(telaAtual!=="screen-mp-game"){
     renderizarReacoes(); mudarTela("screen-mp-game");
   }
-  if(mp.souTv) tvChecarAudio();
+  if(mp.souTv){ tvChecarAudio(); tvChecarReplayPedido(); }
   if(mp.estado==="contagem"&&faseAnterior!=="contagem") contagemVisualMp();
   else if(mp.estado!=="contagem"){
     if(mp.estado==="tocando"&&faseAnterior!=="tocando")
@@ -7240,10 +7652,22 @@ function notaOndeSaiAudio(){
     ? "🔊 o áudio sai na TV — os celulares são só alternativas e reações"
     : "🔊 o áudio sai no celular do anfitrião — os outros celulares são só alternativas e reações";
 }
+/* v3.4: contagem regressiva BEM grande no meio da tela, com pouca
+   transparência, em todos os aparelhos e na TV. */
+function mostrarContagemGrande(numero,rotulo){
+  const el=$("contagem-grande"); if(!el) return;
+  $("contagem-grande-numero").textContent=numero;
+  $("contagem-grande-rotulo").textContent=rotulo||"Começando em…";
+  el.classList.add("show");
+}
+function esconderContagemGrande(){
+  const el=$("contagem-grande"); if(el) el.classList.remove("show");
+}
 function contagemVisualMp(){
   let n=3;
   const desenhar=()=>{
     if(telaAtual!=="screen-mp-game"||mp.estado!=="contagem") return;
+    mostrarContagemGrande(n,"Preparem-se…");
     $("mp-stage").innerHTML='<div class="tv-stage"><p class="muted">Preparem-se…</p>'+
       '<div style="font-size:84px;font-weight:800;color:var(--primary)">'+n+"</div>"+
       '<p class="small muted">Sala '+esc(mp.codigo)+' · '+esc(notaOndeSaiAudio())+'</p></div>';
@@ -7252,7 +7676,7 @@ function contagemVisualMp(){
   desenhar();
   const iv=setInterval(()=>{
     n--;
-    if(n<=0||mp.estado!=="contagem"){ clearInterval(iv); }
+    if(n<=0||mp.estado!=="contagem"){ clearInterval(iv); esconderContagemGrande(); }
     else desenhar();
   },800);
   mp.timers.push(iv);
@@ -7301,6 +7725,10 @@ function abrirLobby(){
     $("mp-opt-mp3-reserve").checked=mp.opcoes.usarMp3Reserva!==false;
     $("mp-opt-revelar-correta").checked=mp.opcoes.revelarCorreta!==false;
     $("mp-opt-tempo-resposta").value=String(mp.opcoes.tempoResposta||0);
+    $("mp-opt-espera-audio").value=limitarEsperaAudio(mp.opcoes.esperaAudio);
+    preencherControlesPular("mp-opt-",mp.opcoes.pularAtivo,mp.opcoes.pulosMax);
+    $("mp-opt-pular-modo").value=mp.opcoes.pularModo==="direto"?"direto":"votacao";
+    $("mp-opt-replay-modo").value=mp.opcoes.replayModo==="direto"?"direto":"votacao";
     atualizarPresetMpUI();
     $("mp-opt-exigir-pronto").checked=mp.opcoes.exigirPronto!==false;
     $("mp-opt-inicio").value=mp.opcoes.inicioAutomatico?"automatico":"manual";
@@ -7329,7 +7757,7 @@ function musicasFiltradasMp(){
 }
 function atualizarContagemFiltroMp(){
   const {lista}=musicasFiltradasMp();
-  const rodadas=Math.max(1,parseInt($("mp-opt-rounds").value)||5);
+  const rodadas=Math.max(1,parseInt($("mp-opt-rounds").value)||10);
   $("mp-filter-count").textContent=lista.length
     ? "🎵 "+lista.length+(lista.length===1?" música":" músicas")+" nesse filtro"+
       (rodadas>lista.length?(" — a partida terá "+lista.length+
@@ -7363,7 +7791,7 @@ function atualizarNotaFormatoMp(){
 }
 function lerOpcoesLobby(){
   const {tipo,selecionados}=musicasFiltradasMp();
-  mp.opcoes.rounds=Math.min(100,Math.max(1,parseInt($("mp-opt-rounds").value)||5));
+  mp.opcoes.rounds=Math.min(100,Math.max(1,parseInt($("mp-opt-rounds").value)||10));
   mp.opcoes.duration=limitarDuracao($("mp-opt-duration").value);
   mp.opcoes.mode=$("mp-opt-mode").value;
   mp.opcoes.answerFormat=formatoValido($("mp-opt-answer-format").value);
@@ -7383,10 +7811,19 @@ function lerOpcoesLobby(){
   mp.opcoes.usarMp3Reserva=$("mp-opt-mp3-reserve").checked;
   mp.opcoes.revelarCorreta=$("mp-opt-revelar-correta").checked;
   mp.opcoes.tempoResposta=parseInt($("mp-opt-tempo-resposta").value)||0;
+  mp.opcoes.esperaAudio=limitarEsperaAudio($("mp-opt-espera-audio").value);
+  const pulos=lerControlesPular("mp-opt-");
+  mp.opcoes.pularAtivo=pulos.pularAtivo; mp.opcoes.pulosMax=pulos.pulosMax;
+  mp.opcoes.pularModo=$("mp-opt-pular-modo").value==="direto"?"direto":"votacao";
+  mp.opcoes.replayModo=$("mp-opt-replay-modo").value==="direto"?"direto":"votacao";
+  settings.pularModo=mp.opcoes.pularModo; settings.replayModo=mp.opcoes.replayModo;
   mp.opcoes.exigirPronto=$("mp-opt-exigir-pronto").checked;
   mp.opcoes.inicioAutomatico=$("mp-opt-inicio").value==="automatico";
   mp.opcoes.contagemInicio=Math.min(30,Math.max(5,
     parseInt($("mp-opt-contagem").value)||10));
+  settings.inicioAutomatico=mp.opcoes.inicioAutomatico;
+  settings.contagemInicio=mp.opcoes.contagemInicio;
+  salvarSettings();
   return mp.opcoes;
 }
 function atualizarControlesCapaMp(){
@@ -7440,6 +7877,7 @@ $("mp-opt-rounds").addEventListener("input",()=>{ atualizarContagemFiltroMp(); m
  "mp-opt-autoplay","mp-opt-hide-broken","mp-opt-fonte-principal",
  "mp-opt-preview-reserve","mp-opt-mp3-reserve",
  "mp-opt-revelar-correta","mp-opt-tempo-resposta",
+ "mp-opt-espera-audio","mp-opt-pular-ativo","mp-opt-pulos-max","mp-opt-pulos-ilimitado","mp-opt-pular-modo","mp-opt-replay-modo",
  "mp-opt-exigir-pronto","mp-opt-inicio","mp-opt-contagem"].forEach(id=>
   $(id).addEventListener("change",()=>{
     $("mp-inicio-grupo").style.display=$("mp-opt-exigir-pronto").checked?"block":"none";
@@ -7553,6 +7991,7 @@ function tocarDeNovoMp(){
   audioMotor.aoPreparando=()=>{ mp.replayPreparando=true; renderizarPartidaMp(); };
   audioMotor.aoComecar=()=>{
     mp.replayPreparando=false; mp.replaysUsados++;
+    if(mp.rodadaDados) mp.rodadaDados.votosReplay=[];
     mp.replayAte=Date.now()+mp.opcoes.duration*1000;
     if(mp.rodadaDados) mp.rodadaDados.replaysUsados=mp.rodadaDados.replaysUsados+1;
     if(mp.souTv) TransporteReal.sinalTv("replay",{replaysUsados:mp.replaysUsados});
@@ -7571,16 +8010,40 @@ function tocarDeNovoMp(){
 function botaoReplayHTML(){
   if(mp.opcoes.replays<=0)
     return '<p class="small muted">🔁 Repetir o trecho: desligado pelo anfitrião.</p>';
-  if(mp.souAnfitriao&&audioNaTvAtivo())
-    return '<p class="small muted">🔁 Na TV dá para ouvir o trecho de novo '+
-      (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+(mp.opcoes.replays===1?" vez":" vezes"))+
-      ' nesta rodada'+(mp.replaysUsados?" — já repetiu "+mp.replaysUsados+(mp.replaysUsados===1?" vez":" vezes"):"")+'.</p>';
-  if(!mp.souAnfitriao&&!mp.souTv)
-    return '<p class="small muted">🔁 '+(audioNaTvAtivo()?"Na TV dá":"O anfitrião pode")+' tocar o trecho de novo ('+
-      (mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+(mp.opcoes.replays===1?" vez":" vezes"))+
-      ' nesta rodada'+(mp.replaysUsados?" — já repetiu "+mp.replaysUsados+(mp.replaysUsados===1?" vez":" vezes"):"")+'.</p>';
+  const limiteTxt=mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+
+    (mp.opcoes.replays===1?" vez":" vezes");
+  const usadosTxt=mp.replaysUsados?" — já repetiu "+mp.replaysUsados+
+    (mp.replaysUsados===1?" vez":" vezes"):"";
+  if(mp.souTv){
+    if(mp.opcoes.replayModo!=="direto")
+      return '<p class="small muted">🔁 Ouvir de novo é por votação nos celulares ('+
+        limiteTxt+" nesta rodada"+usadosTxt+").</p>"+votacaoReplayHTML();
+    return '<button class="btn btn-outline" id="mp-btn-replay"'+
+      (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
+  }
+  if(mp.opcoes.replayModo==="direto"&&!(mp.souAnfitriao&&!audioNaTvAtivo())){
+    /* direto: botão só na tela que toca o som (TV ou anfitrião) */
+    return '<p class="small muted">🔁 Ouvir de novo é direto '+
+      (audioNaTvAtivo()?"na TV":"no celular do anfitrião")+" ("+limiteTxt+
+      " nesta rodada"+usadosTxt+").</p>";
+  }
+  if(mp.opcoes.replayModo==="direto"){
+    return '<button class="btn btn-outline" id="mp-btn-replay"'+
+      (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
+  }
+  /* votação: qualquer jogador clica no próprio celular */
+  const restam=mp.opcoes.replays>=99?99:mp.opcoes.replays-mp.replaysUsados;
+  const euVotei=mp.voteiReplayChave===mp.rodada+"|"+
+    ((mp.rodadaDados||{}).tentativa||0)+"|"+mp.replaysUsados;
   return '<button class="btn btn-outline" id="mp-btn-replay"'+
-    (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
+    (mp.estado==="tocando"&&restam>0&&!euVotei?"":" disabled")+">"+
+    (euVotei?"✔️ Você votou para ouvir de novo"
+      :mp.opcoes.replayModo==="direto"?rotuloReplayMp()
+      :"🗳️ Votar para ouvir de novo ("+
+        (mp.opcoes.replays>=99?"sem limite":restam+" restantes")+")")+
+    "</button>"+votacaoReplayHTML()+
+    '<p class="small muted">🔁 O trecho repete '+(audioNaTvAtivo()?"na TV":"no celular do anfitrião")+
+    " ("+limiteTxt+" nesta rodada"+usadosTxt+").</p>";
 }
 function notaAudioMpHTML(){
   return '<p class="small muted">'+esc(notaOndeSaiAudio())+'.</p>';
@@ -7622,6 +8085,15 @@ function resumoOpcoesMpHTML(){
     "👀 Revelar a música correta <b>"+(o.revelarCorreta!==false?"ligado":"desligado — só placar")+"</b>"+
     " · ⏳ tempo para responder: <b>"+
     ((o.tempoResposta||0)>0?o.tempoResposta+"s":"sem limite, espera todos")+"</b><br>"+
+    "⏳ Esperar a música carregar: <b>"+limitarEsperaAudio(o.esperaAudio)+"s</b>"+
+    " · ⏭️ pular por votação: <b>"+
+    (o.pularAtivo===false?"desligado"
+      :"ligado, "+(o.pularModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+", pulos "+rotuloPulosMax(o.pulosMax))+
+    " · 🔁 ouvir de novo: <b>"+
+    (o.replays<=0?"desligado"
+      :(o.replayModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+
+       ", até "+(o.replays>=99?"sem limite":o.replays)+" por rodada")+
+    "</b><br>"+
     (o.exigirPronto!==false
       ? "✅ <b>“Estou pronto” exigido</b> de todos"+
         (o.inicioAutomatico
@@ -7685,6 +8157,7 @@ function renderizarLobby(){
   const areaContagem=$("mp-auto-countdown");
   if(contando){
     const restante=Math.max(0,Math.ceil((mp.autoContagemAte-Date.now())/1000));
+    mostrarContagemGrande(restante,"Todos prontos! Começando em…");
     areaContagem.style.display="block";
     areaContagem.innerHTML='<div class="tv-stage"><p class="muted" style="margin:0">Todos prontos! Começando em…</p>'+
       '<div style="font-size:64px;font-weight:800;color:var(--primary);line-height:1.1">'+restante+"</div>"+
@@ -7693,7 +8166,7 @@ function renderizarLobby(){
         : '<p class="small muted">Se alguém desfizer o pronto, a contagem cancela.</p>')+"</div>";
     const btnCancelar=$("mp-btn-cancel-count");
     if(btnCancelar) btnCancelar.onclick=()=>mpHostCancelarContagem(true);
-  }else areaContagem.style.display="none";
+  }else{ areaContagem.style.display="none"; if(mp.estado!=="contagem") esconderContagemGrande(); }
   if(mp.souAnfitriao){
     const btn=$("btn-mp-start");
     btn.style.display=contando?"none":"block";
@@ -7728,11 +8201,22 @@ $("btn-mp-copy-tv-link").addEventListener("click",async()=>
   toast(await copiarTexto(linkDaTv(mp.codigo))?"Link da TV copiado! 📺":"Não consegui copiar.","success"));
 $("btn-tv-liberar").addEventListener("click",async()=>{
   /* Um clique libera o som (gesto exigido pelo navegador, como na 3.0). */
-  await liberarAudioAparelho();
+  const liberou=await liberarAudioAparelho(true);
+  if(!liberou){
+    mp.tvDiag={ fonte:"", estado:"bloqueado",
+      erro:"o navegador da TV bloqueou o som mesmo com o clique (estado do áudio: "+
+        (window.__sgAudioCtxEstado||"desconhecido")+")" };
+    await abrirModal("🔇 O navegador da TV bloqueou o som",
+      "<p>Apertei o destrave, mas o navegador não liberou o áudio (nem o beep de confirmação saiu).</p>"+
+      "<p>Tente de novo apertando o botão grande. Se continuar mudo, confira o <b>volume da TV Box</b> e, no TV Bro, permita <b>reprodução automática de mídia</b> nas configurações do navegador.</p>",
+      [{rotulo:"Entendi, tentar de novo",valor:true,classe:"btn"}]);
+    renderizarLobby();
+    return;
+  }
   mp.tvAudioLiberadoLocal=true;
   $("mp-tv-liberar").style.display="none";
   await TransporteReal.definirPronto(true);
-  toast("Som da TV liberado! 🔊 A música vai tocar aqui.","success");
+  toast("Som da TV liberado! 🔊 Ouviu o beep? A música vai tocar aqui.","success");
   tvChecarAudio();
 });
 $("btn-mp-join").addEventListener("click",()=>{
@@ -7834,7 +8318,8 @@ async function mpHostEscreverEstado(){
     totalRodadas:mp.totalRodadas, rodadaDados:mp.rodadaDados,
     placar:mp.placar, modalidade:mp.modo, audioNaTv:mp.audioNaTv,
     semTvExplicito:mp.semTvExplicito,
-    tvId:mp.tvId, tvLiberada:mp.tvLiberada, historicoId:mp.historicoId||null };
+    tvId:mp.tvId, tvLiberada:mp.tvLiberada, historicoId:mp.historicoId||null,
+    pulosUsados:mp.pulosUsados||0 };
   try{ await mpRpc("songguess_sala_estado",{ p_codigo:mp.codigo,
     p_anfitriao_token:mp.anfitriaoToken, p_estado:estado }); }
   catch(e){ /* polling seguinte tenta de novo; estado local segue */ }
@@ -7899,7 +8384,7 @@ function mpHostIniciarPartida(listaFiltrada){
     return;
   }
   mp.totalRodadas=mp.playlist.length;
-  mp.rodada=0; mp.placar={};
+  mp.rodada=0; mp.placar={}; mp.pulosUsados=0; mp.voteiPularChave="";
   jogadoresReais().forEach(j=>{ mp.placar[j.id]={pontos:0,acertos:0,acertouUltima:null}; });
   mp.estado="contagem"; mp.rodadaDados=null;
   mpHostEscreverEstado();
@@ -7942,6 +8427,7 @@ function mpHostRodada(tentativa){
   mp.estado="preparando"; mp.preparando=true;
   mp.rodadaDados={ tentativa:tentativa||0, opcoesBase:opcoesBase||[],
     capa:capaDaMusica(m)||"", genero:m.genero||"", replaysUsados:0,
+    votosPular:[], votosReplay:[], replayPedido:0, pulosUsados:mp.pulosUsados||0,
     aguardandoPlay:mp.opcoes.autoplay===false,
     prazoRespostaAte:0,
     musicaReveal:null, certaReveal:"",
@@ -8079,7 +8565,8 @@ async function mpHostChecarTv(dados){
       }else if(mesmaRodada&&tv.resposta.tvEvento==="replay"&&mp.estado==="tocando"){
         mp.replaysUsados=tv.resposta.replaysUsados||mp.replaysUsados;
         mp.replayAte=Date.now()+mp.opcoes.duration*1000;
-        if(mp.rodadaDados) mp.rodadaDados.replaysUsados=mp.replaysUsados;
+        if(mp.rodadaDados){ mp.rodadaDados.replaysUsados=mp.replaysUsados;
+          mp.rodadaDados.votosReplay=[]; }
         if(mp.prazoRespostaAte){
           mp.prazoRespostaAte=Math.max(mp.prazoRespostaAte,mp.replayAte+3000);
           if(mp.rodadaDados) mp.rodadaDados.prazoRespostaAte=mp.prazoRespostaAte;
@@ -8087,9 +8574,10 @@ async function mpHostChecarTv(dados){
         mpHostEscreverEstado(); renderizarPartidaMp();
       }else if(mesmaRodada&&tv.resposta.tvEvento==="pular"&&
                (mp.estado==="preparando"||mp.estado==="tocando")){
-        mpLimparTimers();
-        toast("Música pulada na TV, sem contar erro de ninguém. ⏭️","success");
-        mpHostSubstituirOuPular();
+        /* v3.4: a TV/tela não vota nem pula sozinha — quem pula é a
+           votação dos jogadores. O botão na TV só pede atenção. */
+        toast("📺 A TV pediu para pular — a decisão é da votação dos jogadores no celular. ⏭️","success");
+        renderizarPartidaMp();
       }
     }
   }
@@ -8135,10 +8623,114 @@ function mpHostSubstituirOuPular(){
     mp.playlist[mp.rodada]=substituta;
     mpHostRodada((mp.rodadaDados?mp.rodadaDados.tentativa:0)+1);
   }else{
-    mp.rodada++;
+    /* sem substituta: a rodada sai da conta (não é respondida) */
+    mp.playlist.splice(mp.rodada,1);
+    mp.totalRodadas=mp.playlist.length;
     if(mp.rodada<mp.playlist.length) mpHostRodada(0);
     else mpHostPodio();
   }
+}
+/* Votação para pular (v3.4): qualquer jogador vota; pula quando
+   MAIS DE 50% dos jogadores votarem. TV/tela não vota. Música
+   pulada não é contabilizada: sem erro, sem ponto, não conta como
+   rodada respondida — entra outra no lugar (ou a rodada sai do
+   total, se não houver substituta). Limite de pulos é da sala. */
+function votosPularNecessarios(){
+  return mp.opcoes.pularModo==="direto"?1:Math.floor(jogadoresReais().length/2)+1;
+}
+function votosReplayNecessarios(){
+  return mp.opcoes.replayModo==="direto"?1:Math.floor(jogadoresReais().length/2)+1;
+}
+function mpHostChecarVotosPular(){
+  if(!mp.souAnfitriao||mp.opcoes.pularAtivo===false) return;
+  if(!["preparando","tocando"].includes(mp.estado)||!mp.rodadaDados) return;
+  if(mp.opcoes.pulosMax>0&&(mp.pulosUsados||0)>=mp.opcoes.pulosMax) return;
+  const tentativa=mp.rodadaDados.tentativa||0;
+  const votos=new Set(mp.rodadaDados.votosPular||[]);
+  jogadoresReais().forEach(j=>{
+    if(j.reacao&&j.reacao.id==="voto-pular"&&
+       j.reacao.rodada===mp.rodada&&(j.reacao.tentativa||0)===tentativa)
+      votos.add(j.id);
+  });
+  const lista=[...votos].filter(id=>jogadoresReais().some(j=>j.id===id));
+  const mudou=JSON.stringify(lista)!==JSON.stringify(mp.rodadaDados.votosPular||[]);
+  mp.rodadaDados.votosPular=lista;
+  if(lista.length>=votosPularNecessarios()&&jogadoresReais().length){
+    mp.pulosUsados=(mp.pulosUsados||0)+1;
+    mpLimparTimers(); audioMotor.parar();
+    toast("⏭️ Votação aprovada ("+lista.length+" de "+jogadoresReais().length+
+      "): música pulada, sem contar para ninguém.","success");
+    mpHostSubstituirOuPular();
+    return;
+  }
+  if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
+}
+function votacaoPularHTML(comBotao){
+  if(mp.opcoes.pularAtivo===false) return "";
+  if(!["preparando","tocando"].includes(mp.estado)) return "";
+  const votos=(mp.rodadaDados&&mp.rodadaDados.votosPular)||[];
+  const total=jogadoresReais().length;
+  const precisa=votosPularNecessarios();
+  const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
+  const usados=mp.souAnfitriao?(mp.pulosUsados||0)
+    :((mp.rodadaDados&&mp.rodadaDados.pulosUsados)||mp.pulosUsados||0);
+  const limite=mp.opcoes.pulosMax||0;
+  const acabaram=limite>0&&usados>=limite;
+  const euVotei=votos.includes(mp.euId)||
+    mp.voteiPularChave===mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+  let html='<div class="votacao-pular"><b>⏭️ Votação para pular</b>'+
+    '<p class="small" style="margin:4px 0">Votos: <b>'+votos.length+" de "+total+
+    "</b> ("+(mp.opcoes.pularModo==="direto"?"direto: 1 clique pula":"precisa de mais de 50%: "+precisa)+")"+
+    (nomes.length?" — "+esc(nomes.join(", ")):"")+"</p>"+
+    '<p class="small muted" style="margin:4px 0">Música pulada não é contabilizada: sem erro, sem ponto, não conta como rodada respondida. '+
+    (limite===0?"Pulos ilimitados nesta partida."
+      :"Pulos da sala: "+usados+" de "+limite+" usados.")+"</p>";
+  if(comBotao&&!mp.souTv)
+    html+='<button class="btn btn-outline btn-small" id="mp-btn-votar-pular" style="width:auto;margin-top:4px"'+
+      (euVotei||acabaram?" disabled":"")+">"+
+      (acabaram?"⏭️ Acabaram os pulos":euVotei?"✔️ Você votou para pular":"⏭️ Votar para pular")+
+      "</button>";
+  return html+"</div>";
+}
+function mpHostChecarVotosReplay(){
+  if(!mp.souAnfitriao||mp.estado!=="tocando"||!mp.rodadaDados) return;
+  if(mp.opcoes.replays<=0||mp.replaysUsados>=mp.opcoes.replays) return;
+  const tentativa=mp.rodadaDados.tentativa||0;
+  const votos=new Set(mp.rodadaDados.votosReplay||[]);
+  jogadoresReais().forEach(j=>{
+    if(j.reacao&&j.reacao.id==="voto-replay"&&
+       j.reacao.rodada===mp.rodada&&(j.reacao.tentativa||0)===tentativa&&
+       (j.reacao.votacao||0)===mp.replaysUsados)
+      votos.add(j.id);
+  });
+  const lista=[...votos].filter(id=>jogadoresReais().some(j=>j.id===id));
+  const mudou=JSON.stringify(lista)!==JSON.stringify(mp.rodadaDados.votosReplay||[]);
+  mp.rodadaDados.votosReplay=lista;
+  if(lista.length>=votosReplayNecessarios()&&jogadoresReais().length){
+    mp.rodadaDados.votosReplay=[];
+    toast("🔁 "+(mp.opcoes.replayModo==="direto"?"Ouvir de novo":"Votação aprovada ("+
+      lista.length+" de "+jogadoresReais().length+")")+": repetindo o trecho.","success");
+    if(audioNaTvAtivo()){
+      mp.rodadaDados.replayPedido=(mp.rodadaDados.replayPedido||0)+1;
+      mpHostEscreverEstado(); renderizarPartidaMp();
+    }else{
+      mpHostEscreverEstado();
+      tocarDeNovoMp();
+    }
+    return;
+  }
+  if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
+}
+function votacaoReplayHTML(){
+  if(mp.opcoes.replays<=0||mp.estado!=="tocando") return "";
+  const votos=(mp.rodadaDados&&mp.rodadaDados.votosReplay)||[];
+  if(!votos.length&&mp.opcoes.replayModo!=="direto") return "";
+  const total=jogadoresReais().length;
+  const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
+  return '<div class="votacao-pular"><b>🔁 Votação para ouvir de novo</b>'+
+    '<p class="small" style="margin:4px 0">Votos: <b>'+votos.length+" de "+total+
+    "</b> (precisa de mais de 50%: "+votosReplayNecessarios()+")"+
+    (nomes.length?" — "+esc(nomes.join(", ")):"")+"</p></div>";
 }
 function mpHostChecarRespostas(){
   if(!mp.souAnfitriao||mp.estado!=="tocando") return;
@@ -8236,6 +8828,7 @@ async function mpHostRevanche(){
   if(!mp.souAnfitriao) return;
   mpLimparTimers(); audioMotor.parar();
   mp.estado="lobby"; mp.rodada=0; mp.totalRodadas=0; mp.rodadaDados=null;
+  mp.pulosUsados=0; mp.voteiPularChave="";
   mp.semTvExplicito=false; mp.semTvExplicitoTvId=null;
   mpSincronizarDestinoAudio("revanche");
   mp.historicoId=null;
@@ -8321,16 +8914,37 @@ function tvChecarAudio(){
      "Tocar trecho" (tvPlayLiberadoChave) antes de tocar. */
   if(mp.opcoes.autoplay===false&&mp.tvPlayLiberadoChave!==chave) return;
   mp.tvTocandoChave=chave;
+  mp.tvPreparandoDesde=Date.now();
+  mp.tvDiag={ fonte:"", erro:"", estado:"preparando" };
   const m=Object.assign({ titulo:"", artista:"" },dados.musicaAudio);
   audioMotor.preparar(m,mp.opcoes);
   audioMotor.aoPreparando=()=>renderizarPartidaMp();
+  audioMotor.aoTrocarFonte=(rotulo,motivo)=>{
+    mp.tvDiag={ fonte:rotulo, erro:motivo||"", estado:"tentando reserva" };
+    renderizarPartidaMp();
+  };
   audioMotor.aoComecar=()=>{
+    mp.tvDiag={ fonte:audioMotor.fonteRotulo||"", erro:"", estado:"tocando" };
     if(mp.rodadaDados) mp.rodadaDados.fonteTocando=audioMotor.fonteRotulo||"";
     TransporteReal.sinalTv("audio-comecou",{fonteTocando:audioMotor.fonteRotulo||""});
     renderizarPartidaMp();
   };
-  audioMotor.aoErro=()=>{ TransporteReal.sinalTv("audio-erro"); };
+  audioMotor.aoErro=(musica,motivo)=>{
+    /* nunca silêncio sem explicação na tela grande */
+    mp.tvDiag={ fonte:audioMotor.fonteRotulo||"", erro:motivo||"não tocou",
+      estado:"erro" };
+    mp.tvUltimoErro=mp.tvDiag;
+    renderizarPartidaMp();
+    TransporteReal.sinalTv("audio-erro");
+  };
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
+}
+function tvChecarReplayPedido(){
+  if(!mp.souTv||mp.estado!=="tocando"||!mp.rodadaDados) return;
+  const pedido=mp.rodadaDados.replayPedido||0;
+  if(!pedido||mp.tvReplayPedidoVisto===pedido) return;
+  mp.tvReplayPedidoVisto=pedido;
+  tocarDeNovoMp();
 }
 function prazoRespostaMpHTML(){
   const ate=mp.rodadaDados&&mp.rodadaDados.prazoRespostaAte;
@@ -8338,6 +8952,24 @@ function prazoRespostaMpHTML(){
   if(!ate) return '<p class="small muted">⏳ Sem limite de tempo: a rodada espera todos responderem.</p>';
   const restante=Math.max(0,Math.ceil((ate-Date.now())/1000));
   return '<p class="small" style="font-weight:700">⏳ '+restante+'s para responder</p>';
+}
+function diagTvHTML(){
+  /* Diagnóstico visível na tela grande quando a música demora ou
+     falha: fonte tentada, estado do player, erro e botão Tocar
+     grande (gesto novo destrava autoplay de navegador de TV). */
+  const desde=mp.tvPreparandoDesde||0;
+  const demorando=desde&&Date.now()-desde>6000&&mp.estado==="preparando";
+  const diag=mp.tvDiag||mp.tvUltimoErro;
+  if(!demorando&&!(diag&&diag.erro)) return "";
+  const estadoPlayer=audioMotor._estadoPlayer();
+  return '<div class="votacao-pular" style="text-align:left">'+
+    '<b style="font-size:22px">🔎 Por que ainda não tocou?</b>'+
+    '<p style="font-size:20px;margin:6px 0">Fonte tentada: <b>'+
+    esc((diag&&diag.fonte)||FONTE_PRINCIPAL_ROTULO[fontePrincipalValida(mp.opcoes.fontePrincipal)])+
+    "</b> · estado do player: <b>"+esc(String(estadoPlayer))+"</b>"+
+    (diag&&diag.erro?'<br>Erro: <b>'+esc(diag.erro)+"</b>":"")+
+    "<br>Se o navegador da TV bloqueou o som automático, aperte o botão abaixo com o controle.</p>"+
+    '<button class="btn tv-big-btn" id="tv-btn-tocar-grande">▶️ Tocar a música agora</button></div>';
 }
 function renderizarPartidaTv(){
   const stage=$("mp-stage");
@@ -8373,7 +9005,9 @@ function renderizarPartidaTv(){
       corpo+='<button class="btn tv-big-btn" id="tv-btn-play-round">▶ Tocar trecho</button>';
       corpo+='<p class="muted" style="font-size:22px">Autoplay desligado nas opções da partida: por isso pede clique a cada rodada. Para tocar sozinho a partida inteira, o anfitrião liga “Tocar automaticamente” no lobby. 📺</p>';
     }else{
-      corpo+=loadingMusicaHTML(true);
+      corpo+=loadingMusicaHTML(true,false); /* TV não tem pular: só votação nos celulares */
+      corpo+=votacaoPularHTML(false);
+      corpo+=diagTvHTML();
       corpo+='<p class="muted" style="font-size:22px">A música está carregando aqui na TV — as alternativas liberam nos celulares quando o som começar. 🎵</p>';
     }
   }
@@ -8424,6 +9058,7 @@ function renderizarPartidaTv(){
       ).join("")+"</div>";
     else corpo+='<p style="font-size:26px">✍️ Respondam digitando no celular!</p>';
     corpo+=botaoReplayHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
+    corpo+=votacaoPularHTML(false);
     corpo+='<div class="tv-players">'+reais.map(j=>
       '<div class="tv-player'+(j.respondeu?" answered":"")+'">'+
       avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome)+"</span>"+
@@ -8440,12 +9075,18 @@ function renderizarPartidaTv(){
     tvChecarAudio(); renderizarPartidaMp();
   };
   const btnReplay=$("mp-btn-replay");
-  if(btnReplay) btnReplay.onclick=tocarDeNovoMp;
-  const btnTocar=$("mp-loading-tocar"), btnPular=$("mp-loading-pular");
-  if(btnTocar) btnTocar.onclick=()=>audioMotor.tentarDeNovo(true);
-  if(btnPular) btnPular.onclick=()=>{
-    audioMotor.parar();
-    TransporteReal.sinalTv("pular");
+  if(btnReplay) btnReplay.onclick=()=>(mp.souTv||mp.opcoes.replayModo==="direto")?tocarDeNovoMp():TransporteReal.votarReplay();
+  const btnTocar=$("mp-loading-tocar");
+  if(btnTocar) btnTocar.onclick=async()=>{
+    await liberarAudioAparelho(true);
+    audioMotor.tentarDeNovo(true);
+  };
+  const btnTocarGrande=$("tv-btn-tocar-grande");
+  if(btnTocarGrande) btnTocarGrande.onclick=async()=>{
+    await liberarAudioAparelho(true);
+    mp.tvAudioLiberadoLocal=true;
+    audioMotor.tentarDeNovo(true);
+    renderizarPartidaMp();
   };
 }
 function renderizarPartidaMp(){
@@ -8550,6 +9191,7 @@ function renderizarPartidaMp(){
   }else{
     corpo+='<div class="options-grid" id="mp-options"></div>';
   }
+  if(!reveal) corpo+=votacaoPularHTML(true);
   if(!reveal&&jogadoresReais().length>1)
     corpo+='<p class="small muted">'+jogadoresReais().map(j=>
       esc(j.nome)+(j.respondeu?" ✔":" ⏳")).join(" · ")+"</p>";
@@ -8561,7 +9203,9 @@ function renderizarPartidaMp(){
   if(inputDepois&&textoDigitado) inputDepois.value=textoDigitado;
   if(inputDepois&&focoDigitando) inputDepois.focus();
   const btnReplay=$("mp-btn-replay");
-  if(btnReplay) btnReplay.onclick=tocarDeNovoMp;
+  if(btnReplay) btnReplay.onclick=()=>(mp.souTv||mp.opcoes.replayModo==="direto")?tocarDeNovoMp():TransporteReal.votarReplay();
+  const btnVotarPular=$("mp-btn-votar-pular");
+  if(btnVotarPular) btnVotarPular.onclick=()=>TransporteReal.votarPular();
   const btnEncerrar=$("mp-btn-encerrar-rodada");
   if(btnEncerrar) btnEncerrar.onclick=()=>mpHostEncerrarRodada();
   const btnNextRound=$("mp-btn-next-round");
@@ -8583,9 +9227,9 @@ function renderizarPartidaMp(){
     audioMotor.tentarDeNovo(true);
   };
   if(btnPular) btnPular.onclick=()=>{
-    audioMotor.parar(); mpLimparTimers();
-    toast("Música pulada pelo anfitrião, sem contar erro de ninguém. ⏭️","success");
-    mpHostSubstituirOuPular();
+    /* v3.4: no multiplayer, pular é votação — o clique do anfitrião
+       é o voto dele (sozinho na sala, 1 voto já é mais de 50%). */
+    TransporteReal.votarPular();
   };
   if(!reveal&&eu&&!eu.respondeu&&!preparando){
     if(mp.opcoes.mode==="digitar"){
