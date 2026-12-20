@@ -356,6 +356,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <button class="btn btn-outline btn-small" id="btn-home-profile" style="width:auto;margin-top:0">👤 Meu perfil</button>
       <button class="btn btn-outline btn-small" id="btn-home-settings" style="width:auto;margin-top:0">⚙️ Configurações</button>
       <button class="btn btn-outline btn-small" id="btn-home-switch" style="width:auto;margin-top:0">🔄 Trocar de perfil</button>
+      <button class="btn btn-outline btn-small" id="btn-home-historico" style="width:auto;margin-top:0">🏆 Histórico e ranking</button>
     </div>
   </div>
   <div id="home-entry">
@@ -611,6 +612,17 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <input type="file" id="prof-avatar-file" accept="image/*" aria-label="Escolher foto da galeria"></div>
   </div>
   <button id="btn-save-profile" class="btn">💾 Salvar perfil</button>
+  <div id="profile-pin-card">
+    <h3>🔒 PIN deste perfil (opcional)</h3>
+    <p class="small muted left" id="profile-pin-status" style="margin-top:0"></p>
+    <div class="input-group"><label for="profile-pin-input">Novo PIN (4 a 8 números)</label>
+      <input type="password" id="profile-pin-input" inputmode="numeric" autocomplete="off" placeholder="••••"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-small" id="btn-profile-pin-save" style="width:auto;margin-top:0">Salvar PIN</button>
+      <button class="btn btn-outline btn-small" id="btn-profile-pin-remove" style="width:auto;margin-top:0">Remover PIN</button>
+    </div>
+    <p class="small muted left">O PIN é uma trava de conveniência neste aparelho: ao trocar para este perfil, o jogo pede o PIN. Quem entra com a conta da casa não precisa de PIN. Esqueceu? Na tela do PIN dá para zerar só o PIN com uma confirmação forte — ninguém fica trancado para sempre. 🙂</p>
+  </div>
   <h3>🚫 Músicas vetadas por mim</h3>
   <p class="small muted left" style="margin-top:0">Vetadas saem do seu sorteio, sem apagar do pacote. Só vale para o seu perfil.</p>
   <div id="profile-veto-list" class="song-list"></div>
@@ -684,6 +696,20 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
 </section>
 
+<!-- ================= HISTÓRICO E RANKING (v3.2) ================= -->
+<section id="screen-historico" class="screen">
+  <div class="top-bar">
+    <button class="icon-btn" data-go="screen-home" aria-label="Voltar">←</button>
+    <h1>🏆 Histórico e <span class="highlight">ranking</span></h1><span style="width:44px"></span>
+  </div>
+  <p class="small muted left" id="historico-sync-status" style="margin-top:0"></p>
+  <div id="historico-resumo"></div>
+  <h3>⚔️ Confronto direto</h3>
+  <div id="historico-confronto"></div>
+  <h3>🗓️ Partidas recentes</h3>
+  <div id="historico-lista" class="song-list" style="max-height:none"></div>
+</section>
+
 <!-- ================= ADMIN ================= -->
 <section id="screen-admin" class="screen">
   <div class="top-bar">
@@ -714,6 +740,32 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <div class="grid-2" style="margin-top:12px">
       <div class="input-group"><input type="text" id="admin-search" placeholder="🔎 Buscar título, artista, gênero, tag…"></div>
       <div class="input-group"><select id="admin-pack-filter" aria-label="Filtrar por pacote"><option value="">Todos os pacotes</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-top:8px">
+      <div class="input-group"><label for="admin-ordenar">Ordenar por</label>
+        <select id="admin-ordenar">
+          <option value="nome">Nome (música + artista) A–Z</option>
+          <option value="musica">Música (só título)</option>
+          <option value="artista">Artista</option>
+          <option value="ano">Ano</option>
+          <option value="genero">Gênero</option>
+        </select></div>
+      <div class="input-group"><label for="admin-ordem">Ordem</label>
+        <select id="admin-ordem">
+          <option value="asc">Crescente (A–Z · menor → maior)</option>
+          <option value="desc">Decrescente (Z–A · maior → menor)</option>
+        </select></div>
+    </div>
+    <div class="input-group" style="margin-top:8px">
+      <label for="admin-estado">Estado da música</label>
+      <select id="admin-estado">
+        <option value="todas">Todas</option>
+        <option value="funciona">✅ Funcionam</option>
+        <option value="alerta">⚠️ Com alerta (tocam pela reserva)</option>
+        <option value="nao-funciona">❌ Não funcionam</option>
+      </select>
+      <p class="small muted left" id="admin-estado-contagens" style="margin:6px 0 0"></p>
+      <p class="small muted left" style="margin:2px 0 0">✅ sem problema conhecido (o 🔎 confirma o YouTube) · ⚠️ a fonte principal falhou/bloqueou, mas a prévia ou o MP3 reserva cobre · ❌ sem fonte que toque — troque o link ou cadastre uma reserva. Ordenar, estado e página ficam lembrados.</p>
     </div>
     <div class="input-group" style="margin-top:8px">
       <label for="admin-por-pagina">Músicas por página</label>
@@ -1052,9 +1104,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
-/* SongGuess v3.1 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
+/* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.1";
+const APP_VERSION = "3.2";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -1855,7 +1907,8 @@ function salvarLS(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify
 const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted:false,
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:3, autoplay:true,
-  filterType:"tudo", filterValues:[], usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50 };
+  filterType:"tudo", filterValues:[], usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
+  adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 15s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
           duration:15, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99, answerFormat:"completo" },
@@ -1894,6 +1947,10 @@ function normalizarSettings(bruto){
      principal falha; quem não quiser desliga nas Configurações. */
   s.usarPreviaReserva=!(bruto&&bruto.usarPreviaReserva===false);
   s.usarMp3Reserva=!(bruto&&bruto.usarMp3Reserva===false);
+  /* Admin (v3.2): ordenar + filtrar por estado, escolha lembrada. */
+  if(!["nome","musica","artista","ano","genero"].includes(s.adminOrdenar)) s.adminOrdenar="nome";
+  if(!["asc","desc"].includes(s.adminOrdem)) s.adminOrdem="asc";
+  if(!["todas","funciona","alerta","nao-funciona"].includes(s.adminEstado)) s.adminEstado="todas";
   return s;
 }
 function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(15,Math.max(5,n)):15; }
@@ -2027,6 +2084,28 @@ function seloTesteYt(m){
   if(m.yt_status==="desconhecido") return ' <span class="status-dup" title="Não foi possível testar este vídeo">❔ YouTube não testado</span>';
   return "";
 }
+/* Estado da música para o filtro do Admin (v3.2), a partir dos selos
+   que já existiam: ✅ funciona = sem problema conhecido; ⚠️ alerta =
+   fonte principal bloqueada/com problema, mas tem reserva cadastrada
+   que cobre; ❌ não funciona = problema/bloqueio sem reserva, ou sem
+   fonte nenhuma. Reserva aqui é a CADASTRADA (preview_url/mp3_url),
+   não a busca automática que pode ou não achar. */
+function temReservaCadastrada(m){
+  return !!(m&&(m.preview_url||(m.mp3_url&&m.mp3_url!==m.audio_url)));
+}
+function estadoMusica(m){
+  if(!m) return "nao-funciona";
+  const principalMp3=(m.provedor||"youtube")==="mp3"&&!!m.audio_url;
+  const principalYt=(m.provedor||"youtube")==="youtube"&&!!m.audio_url;
+  if(!principalMp3&&!principalYt&&!temReservaCadastrada(m)) return "nao-funciona";
+  const bloqueada=principalYt&&m.yt_status==="bloqueado";
+  if(m.problema||bloqueada)
+    return temReservaCadastrada(m)?"alerta":"nao-funciona";
+  if(!principalMp3&&!principalYt) return "alerta"; /* só reserva */
+  return "funciona";
+}
+const ESTADO_MUSICA_ROTULO={ funciona:"✅ funciona", alerta:"⚠️ alerta",
+  "nao-funciona":"❌ não funciona" };
 function selosReserva(m){
   let html="";
   if(m&&m.preview_url) html+=' <span class="badge badge-mp3" title="Tem prévia reserva cadastrada">🎧 prévia</span>';
@@ -2329,7 +2408,9 @@ async function carregarDados(){
   salvarLS(LS.schema,SCHEMA_VERSION);
   await salvarBanco(); salvarPerfis(); salvarConfig();
   const nomeAtual=lerLS(LS.perfilAtual,null);
-  if(nomeAtual && perfis[nomeAtual]) selecionarPerfil(nomeAtual,false);
+  if(nomeAtual && perfis[nomeAtual] && !perfis[nomeAtual].pinHash)
+    selecionarPerfil(nomeAtual,false);
+  else if(nomeAtual && perfis[nomeAtual]) atualizarHome();
   else aplicarTema(settings.theme);
 }
 function salvarPerfis(){ salvarLS(LS.perfis,perfis); }
@@ -2337,6 +2418,57 @@ function salvarConfig(){ salvarLS(LS.config,gameConfig); }
 function salvarSettings(){
   if(perfilAtual){ perfilAtual.settings={...settings}; salvarPerfis(); }
   salvarLS(LS.settings,settings);
+}
+/* PIN local opcional por perfil (v3.2, só convidado/perfil local):
+   trava de conveniência neste aparelho ao trocar para o perfil.
+   Conta da casa não usa PIN (já tem e-mail/senha). Recuperação:
+   "Esqueci meu PIN" zera só o PIN com confirmação forte digitando
+   ZERAR PIN — ninguém fica trancado para sempre. */
+const perfisDesbloqueados=new Set();
+async function pedirPinPerfil(perfil){
+  if(!perfil||!perfil.pinHash||perfil.contaUid) return true;
+  if(perfisDesbloqueados.has(perfil.nome)) return true;
+  const html='<div class="input-group"><label for="modal-pin-perfil">PIN de '+esc(perfil.nome)+'</label>'+
+    '<input type="password" id="modal-pin-perfil" inputmode="numeric" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:6px"></div>'+
+    "<p class='muted small'>Esqueceu o PIN? Dá para zerar só o PIN (o perfil e as conquistas ficam) com uma confirmação forte.</p>";
+  const promessa=abrirModal("🔒 Perfil protegido",html,[
+    {rotulo:"Entrar",valor:"entrar"},
+    {rotulo:"Esqueci meu PIN",valor:"esqueci",classe:"btn-outline"},
+    {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+  setTimeout(()=>{ const i=$("modal-pin-perfil"); if(i){ i.focus();
+    i.addEventListener("keydown",e=>{ if(e.key==="Enter") fecharModal("entrar"); }); } },60);
+  const escolha=await promessa;
+  if(escolha==="entrar"){
+    const pin=($("modal-pin-perfil")||{}).value||"";
+    if(await hashTexto(pin)===perfil.pinHash){
+      perfisDesbloqueados.add(perfil.nome); return true;
+    }
+    toast("PIN incorreto. 🔒","error"); return false;
+  }
+  if(escolha==="esqueci"){
+    const html2="<p>Isso apaga <b>só o PIN</b> do perfil <b>"+esc(perfil.nome)+
+      "</b> neste aparelho. Perfil, conquistas e ajustes continuam.</p>"+
+      '<div class="input-group"><label for="modal-zerar-pin">Para confirmar, digite ZERAR PIN</label>'+
+      '<input type="text" id="modal-zerar-pin" autocomplete="off" placeholder="ZERAR PIN" style="text-transform:uppercase"></div>';
+    const ok=await abrirModal("Zerar o PIN do perfil?",html2,[
+      {rotulo:"Zerar só o PIN",valor:true,classe:"btn-danger"},
+      {rotulo:"Cancelar",valor:false,classe:"btn-outline"}]);
+    if(!ok) return false;
+    if((($("modal-zerar-pin")||{}).value||"").trim().toUpperCase()!=="ZERAR PIN"){
+      toast("A confirmação não confere — o PIN continua valendo. 🙂","error"); return false;
+    }
+    delete perfil.pinHash; salvarPerfis();
+    perfisDesbloqueados.add(perfil.nome);
+    toast("PIN zerado. Você pode criar outro em Meu perfil quando quiser. 🔓","success");
+    return true;
+  }
+  return false;
+}
+async function selecionarPerfilComPin(nome){
+  const perfil=perfis[nome]; if(!perfil) return false;
+  if(!await pedirPinPerfil(perfil)) return false;
+  selecionarPerfil(nome);
+  return true;
 }
 function selecionarPerfil(nome, irParaHome=true){
   perfilAtual=perfis[nome]||null;
@@ -2361,6 +2493,7 @@ function mudarTela(id){
   if(id==="screen-setup") prepararSetup();
   if(id==="screen-settings") prepararSettings();
   if(id==="screen-profile") prepararPerfil();
+  if(id==="screen-historico") prepararHistorico();
   if(id==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); renderizarAdminConfig(); }
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>mudarTela(b.dataset.go)));
@@ -2402,8 +2535,9 @@ function atualizarHome(){
   const convidados=Object.values(perfis).filter(p=>!p.contaUid);
   convidados.forEach(p=>{
     const b=document.createElement("button"); b.className="profile-chip";
-    b.innerHTML=avatarHTML(p.nome,p.avatar,54)+"<span>"+esc(p.nome)+"</span>";
-    b.onclick=()=>{ selecionarPerfil(p.nome); toast("Olá de novo, "+p.nome+"! 👋","success"); tratarSalaPendente(); };
+    b.innerHTML=avatarHTML(p.nome,p.avatar,54)+"<span>"+esc(p.nome)+(p.pinHash?" 🔒":"")+"</span>";
+    b.onclick=async()=>{ if(await selecionarPerfilComPin(p.nome)){
+      toast("Olá de novo, "+p.nome+"! 👋","success"); tratarSalaPendente(); } };
     picker.appendChild(b);
   });
   if(!convidados.length) picker.innerHTML='<p class="small muted" style="margin:0">Primeira vez por aqui? É só digitar seu nome. 🎶</p>';
@@ -2442,7 +2576,7 @@ $("input-avatar-file").addEventListener("change",async e=>{
   catch(err){ toast("Não consegui ler essa foto.","error"); }
   e.target.value="";
 });
-$("btn-enter").addEventListener("click",()=>{
+$("btn-enter").addEventListener("click",async()=>{
   const nome=$("input-username").value.trim();
   if(!nome){ toast("Digite seu nome para entrar. 🙂","error"); $("input-username").focus(); return; }
   const foto=fotoEntrada||$("input-avatar-url").value.trim();
@@ -2453,11 +2587,12 @@ $("btn-enter").addEventListener("click",()=>{
     perfis[nome].avatar=foto;
   }
   salvarPerfis();
-  selecionarPerfil(nome);
+  if(!await selecionarPerfilComPin(nome)) return;
   toast("Bem-vindo(a), "+nome+"! 🎶","success");
   tratarSalaPendente();
 });
 $("btn-home-switch").addEventListener("click",()=>{
+  perfisDesbloqueados.clear(); /* trocar de perfil tranca de novo (v3.2) */
   perfilAtual=null; localStorage.removeItem(LS.perfilAtual);
   fotoEntrada=""; $("input-username").value=""; $("input-avatar-url").value="";
   atualizarHome(); atualizarPreviewEntrada();
@@ -2467,6 +2602,7 @@ $("btn-mode-multi").addEventListener("click",()=>mudarTela("screen-mp"));
 $("btn-home-profile").addEventListener("click",()=>mudarTela("screen-profile"));
 $("btn-home-settings").addEventListener("click",()=>abrirSettings("jogo"));
 $("btn-home-admin").addEventListener("click",()=>abrirAdmin());
+$("btn-home-historico").addEventListener("click",()=>mudarTela("screen-historico"));
 
 /* ================= PREPARAÇÃO (SINGLE PLAYER) ================= */
 function valoresFiltro(tipo){
@@ -2724,6 +2860,13 @@ function prepararPerfil(){
   const fotoAtual=ehConta?(perfilAtual.fotoJogo||""):(perfilAtual.avatar||"");
   $("prof-avatar").value=fotoAtual.startsWith("data:")?"":fotoAtual;
   $("profile-avatar-preview").innerHTML=avatarHTML(nomeExibicao(perfilAtual),fotoExibicao(perfilAtual),112);
+  $("profile-pin-card").style.display=ehConta?"none":"block";
+  if(!ehConta){
+    $("profile-pin-status").textContent=perfilAtual.pinHash
+      ? "PIN ativo: trocar para este perfil pede o PIN. 🔒 Para trocar ou remover, confirme o PIN atual."
+      : "Sem PIN: qualquer pessoa neste aparelho entra neste perfil.";
+    $("profile-pin-input").value="";
+  }
   renderizarConquistasPerfil();
   renderizarVetosPerfil();
 }
@@ -2774,6 +2917,27 @@ $("btn-save-profile").addEventListener("click",()=>{
   perfis[novoNome]=perfilAtual; salvarPerfis(); salvarLS(LS.perfilAtual,novoNome);
   prepararPerfil(); toast("Perfil salvo! 💾","success");
 });
+$("btn-profile-pin-save").addEventListener("click",async()=>{
+  if(!perfilAtual||perfilAtual.contaUid) return;
+  const pin=$("profile-pin-input").value.trim();
+  if(!/^\d{4,8}$/.test(pin)){ toast("O PIN precisa ter de 4 a 8 números.","error"); return; }
+  if(perfilAtual.pinHash){
+    perfisDesbloqueados.delete(perfilAtual.nome);
+    if(!await pedirPinPerfil(perfilAtual)) return;
+  }
+  perfilAtual.pinHash=await hashTexto(pin); salvarPerfis();
+  perfisDesbloqueados.add(perfilAtual.nome);
+  prepararPerfil(); toast("PIN do perfil salvo. 🔒","success");
+});
+$("btn-profile-pin-remove").addEventListener("click",async()=>{
+  if(!perfilAtual||perfilAtual.contaUid||!perfilAtual.pinHash){
+    toast("Este perfil não tem PIN."); return;
+  }
+  perfisDesbloqueados.delete(perfilAtual.nome);
+  if(!await pedirPinPerfil(perfilAtual)) return;
+  delete perfilAtual.pinHash; salvarPerfis();
+  prepararPerfil(); toast("PIN do perfil removido. 🔓","success");
+});
 $("btn-delete-profile").addEventListener("click",async()=>{
   const ok=await abrirModal("Excluir perfil?",
     "<p>Apagar o perfil <b>"+esc(perfilAtual.nome)+"</b>, com conquistas e ajustes dele? Isso não tem volta.</p>",
@@ -2784,7 +2948,8 @@ $("btn-delete-profile").addEventListener("click",async()=>{
   mudarTela("screen-home"); toast("Perfil excluído.");
 });
 $("btn-export-profile").addEventListener("click",()=>{
-  baixarArquivo("songguess_perfil_"+perfilAtual.nome+".json",JSON.stringify(perfilAtual,null,2));
+  const copia={...perfilAtual}; delete copia.pinHash;
+  baixarArquivo("songguess_perfil_"+perfilAtual.nome+".json",JSON.stringify(copia,null,2));
   toast("Perfil exportado. 📥","success");
 });
 $("import-profile-file").addEventListener("change",e=>{
@@ -2802,6 +2967,7 @@ $("import-profile-file").addEventListener("change",e=>{
       obj.desbloqueios=Array.isArray(obj.desbloqueios)?obj.desbloqueios:[];
       obj.partidasJogadas=obj.partidasJogadas||0; obj.avatar=obj.avatar||"";
       obj.settings=normalizarSettings(obj.settings);
+      delete obj.pinHash; /* PIN é deste aparelho, não viaja no backup */
       perfis[obj.nome]=obj; salvarPerfis(); selecionarPerfil(obj.nome,false);
       prepararPerfil(); toast("Perfil importado! 📤","success");
     }catch(err){ toast("Arquivo de perfil inválido.","error"); }
@@ -3606,6 +3772,13 @@ function finalizarJogo(){
     (settings.scoring?'<td style="text-align:right;font-weight:700">'+h.pontos+" pts</td>":"")+"</tr>"
   ).join("");
   mudarTela("screen-end");
+  if(!partida.registradaHistorico){
+    partida.registradaHistorico=true;
+    const eu=perfilAtual?nomeExibicao(perfilAtual):"Jogador";
+    registrarPartidaHistorico({ modo:"single", rodadas:partida.total,
+      jogadores:[{nome:eu,acertos,pontos:settings.scoring?partida.pontos:0}],
+      vencedor:eu });
+  }
   checarConquistas(true);
 }
 $("btn-end-again").addEventListener("click",()=>mudarTela("screen-setup"));
@@ -3801,11 +3974,13 @@ function renderizarBibliotecaPacotes(){
     btnRenomear.onclick=()=>renomearPacote(pacote.id);
     const btnExcluir=document.createElement("button"); btnExcluir.className="btn btn-danger btn-small";
     if(pacote.compartilhado){
-      const souImportador=supaLogado()&&pacote.importadoPor&&pacote.importadoPor===supaUid();
+      const pode=podeExcluirPacoteCasa(pacote);
       btnExcluir.textContent="🗑️ Excluir da casa";
-      btnExcluir.disabled=!souImportador;
-      btnExcluir.title=souImportador?"Excluir este pacote da biblioteca compartilhada da casa"
-        :"Só quem importou pode excluir este pacote da casa (você pode desativar para você)";
+      btnExcluir.disabled=!pode;
+      btnExcluir.title=pode?"Excluir este pacote da biblioteca compartilhada da casa"
+        :supa.adminCasaSemSql
+          ?"Só quem importou pode excluir por enquanto — admin da casa passa a poder depois de rodar o SQL do polimento (você pode desativar para você)"
+          :"Só quem importou ou um admin da casa pode excluir este pacote (você pode desativar para você)";
       btnExcluir.onclick=()=>excluirPacoteCompartilhadoUI(pacote.id);
     } else {
       btnExcluir.textContent="🗑️ Excluir pacote";
@@ -3883,14 +4058,38 @@ function exportarPacoteJSON(id){
     JSON.stringify({pacotes:[pacoteParaExportar(pacote)]},null,2));
   toast("Pacote exportado. 📥","success");
 }
+function compararMusicasAdmin(a,b){
+  const campo=settings.adminOrdenar||"nome";
+  const txt=(x,y)=>String(x||"").localeCompare(String(y||""),"pt-BR",{sensitivity:"base"});
+  let r=0;
+  if(campo==="ano") r=(a.ano||0)-(b.ano||0)||txt(a.titulo,b.titulo);
+  else if(campo==="artista") r=txt(a.artista,b.artista)||txt(a.titulo,b.titulo);
+  else if(campo==="genero") r=txt(a.genero,b.genero)||txt(a.titulo,b.titulo);
+  else if(campo==="musica") r=txt(a.titulo,b.titulo)||txt(a.artista,b.artista);
+  else r=txt(a.titulo+" "+a.artista,b.titulo+" "+b.artista);
+  return settings.adminOrdem==="desc"?-r:r;
+}
 function renderizarListaAdmin(){
   const busca=normalizarTexto($("admin-search").value);
   const filtroPacote=$("admin-pack-filter")?$("admin-pack-filter").value:"";
+  const filtroEstado=settings.adminEstado||"todas";
   $ ("admin-count").textContent=bancoDeMusicas.length;
-  const lista=bancoDeMusicas.filter(m=>
+  const base=bancoDeMusicas.filter(m=>
     (!filtroPacote||(m.pacotes||[]).includes(filtroPacote)) &&
     (!busca||normalizarTexto(m.titulo+" "+m.artista+" "+m.genero+" "+m.tags.join(" ")+" "+
       (m.ano||"")+" "+nomesPacotesDaMusica(m).join(" ")).includes(busca)));
+  const contagens={funciona:0,alerta:0,"nao-funciona":0};
+  base.forEach(m=>{ contagens[estadoMusica(m)]++; });
+  const elCont=$("admin-estado-contagens");
+  if(elCont) elCont.textContent="Neste filtro: "+base.length+" música(s) — ✅ "+
+    contagens.funciona+" funcionam · ⚠️ "+contagens.alerta+" com alerta · ❌ "+
+    contagens["nao-funciona"]+" não funcionam.";
+  const selOrd=$("admin-ordenar"), selOrdem=$("admin-ordem"), selEstado=$("admin-estado");
+  if(selOrd) selOrd.value=settings.adminOrdenar||"nome";
+  if(selOrdem) selOrdem.value=settings.adminOrdem||"asc";
+  if(selEstado) selEstado.value=filtroEstado;
+  const lista=base.filter(m=>filtroEstado==="todas"||estadoMusica(m)===filtroEstado)
+    .sort(compararMusicasAdmin);
   const porPagina=adminPorPagina();
   const selPorPagina=$("admin-por-pagina");
   if(selPorPagina) selPorPagina.value=String(porPagina);
@@ -3914,6 +4113,9 @@ function renderizarListaAdmin(){
         (musicaAtiva(m)?"":" · 💤 fora do jogo (pacote desativado)")+
         (m.problema?' · <span class="status-err">⚠️ com problema: '+esc(m.problema.motivo)+'</span>':"")+
         (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+
+        ' <span class="'+(estadoMusica(m)==="funciona"?"status-new":estadoMusica(m)==="alerta"?"status-dup":"status-err")+
+        '" title="'+ESTADO_MUSICA_ROTULO[estadoMusica(m)]+'">'+
+        ({funciona:"✅",alerta:"⚠️","nao-funciona":"❌"})[estadoMusica(m)]+"</span>"+
         seloTesteYt(m)+selosReserva(m)+"</small></div>";
       const btnVeto=document.createElement("button"); btnVeto.className="btn-action";
       btnVeto.textContent=musicaVetada(m)?"↩️":"🚫";
@@ -3975,6 +4177,15 @@ $("admin-por-pagina").addEventListener("change",e=>{
   salvarSettings(); adminPagina=0; renderizarListaAdmin();
 });
 $("admin-pack-filter").addEventListener("change",()=>{ adminPagina=0; renderizarListaAdmin(); });
+$("admin-ordenar").addEventListener("change",e=>{
+  settings.adminOrdenar=e.target.value; salvarSettings(); adminPagina=0; renderizarListaAdmin();
+});
+$("admin-ordem").addEventListener("change",e=>{
+  settings.adminOrdem=e.target.value; salvarSettings(); adminPagina=0; renderizarListaAdmin();
+});
+$("admin-estado").addEventListener("change",e=>{
+  settings.adminEstado=e.target.value; salvarSettings(); adminPagina=0; renderizarListaAdmin();
+});
 let ultimoExcluido=null;
 $("btn-admin-delete-selected").addEventListener("click",async()=>{
   const marcados=[...document.querySelectorAll(".check-delete:checked")].map(cb=>cb.value);
@@ -4736,8 +4947,9 @@ function categoriasZerar(){
      desc:comProblema.length+" música(s) marcada(s) com problema"},
     {id:"configuracoes", rotulo:"Configurações e temas",
      desc:"Ajustes de jogo, tema, volume e preferências de todos os perfis"},
-    {id:"historico", rotulo:"Histórico de partidas",
-     desc:totalPartidas+" partida(s) jogada(s) registrada(s)"},
+    {id:"historico", rotulo:"Histórico de partidas e ranking",
+     desc:historicoPartidas.length+" partida(s) no histórico/ranking deste aparelho ("+
+       totalPartidas+" jogada(s) nos perfis) — o histórico da casa não é apagado"},
     {id:"regras", rotulo:"Regras e conquistas do Admin",
      desc:gameConfig.achievements.length+" conquista(s) criada(s)"+(gameConfig.adminPinHash?", PIN do Admin ativo":"")}
   ];
@@ -4760,9 +4972,12 @@ $("zerar-tudo").addEventListener("change",e=>{
   document.querySelectorAll(".zerar-check").forEach(c=>c.checked=e.target.checked);
 });
 $("btn-backup-completo").addEventListener("click",()=>{
+  const perfisBackup=JSON.parse(JSON.stringify(perfis));
+  Object.values(perfisBackup).forEach(p=>delete p.pinHash);
   const backup={ app:APP_NAME, versao:APP_VERSION, schema:SCHEMA_VERSION,
     exportadoEm:new Date().toISOString(),
-    pacotes, musicas:bancoDeMusicas, perfis, config:gameConfig, settings };
+    pacotes, musicas:bancoDeMusicas, perfis:perfisBackup, config:gameConfig, settings,
+    historico:historicoPartidas };
   baixarArquivo("songguess_backup_completo.json",JSON.stringify(backup,null,2));
   toast("Backup completo exportado. 📥","success");
 });
@@ -4811,6 +5026,10 @@ $("btn-zerar").addEventListener("click",async()=>{
   }
   if(selecionadas.includes("historico")){
     Object.values(perfis).forEach(p=>p.partidasJogadas=0); salvarPerfis();
+    const apagados=new Set(lerLS(LS_HISTORICO_APAGADOS,[])||[]);
+    historicoPartidas.forEach(h=>apagados.add(h.id));
+    salvarLS(LS_HISTORICO_APAGADOS,[...apagados].slice(-1000));
+    historicoPartidas=[]; salvarHistorico();
   }
   if(selecionadas.includes("regras")){
     gameConfig={achievementsEnabled:true,
@@ -4824,6 +5043,141 @@ $("btn-zerar").addEventListener("click",async()=>{
   toast("Dados zerados nas categorias escolhidas. 🧹","success");
   if(!perfilAtual) mudarTela("screen-home");
 });
+
+/* ================= HISTÓRICO E RANKING (v3.2) =================
+   Partidas single e multiplayer registradas neste aparelho e, logado
+   com a conta da casa, sincronizadas na tabela songguess_historico
+   (SQL schema-supabase-songguess-polimento.sql; sem ele, fica local
+   e a tela avisa com carinho). Convidado: só local. Zerar dados
+   apaga o histórico DESTE aparelho (ids apagados não voltam no sync);
+   o da casa não é apagado pelo zerar, como todo o resto. */
+const LS_HISTORICO="songguess_historico";
+const LS_HISTORICO_APAGADOS="songguess_historico_apagados";
+let historicoPartidas=lerLS(LS_HISTORICO,[])||[];
+let historicoSyncEstado="local"; /* local|ok|sem-sql|erro */
+function salvarHistorico(){
+  historicoPartidas=historicoPartidas.slice(0,500);
+  salvarLS(LS_HISTORICO,historicoPartidas);
+}
+function registrarPartidaHistorico(rec){
+  const id=rec.id||("p-"+Date.now().toString(36)+"-"+
+    Math.random().toString(36).slice(2,8));
+  if(historicoPartidas.some(h=>h.id===id)) return;
+  historicoPartidas.unshift({ id, em:new Date().toISOString(),
+    modo:rec.modo||"single", rodadas:rec.rodadas||0,
+    jogadores:rec.jogadores||[], vencedor:rec.vencedor||null,
+    pendenteSync:true });
+  salvarHistorico();
+  if(typeof supaLogado==="function"&&supaLogado()&&supa.casaId)
+    supaSincronizarHistorico().catch(()=>{});
+}
+function resumoHistorico(){
+  const porJogador=new Map();
+  historicoPartidas.forEach(h=>{
+    (h.jogadores||[]).forEach(j=>{
+      const r=porJogador.get(j.nome)||{nome:j.nome,partidas:0,vitorias:0,acertos:0,pontos:0};
+      r.partidas++; r.acertos+=j.acertos||0; r.pontos+=j.pontos||0;
+      if(h.vencedor===j.nome&&(h.jogadores||[]).length>1) r.vitorias++;
+      porJogador.set(j.nome,r);
+    });
+  });
+  return [...porJogador.values()].sort((a,b)=>
+    b.vitorias-a.vitorias||b.pontos-a.pontos||b.acertos-a.acertos);
+}
+function prepararHistorico(){
+  const st=$("historico-sync-status");
+  if(st) st.textContent=!(typeof supaLogado==="function"&&supaLogado())
+    ? "🎧 Convidado: o histórico fica só neste aparelho. Entrando com a conta da casa, ele sincroniza entre vocês."
+    : historicoSyncEstado==="sem-sql"
+      ? "⚠️ Logado, mas o histórico da casa ainda não foi ativado no servidor: falta rodar o SQL schema-supabase-songguess-polimento.sql (ver SUPABASE-ATIVACAO.md). Por enquanto fica neste aparelho."
+      : historicoSyncEstado==="erro"
+        ? "⚠️ A sincronização do histórico falhou agora; ele está salvo neste aparelho e tenta de novo na próxima sincronização."
+        : "✅ Histórico da casa sincronizado — single e multiplayer de vocês, juntos.";
+  const resumo=resumoHistorico();
+  const area=$("historico-resumo");
+  if(!historicoPartidas.length){
+    area.innerHTML='<p class="small muted">Nenhuma partida registrada ainda. Jogue uma partida single ou multiplayer e ela aparece aqui. 🎵</p>';
+    $("historico-confronto").innerHTML="";
+    $("historico-lista").innerHTML="";
+    return;
+  }
+  area.innerHTML='<div class="player-list">'+resumo.map((r,i)=>
+    '<div class="player-row"><span class="name">'+(["🥇","🥈","🥉"][i]||(i+1)+"º")+" "+
+    esc(r.nome)+'</span><span class="state">'+r.partidas+" partida(s) · "+
+    r.vitorias+" vitória(s) · "+r.acertos+' acertos</span><span class="score">'+
+    r.pontos+" pts</span></div>").join("")+"</div>";
+  /* confronto: os dois que mais jogaram multiplayer juntos */
+  const multi=historicoPartidas.filter(h=>h.modo!=="single");
+  const pares=new Map();
+  multi.forEach(h=>{
+    const nomes=(h.jogadores||[]).map(j=>j.nome).sort();
+    for(let i=0;i<nomes.length;i++) for(let k=i+1;k<nomes.length;k++){
+      const chave=nomes[i]+" × "+nomes[k];
+      const par=pares.get(chave)||{a:nomes[i],b:nomes[k],jogos:0,va:0,vb:0,empates:0};
+      par.jogos++;
+      if(h.vencedor===par.a) par.va++; else if(h.vencedor===par.b) par.vb++;
+      else par.empates++;
+      pares.set(chave,par);
+    }
+  });
+  const confronto=[...pares.values()].sort((x,y)=>y.jogos-x.jogos)[0];
+  $("historico-confronto").innerHTML=confronto
+    ? '<p style="text-align:center;font-size:18px"><b>'+esc(confronto.a)+"</b> "+
+      confronto.va+" × "+confronto.vb+" <b>"+esc(confronto.b)+"</b>"+
+      '<br><small class="muted">'+confronto.jogos+" confronto(s) multiplayer"+
+      (confronto.empates?" · "+confronto.empates+" empate(s)":"")+"</small></p>"
+    : '<p class="small muted">Joguem um multiplayer juntos e o placar do confronto aparece aqui. 👥</p>';
+  const rotuloModo={single:"🎧 Single","multi-sem-tv":"👥 Multiplayer",
+    "multi-com-tv":"📺 Multiplayer com TV"};
+  $("historico-lista").innerHTML=historicoPartidas.slice(0,50).map(h=>{
+    const quando=new Date(h.em).toLocaleString("pt-BR",
+      {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    const placar=(h.jogadores||[]).map(j=>esc(j.nome)+" "+(j.acertos||0)+
+      " acerto(s)"+(j.pontos?" · "+j.pontos+" pts":"")).join(" × ");
+    return '<div class="song-item"><div class="info"><b>'+
+      (rotuloModo[h.modo]||h.modo)+"</b> · "+quando+" · "+(h.rodadas||0)+" música(s)"+
+      "<br><small class='muted'>"+placar+
+      ((h.jogadores||[]).length>1
+        ? (h.vencedor?"<br>🏆 Venceu: <b>"+esc(h.vencedor)+"</b>":"<br>🤝 Empate")
+        : "")+"</small></div></div>";
+  }).join("");
+}
+async function supaSincronizarHistorico(){
+  if(!supaLogado()||!supa.casaId) return false;
+  const casa=encodeURIComponent(supa.casaId);
+  try{
+    const pendentes=historicoPartidas.filter(h=>h.pendenteSync);
+    if(pendentes.length){
+      await supaRest("/rest/v1/songguess_historico?on_conflict=casa_id,id",{
+        method:"POST",
+        headers:supaHeaders({ Prefer:"resolution=merge-duplicates,return=minimal" }),
+        body:JSON.stringify(pendentes.map(h=>({ casa_id:supa.casaId, id:h.id,
+          em:h.em, modo:h.modo, rodadas:h.rodadas||0, jogadores:h.jogadores||[],
+          vencedor:h.vencedor||null, criado_por:supaUid() }))) });
+      pendentes.forEach(h=>{ h.pendenteSync=false; });
+    }
+    const linhas=await supaBaixarTabela("songguess_historico",
+      "select=id,em,modo,rodadas,jogadores,vencedor&casa_id=eq."+casa+
+      "&order=em.desc");
+    const apagados=new Set(lerLS(LS_HISTORICO_APAGADOS,[])||[]);
+    const conhecidos=new Set(historicoPartidas.map(h=>h.id));
+    linhas.forEach(r=>{
+      if(conhecidos.has(r.id)||apagados.has(r.id)) return;
+      historicoPartidas.push({ id:r.id, em:r.em, modo:r.modo,
+        rodadas:r.rodadas||0, jogadores:r.jogadores||[],
+        vencedor:r.vencedor||null, pendenteSync:false });
+    });
+    historicoPartidas.sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+    salvarHistorico();
+    historicoSyncEstado="ok";
+    if(telaAtual==="screen-historico") prepararHistorico();
+    return true;
+  }catch(err){
+    historicoSyncEstado=supaTabelaAusente(err)?"sem-sql":"erro";
+    if(telaAtual==="screen-historico") prepararHistorico();
+    return false;
+  }
+}
 
 /* ================= SUPABASE PARTE 1: LOGIN DA CASA + BIBLIOTECA SINCRONIZADA (v2.4) =================
    Mesmo projeto/casa do EMOHOUSE, mesmo padrão REST das outras áreas
@@ -4840,6 +5194,7 @@ const SUPA_CFG={
 };
 const SUPA_LS_SESSAO="songguess_supabase_session";
 const supa={ session:null, casaId:null, casaNome:"", nomeMembro:"", fotoMembro:"",
+  ehAdminCasa:false, adminCasaSemSql:false,
   status:"deslogado", /* deslogado|sincronizando|sincronizado|erro|sem-tabelas */
   erro:"", ultimoSync:null, pollTimer:null, sincronizando:false };
 function supaUid(){ return supa.session&&supa.session.user?supa.session.user.id:null; }
@@ -5141,6 +5496,8 @@ async function supaSincronizar(motivo){
     const pendentes=pacotes.filter(p=>p.pendenteSync).map(p=>p.id);
     if(pendentes.length) await supaEnviarPacotes(pendentes);
     await supaBaixarBiblioteca();
+    await supaSincronizarHistorico();
+    await supaDescobrirAdminCasa();
     definirStatusSync("sincronizado");
     if(telaAtual==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); }
     return true;
@@ -5149,6 +5506,28 @@ async function supaSincronizar(motivo){
     else definirStatusSync("erro",err.message||"sem conexão");
     return false;
   }finally{ supa.sincronizando=false; atualizarStatusSync(); }
+}
+/* Admin da casa (v3.2): quem está em songguess_admins (SQL do
+   polimento semeia os membros atuais — Fábio e Bruna) também pode
+   excluir pacote compartilhado, não só quem importou. Sem o SQL,
+   degrada com carinho: vale a regra antiga, só o importador. */
+async function supaDescobrirAdminCasa(){
+  if(!supaLogado()||!supa.casaId){ supa.ehAdminCasa=false; return false; }
+  try{
+    const linhas=await supaRest("/rest/v1/songguess_admins?select=user_id&casa_id=eq."+
+      encodeURIComponent(supa.casaId)+"&user_id=eq."+encodeURIComponent(supaUid()));
+    supa.ehAdminCasa=!!(linhas&&linhas.length);
+    supa.adminCasaSemSql=false;
+  }catch(err){
+    supa.ehAdminCasa=false;
+    supa.adminCasaSemSql=supaTabelaAusente(err);
+  }
+  if(telaAtual==="screen-admin") renderizarBibliotecaPacotes();
+  return supa.ehAdminCasa;
+}
+function podeExcluirPacoteCasa(pacote){
+  return supaLogado()&&pacote&&
+    ((pacote.importadoPor&&pacote.importadoPor===supaUid())||supa.ehAdminCasa);
 }
 async function supaSalvarPreferencia(pacote){
   if(!supaLogado()||!supa.casaId||!pacote.compartilhado) return;
@@ -5170,7 +5549,7 @@ async function supaExcluirPacoteCompartilhado(pacote){
     "&id=eq."+encodeURIComponent(pacote.id),{ method:"DELETE",
     headers:supaHeaders({ Prefer:"return=representation" }) });
   if(!apagados||!apagados.length)
-    throw new Error("o servidor não apagou (só quem importou pode excluir da casa)");
+    throw new Error("o servidor não apagou (só quem importou — ou um admin da casa, com o SQL do polimento rodado — pode excluir da casa)");
   bancoDeMusicas=bancoDeMusicas.map(m=>({...m,
     pacotes:(m.pacotes||[]).filter(id=>id!==pacote.id)})).filter(m=>m.pacotes.length);
   pacotes=pacotes.filter(p=>p.id!==pacote.id);
@@ -5317,6 +5696,7 @@ async function supaSair(){
     await fetch(SUPA_CFG.url+"/auth/v1/logout",{ method:"POST", headers:supaHeaders() });
   }catch(e){}
   supa.session=null; supa.casaId=null; supa.casaNome=""; supa.nomeMembro=""; supa.fotoMembro="";
+  supa.ehAdminCasa=false; supa.adminCasaSemSql=false; historicoSyncEstado="local";
   if(perfilAtual&&perfilAtual.contaUid){ perfilAtual=null; localStorage.removeItem(LS.perfilAtual); }
   localStorage.removeItem(SUPA_LS_SESSAO);
   clearInterval(supa.pollTimer);
@@ -5837,8 +6217,10 @@ ligarAcesso();
 
 async function excluirPacoteCompartilhadoUI(id){
   const pacote=pacotePorId(id); if(!pacote) return;
-  if(!supaLogado()||pacote.importadoPor!==supaUid()){
-    toast("Só quem importou pode excluir este pacote da casa. Você pode desativar para você. 🏠","error");
+  if(!podeExcluirPacoteCasa(pacote)){
+    toast(supa.adminCasaSemSql
+      ? "Só quem importou pode excluir por enquanto: admin da casa passa a poder depois de rodar o SQL do polimento (schema-supabase-songguess-polimento.sql). Você pode desativar para você. 🏠"
+      : "Só quem importou ou um admin da casa pode excluir este pacote. Você pode desativar para você. 🏠","error");
     return;
   }
   const musicas=musicasDoPacote(id);
@@ -6390,6 +6772,9 @@ function mpAplicarLeitura(dados){
   mp.replaysUsados=mp.rodadaDados?mp.rodadaDados.replaysUsados||0:0;
   mp.estado=estado.fase||"lobby";
   mp.preparando=mp.estado==="preparando";
+  if(estado.historicoId) mp.historicoId=estado.historicoId;
+  if(mp.estado==="podio"&&faseAnterior!=="podio"&&!mp.souTv&&mp.historicoId)
+    registrarHistoricoMp();
   if(mp.rodadaDados){
     mp.musicaAtual={ titulo:(mp.rodadaDados.musicaReveal||{}).titulo||"",
       artista:(mp.rodadaDados.musicaReveal||{}).artista||"",
@@ -7004,7 +7389,7 @@ async function mpHostEscreverEstado(){
   const estado={ fase:mp.estado, opcoes:mp.opcoes, rodada:mp.rodada,
     totalRodadas:mp.totalRodadas, rodadaDados:mp.rodadaDados,
     placar:mp.placar, modalidade:mp.modo, audioNaTv:mp.audioNaTv,
-    tvId:mp.tvId, tvLiberada:mp.tvLiberada };
+    tvId:mp.tvId, tvLiberada:mp.tvLiberada, historicoId:mp.historicoId||null };
   try{ await mpRpc("songguess_sala_estado",{ p_codigo:mp.codigo,
     p_anfitriao_token:mp.anfitriaoToken, p_estado:estado }); }
   catch(e){ /* polling seguinte tenta de novo; estado local segue */ }
@@ -7287,13 +7672,33 @@ function mpHostProxima(){
 function mpHostPodio(){
   mp.estado="podio"; mp.preparando=false;
   audioMotor.parar();
+  /* id único da partida: todos os aparelhos registram o MESMO id,
+     então o histórico da casa não duplica (v3.2). */
+  if(!mp.historicoId) mp.historicoId="mp-"+mp.codigo+"-"+Date.now().toString(36);
+  registrarHistoricoMp();
   mpHostEscreverEstado();
   renderizarPartidaMp();
+}
+function registrarHistoricoMp(){
+  if(mp.souTv) return; /* a tela não joga nem registra */
+  const jogadores=jogadoresReais().map(j=>({ nome:j.nome,
+    acertos:j.acertos||0, pontos:j.pontos||0 }));
+  if(!jogadores.length) return;
+  const ranking=[...jogadores].sort((a,b)=>mp.opcoes.scoring===false
+    ? b.acertos-a.acertos||b.pontos-a.pontos
+    : b.pontos-a.pontos||b.acertos-a.acertos);
+  const empate=ranking.length>1&&
+    ranking[0].pontos===ranking[1].pontos&&ranking[0].acertos===ranking[1].acertos;
+  registrarPartidaHistorico({ id:mp.historicoId||undefined,
+    modo:comTv()?"multi-com-tv":"multi-sem-tv",
+    rodadas:mp.totalRodadas||mp.rodada||jogadores.length,
+    jogadores, vencedor:empate?null:ranking[0].nome });
 }
 async function mpHostRevanche(){
   if(!mp.souAnfitriao) return;
   mpLimparTimers(); audioMotor.parar();
   mp.estado="lobby"; mp.rodada=0; mp.totalRodadas=0; mp.rodadaDados=null;
+  mp.historicoId=null;
   mp.autoAssinaturaCancelada="";
   mp.placar={};
   jogadoresReais().forEach(j=>{ j.pronto=false; });

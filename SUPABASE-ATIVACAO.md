@@ -216,8 +216,30 @@ especial, com o mesmo código + token do aparelho. **Não precisa rodar nada
 no Supabase para a 3.0** — só abrir o jogo atualizado (selo **versão 3.0**).
 
 Teste com a TV de verdade: 1) no celular, criar sala **Com TV**; 2) na TV,
-abrir o SongGuess (tela larga já abre pronta para o código) ou o link/QR da
+abrir o SongGuess (ninguém abre no multiplayer por padrão — abra o Multiplayer na TV) ou o link/QR da
 sala, digitar o código e apertar o botão grande de **liberar o som**;
 3) jogadores entram pelo código nos celulares, todos dão "Estou pronto" e o
 anfitrião inicia; 4) conferir áudio na TV, alternativas nos celulares,
 reveal/placar/pódio na TV e reações voando nela.
+
+## Polimento (v3.2): admin da casa + histórico/ranking — SQL novo
+
+A 3.2 traz um SQL novo, `schema-supabase-songguess-polimento.sql`, que
+ativa duas coisas:
+
+1. **Admin da casa excluir pacote compartilhado** — cria a lista
+   `songguess_admins` semeada com os membros atuais da casa (Fábio e
+   Bruna). Quem entrar depois por convite não vira admin sozinho.
+2. **Histórico e ranking sincronizados** — tabela
+   `songguess_historico` com as partidas single e multiplayer.
+
+**Passo a passo:** painel do Supabase → **SQL Editor** → **New query** →
+colar o conteúdo inteiro de `schema-supabase-songguess-polimento.sql` →
+**Run**. Pode rodar de novo sem apagar nada (idempotente).
+
+Sem rodar, nada quebra: excluir pacote da casa continua só para quem
+importou e o histórico fica só neste aparelho — o jogo avisa nas telas.
+Ordenar/filtrar músicas e o PIN por perfil da 3.2 não precisam de SQL.
+
+Para tirar alguém da lista de admins depois: **Table Editor** →
+`songguess_admins` → apagar a linha da pessoa.

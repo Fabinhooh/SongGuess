@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.1, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.2, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -119,7 +119,13 @@ A importação sempre mostra uma **prévia em dois níveis** antes de gravar: pr
 
 ### Pacotes (DLC)
 
-A biblioteca é organizada em **pacotes de músicas**, como DLCs: as 30 músicas iniciais são o *Pacote padrão*, músicas cadastradas na mão vão para *Minhas músicas*, e cada importação traz um ou mais pacotes novos. Na aba **Admin → 📦 Pacotes** dá para ver a biblioteca (quantidade, anos, gêneros, origem), **ativar/desativar** um pacote sem apagar (desativado sai do sorteio e dos filtros), excluir com desfazer, renomear e exportar o pacote em JSON. A lista de músicas tem busca, filtro por pacote e paginação com **10, 20, 30, 50 ou 100 músicas por página (padrão 50)**, lembrando a escolha neste aparelho/perfil (3.1).
+A biblioteca é organizada em **pacotes de músicas**, como DLCs: as 30 músicas iniciais são o *Pacote padrão*, músicas cadastradas na mão vão para *Minhas músicas*, e cada importação traz um ou mais pacotes novos. Na aba **Admin → 📦 Pacotes** dá para ver a biblioteca (quantidade, anos, gêneros, origem), **ativar/desativar** um pacote sem apagar (desativado sai do sorteio e dos filtros), excluir com desfazer, renomear e exportar o pacote em JSON. A lista de músicas tem busca, filtro por pacote e paginação com **10, 20, 30, 50 ou 100 músicas por página (padrão 50)**, lembrando a escolha neste aparelho/perfil (3.1). Na **3.2 (polimentos)** a lista também **ordena** por nome (música + artista), música (só título), artista, ano ou gênero, crescente ou decrescente, e **filtra pelo estado**: ✅ funcionam (sem problema conhecido), ⚠️ com alerta (a fonte principal falhou/bloqueou, mas a prévia ou o MP3 reserva cobre) e ❌ não funcionam (sem fonte que toque), com contagens — tudo combinando com busca, pacote e paginação, e lembrando a escolha.
+
+**PIN por perfil (3.2):** perfil local/convidado pode ter um PIN opcional de 4 a 8 números (Meu perfil → PIN deste perfil): ao trocar para esse perfil, o jogo pede o PIN. Quem entra com a conta da casa não precisa. Esqueceu o PIN? Na tela do PIN, "Esqueci meu PIN" zera só o PIN com confirmação forte (digitar ZERAR PIN) — perfil e conquistas ficam, ninguém fica trancado para sempre. O PIN é uma trava de conveniência neste aparelho e não viaja em backup/exportação.
+
+**Histórico e ranking (3.2):** partidas single e multiplayer ficam registradas (data, modo, músicas, acertos, pontos e vencedor) na tela **🏆 Histórico e ranking**, com totais por jogador e o confronto direto de quem mais jogou multiplayer junto (ex.: Fábio × Bruna). Logado com a conta da casa e com o SQL do polimento rodado, o histórico sincroniza entre os aparelhos; convidado fica só neste aparelho. Zerar dados apaga o histórico deste aparelho (o da casa não é apagado pelo zerar).
+
+**Admin da casa (3.2):** com o SQL do polimento rodado, quem é admin da casa (Fábio e Bruna, semeados dos membros atuais) também pode excluir pacote compartilhado, digitando o nome do pacote — antes era só quem importou. Sem o SQL, vale a regra antiga e o jogo avisa.
 
 **Limites:** cada pacote tem no máximo **500 músicas** e uma importação aceita até **1.000 músicas no total** (vários pacotes no mesmo arquivo). Arquivo maior que isso é recusado com aviso para dividir em partes — os pacotes se somam na biblioteca a cada importação.
 
