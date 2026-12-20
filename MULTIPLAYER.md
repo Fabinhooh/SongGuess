@@ -2,7 +2,7 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio (v3.1):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
+> **Estado atual, sem rodeio (v3.3):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
 
 ## Papéis
 
@@ -38,7 +38,7 @@ lobby → (contagem automática opcional) → contagem → preparando (loading) 
 
 **Tempos padrão:** o reveal/placar parcial fica **5 segundos** por padrão, e o anfitrião pode ajustar de **1 a 10 segundos** nas configurações da sala. O avanço é **simultâneo para todos** — ninguém avança sozinho.
 
-**Áudio e “tocar de novo”:** sem TV, o áudio sai **no celular do anfitrião** e o botão “🔁 Tocar de novo” fica nele; nos outros celulares aparece só o estado (quantas repetições já foram), sem botão fingindo controlar o áudio alheio. Com TV (parte 3), o áudio sairá **na TV** e o botão ficará nela. Repetir respeita o limite escolhido no lobby, mostra quantas restam e **não mexe nos timers da rodada** (prazo de resposta e reveal simultâneo continuam os mesmos).
+**Áudio e “tocar de novo”:** sem TV, o áudio sai **no celular do anfitrião** e o botão “🔁 Tocar de novo” fica nele; nos outros celulares aparece só o estado (quantas repetições já foram), sem botão fingindo controlar o áudio alheio. Com TV (parte 3), o áudio sairá **na TV** e o botão ficará nela. Repetir respeita o limite escolhido no lobby e mostra quantas restam. **O fim do trecho não encerra a rodada (3.3)**: sem limite de tempo (padrão), as alternativas ficam abertas até todos responderem ou o anfitrião apertar “Encerrar rodada agora”; com **tempo para responder** ligado no lobby (15–120s), a contagem aparece para todos e o replay empurra o prazo — nunca é cortado no meio. (Antes havia um timer escondido de duração+8s que revelava a rodada com todo mundo “não respondeu”.) Com TV, o som sai **somente na TV**: o destino do áudio é decisão da sala e não depende de a linha da TV aparecer na leitura do momento; o anfitrião só volta a tocar com a escolha explícita de continuar/começar sem TV.
 
 ## Reações
 
