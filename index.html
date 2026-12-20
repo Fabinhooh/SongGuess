@@ -270,13 +270,6 @@ th,td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:midd
 .float-reaction .who{display:block;font-size:11px;font-weight:700;color:var(--text);background:rgba(0,0,0,.55);border-radius:999px;padding:1px 8px;margin-top:2px}
 @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-46dvh) scale(1);opacity:0}}
 .tv-stage{text-align:center}
-/* TV Bro/WebView: player 1x1 fora da tela pode ser pausado/
-   estrangulado pelo WebView. Na tela da sala ele fica visível,
-   pequeno no canto — condição que o YouTube/WebView aceita tocar. */
-body.tv-mode #youtube-player-container{position:fixed!important;left:auto!important;
-  right:14px!important;bottom:14px!important;width:220px!important;height:124px!important;overflow:hidden!important;
-  border-radius:12px;z-index:40;opacity:.95;background:#000}
-body.tv-mode #youtube-player-container iframe{width:220px!important;height:124px!important}
 .contagem-grande{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;pointer-events:none;background:rgba(0,0,0,.18)}
 .contagem-grande.show{display:flex}
 .contagem-grande .numero{font-size:clamp(120px,38vw,340px);font-weight:900;line-height:1;color:#1ed760;opacity:.92;text-shadow:0 8px 40px rgba(0,0,0,.55)}
@@ -3349,34 +3342,20 @@ let audioLiberadoLocal=false;
    play/pause mudo do MP3. A 3.3.1 trocou por keepalive permanente e
    chamou também no clique do anfitrião; revertido junto com a
    detecção de anúncio para o caminho de reprodução voltar ao da 3.0. */
-async function liberarAudioAparelho(audivel){
-  /* v3.4 (relato da TV muda): o gesto precisa destravar o áudio DE
-     VERDADE neste navegador — beep audível de confirmação na TV,
-     desmutar o player do YouTube e reaplicar o volume. Se o beep
-     não sair, o problema é o navegador/TV, não a música. */
+async function liberarAudioAparelho(){
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
     await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,600))]);
     const osc=ctx.createOscillator(), ganho=ctx.createGain();
-    osc.frequency.value=660;
-    ganho.gain.value=audivel?0.12:0;
-    osc.connect(ganho); ganho.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime+(audivel?0.22:0.05));
-    window.__sgAudioCtxEstado=ctx.state;
-    ctx.onstatechange=()=>{ window.__sgAudioCtxEstado=ctx.state; };
-  }catch(e){ window.__sgAudioCtxEstado="erro"; }
-  try{ if(ytPlayer&&ytPlayer.unMute) ytPlayer.unMute(); }catch(e){}
-  try{ if(mp.souTv&&ytPlayer&&ytPlayer.setSize) ytPlayer.setSize(220,124); }catch(e){}
-  try{ aplicarVolume(); }catch(e){}
-  let mp3Ok=false;
+    ganho.gain.value=0; osc.connect(ganho); ganho.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime+0.05);
+  }catch(e){}
   try{ mp3Player.muted=true;
-    await Promise.race([Promise.resolve(mp3Player.play())
-      .then(()=>{mp3Ok=true;}).catch(()=>{}),
+    await Promise.race([Promise.resolve(mp3Player.play()).catch(()=>{}),
                         new Promise(r=>setTimeout(r,600))]);
     mp3Player.pause(); mp3Player.muted=false; }catch(e){}
-  const ctxOk=window.__sgAudioCtxEstado==="running";
-  audioLiberadoLocal=ctxOk||mp3Ok;
-  return audioLiberadoLocal;
+  audioLiberadoLocal=true;
+  return true;
 }
 const mp3Player=new Audio(); mp3Player.preload="auto";
 const sfxCorrect=new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
@@ -3388,7 +3367,7 @@ function onYouTubeIframeAPIReady(){
      de funcionar no aparelho real do Fábio — revertido. Teoria dele:
      quem bloqueava os anúncios era o navegador Brave. */
   ytPlayer=new YT.Player("youtube-player",{height:"1",width:"1",
-    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,mute:0},
+    playerVars:{autoplay:0,controls:0,playsinline:1,rel:0},
     events:{onReady:()=>{ ytPronto=true; aplicarVolume(); audioMotor._playerPronto(); },
             onStateChange:e=>{ /* v3.4: "playing" (1) NÃO libera o loading
               sozinho: o YouTube reporta playing ainda bufferizando/
@@ -3419,9 +3398,7 @@ function volumeEfetivo(){ return settings.muted?0:(settings.volume??80)/100; }
 function aplicarVolume(){
   const v=volumeEfetivo();
   mp3Player.volume=v; sfxCorrect.volume=v; sfxWrong.volume=v;
-  if(ytPlayer&&ytPlayer.setVolume){ try{
-    if(v>0&&ytPlayer.unMute) ytPlayer.unMute();
-    ytPlayer.setVolume(Math.round(v*100)); }catch(e){} }
+  if(ytPlayer&&ytPlayer.setVolume){ try{ ytPlayer.setVolume(Math.round(v*100)); }catch(e){} }
   $("btn-game-mute").textContent=settings.muted||settings.volume===0?"🔇":"🔊";
 }
 function tocarSfx(acertou){
@@ -3683,20 +3660,11 @@ const audioMotor={
         }
       }catch(e){}
     },400);
-    /* TV Bro: tentativas de play repetidas e escalonadas enquanto
-       a rodada espera (autoplay de WebView costuma ceder numa delas);
-       estourou a espera, o watchdog troca para a fonte reserva. */
-    (mp.souTv?[1500,3000,5000,8000,12000]:[4000,9000]).forEach(ms=>{
+    [4000,9000].forEach(ms=>{
       this._empurroes.push(setTimeout(()=>{
         if(tentativa!==this._tentativa||!this.preparando||this._comecouFlag) return;
         diagAudio("empurrao-play",{musica:this.musica&&this.musica.titulo,
           aposMs:ms,estadoPlayer:this._estadoPlayer()});
-        /* pista do Fábio: mutar e desmutar faz o som voltar (player
-           nasce mudo/sem volume em alguns navegadores). Ciclo
-           automático e invisível como rede de segurança. */
-        try{ if(ytPlayer&&ytPlayer.mute){ ytPlayer.mute();
-          setTimeout(()=>{ try{ ytPlayer.unMute(); aplicarVolume(); }catch(e){} },180);
-        } }catch(e){}
         this.tentarDeNovo(ms>=9000);
       },ms));
     });
@@ -7477,8 +7445,6 @@ function mpIniciarPolling(){
     if(mp.estado==="tocando"&&telaAtual==="screen-mp-game"&&
        mp.rodadaDados&&mp.rodadaDados.prazoRespostaAte)
       renderizarPartidaMp();
-    if(mp.souTv&&mp.estado==="preparando"&&telaAtual==="screen-mp-game")
-      renderizarPartidaMp();
   },1000);
 }
 function mpPararPolling(){
@@ -8209,22 +8175,11 @@ $("btn-mp-copy-tv-link").addEventListener("click",async()=>
   toast(await copiarTexto(linkDaTv(mp.codigo))?"Link da TV copiado! 📺":"Não consegui copiar.","success"));
 $("btn-tv-liberar").addEventListener("click",async()=>{
   /* Um clique libera o som (gesto exigido pelo navegador, como na 3.0). */
-  const liberou=await liberarAudioAparelho(true);
-  if(!liberou){
-    mp.tvDiag={ fonte:"", estado:"bloqueado",
-      erro:"o navegador da TV bloqueou o som mesmo com o clique (estado do áudio: "+
-        (window.__sgAudioCtxEstado||"desconhecido")+")" };
-    await abrirModal("🔇 O navegador da TV bloqueou o som",
-      "<p>Apertei o destrave, mas o navegador não liberou o áudio (nem o beep de confirmação saiu).</p>"+
-      "<p>Tente de novo apertando o botão grande. Se continuar mudo, confira o <b>volume da TV Box</b> e, no TV Bro, ative a opção <b>“reprodução automática de mídia”</b> nas configurações do navegador (passo recomendado).</p>",
-      [{rotulo:"Entendi, tentar de novo",valor:true,classe:"btn"}]);
-    renderizarLobby();
-    return;
-  }
+  await liberarAudioAparelho();
   mp.tvAudioLiberadoLocal=true;
   $("mp-tv-liberar").style.display="none";
   await TransporteReal.definirPronto(true);
-  toast("Som da TV liberado! 🔊 Ouviu o beep? A música vai tocar aqui.","success");
+  toast("Som da TV liberado! 🔊 A música vai tocar aqui.","success");
   tvChecarAudio();
 });
 $("btn-mp-join").addEventListener("click",()=>{
@@ -8922,29 +8877,15 @@ function tvChecarAudio(){
      "Tocar trecho" (tvPlayLiberadoChave) antes de tocar. */
   if(mp.opcoes.autoplay===false&&mp.tvPlayLiberadoChave!==chave) return;
   mp.tvTocandoChave=chave;
-  mp.tvPreparandoDesde=Date.now();
-  mp.tvDiag={ fonte:"", erro:"", estado:"preparando" };
   const m=Object.assign({ titulo:"", artista:"" },dados.musicaAudio);
   audioMotor.preparar(m,mp.opcoes);
   audioMotor.aoPreparando=()=>renderizarPartidaMp();
-  audioMotor.aoTrocarFonte=(rotulo,motivo)=>{
-    mp.tvDiag={ fonte:rotulo, erro:motivo||"", estado:"tentando reserva" };
-    renderizarPartidaMp();
-  };
   audioMotor.aoComecar=()=>{
-    mp.tvDiag={ fonte:audioMotor.fonteRotulo||"", erro:"", estado:"tocando" };
     if(mp.rodadaDados) mp.rodadaDados.fonteTocando=audioMotor.fonteRotulo||"";
     TransporteReal.sinalTv("audio-comecou",{fonteTocando:audioMotor.fonteRotulo||""});
     renderizarPartidaMp();
   };
-  audioMotor.aoErro=(musica,motivo)=>{
-    /* nunca silêncio sem explicação na tela grande */
-    mp.tvDiag={ fonte:audioMotor.fonteRotulo||"", erro:motivo||"não tocou",
-      estado:"erro" };
-    mp.tvUltimoErro=mp.tvDiag;
-    renderizarPartidaMp();
-    TransporteReal.sinalTv("audio-erro");
-  };
+  audioMotor.aoErro=()=>{ TransporteReal.sinalTv("audio-erro"); };
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
 }
 function tvChecarReplayPedido(){
@@ -8960,24 +8901,6 @@ function prazoRespostaMpHTML(){
   if(!ate) return '<p class="small muted">⏳ Sem limite de tempo: a rodada espera todos responderem.</p>';
   const restante=Math.max(0,Math.ceil((ate-Date.now())/1000));
   return '<p class="small" style="font-weight:700">⏳ '+restante+'s para responder</p>';
-}
-function diagTvHTML(){
-  /* Diagnóstico visível na tela grande quando a música demora ou
-     falha: fonte tentada, estado do player, erro e botão Tocar
-     grande (gesto novo destrava autoplay de navegador de TV). */
-  const desde=mp.tvPreparandoDesde||0;
-  const demorando=desde&&Date.now()-desde>6000&&mp.estado==="preparando";
-  const diag=mp.tvDiag||mp.tvUltimoErro;
-  if(!demorando&&!(diag&&diag.erro)) return "";
-  const estadoPlayer=audioMotor._estadoPlayer();
-  return '<div class="votacao-pular" style="text-align:left">'+
-    '<b style="font-size:22px">🔎 Por que ainda não tocou?</b>'+
-    '<p style="font-size:20px;margin:6px 0">Fonte tentada: <b>'+
-    esc((diag&&diag.fonte)||FONTE_PRINCIPAL_ROTULO[fontePrincipalValida(mp.opcoes.fontePrincipal)])+
-    "</b> · estado do player: <b>"+esc(String(estadoPlayer))+"</b>"+
-    (diag&&diag.erro?'<br>Erro: <b>'+esc(diag.erro)+"</b>":"")+
-    "<br>Se o navegador da TV bloqueou o som automático, aperte o botão abaixo com o controle. No TV Bro, ative também <b>“reprodução automática de mídia”</b> nas configurações do navegador.</p>"+
-    '<button class="btn tv-big-btn" id="tv-btn-tocar-grande">▶️ Tocar a música agora</button></div>';
 }
 function renderizarPartidaTv(){
   const stage=$("mp-stage");
@@ -9015,7 +8938,6 @@ function renderizarPartidaTv(){
     }else{
       corpo+=loadingMusicaHTML(true,false); /* TV não tem pular: só votação nos celulares */
       corpo+=votacaoPularHTML(false);
-      corpo+=diagTvHTML();
       corpo+='<p class="muted" style="font-size:22px">A música está carregando aqui na TV — as alternativas liberam nos celulares quando o som começar. 🎵</p>';
     }
   }
@@ -9085,17 +9007,7 @@ function renderizarPartidaTv(){
   const btnReplay=$("mp-btn-replay");
   if(btnReplay) btnReplay.onclick=()=>(mp.souTv||mp.opcoes.replayModo==="direto")?tocarDeNovoMp():TransporteReal.votarReplay();
   const btnTocar=$("mp-loading-tocar");
-  if(btnTocar) btnTocar.onclick=async()=>{
-    await liberarAudioAparelho(true);
-    audioMotor.tentarDeNovo(true);
-  };
-  const btnTocarGrande=$("tv-btn-tocar-grande");
-  if(btnTocarGrande) btnTocarGrande.onclick=async()=>{
-    await liberarAudioAparelho(true);
-    mp.tvAudioLiberadoLocal=true;
-    audioMotor.tentarDeNovo(true);
-    renderizarPartidaMp();
-  };
+  if(btnTocar) btnTocar.onclick=()=>audioMotor.tentarDeNovo(true);
 }
 function renderizarPartidaMp(){
   if(telaAtual!=="screen-mp-game") return;
