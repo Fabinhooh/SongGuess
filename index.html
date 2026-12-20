@@ -7472,6 +7472,7 @@ function mpIniciarPolling(){
     mpLerSala(false);
     if(mp.estado==="contagem-inicio"&&telaAtual==="screen-mp-lobby")
       renderizarLobby();
+    if(mp.estado!=="contagem-inicio") esconderContagemGrande();
     if(mp.estado==="tocando"&&telaAtual==="screen-mp-game"&&
        mp.rodadaDados&&mp.rodadaDados.prazoRespostaAte)
       renderizarPartidaMp();
@@ -7622,8 +7623,9 @@ function mpAplicarLeitura(dados){
     return;
   }
   if(mp.estado==="lobby"||mp.estado==="contagem-inicio"){
-    if(mp.estado==="contagem-inicio"&&faseAnterior!=="contagem-inicio")
-      mp.autoContagemAte=Date.now()+(mp.opcoes.contagemInicio||10)*1000;
+    if(mp.estado==="contagem-inicio")
+      mp.autoContagemAte=estado.contagemAte||
+        Date.now()+(mp.opcoes.contagemInicio||10)*1000;
     if(mp.estado==="lobby"&&faseAnterior==="podio")
       TransporteReal.definirPronto(false);
     if(telaAtual!=="screen-mp-lobby") abrirLobby();
@@ -7633,6 +7635,7 @@ function mpAplicarLeitura(dados){
   if(telaAtual!=="screen-mp-game"){
     renderizarReacoes(); mudarTela("screen-mp-game");
   }
+  if(mp.estado!=="contagem-inicio") esconderContagemGrande();
   if(mp.souTv){ tvChecarAudio(); tvChecarReplayPedido(); }
   if(mp.estado==="contagem"&&faseAnterior!=="contagem") contagemVisualMp();
   else if(mp.estado!=="contagem"){
@@ -7671,7 +7674,7 @@ function contagemVisualMp(){
   let n=3;
   const desenhar=()=>{
     if(telaAtual!=="screen-mp-game"||mp.estado!=="contagem") return;
-    mostrarContagemGrande(n,"Preparem-se…");
+    esconderContagemGrande();
     $("mp-stage").innerHTML='<div class="tv-stage"><p class="muted">Preparem-se…</p>'+
       '<div style="font-size:84px;font-weight:800;color:var(--primary)">'+n+"</div>"+
       '<p class="small muted">Sala '+esc(mp.codigo)+' · '+esc(notaOndeSaiAudio())+'</p></div>';
@@ -8314,7 +8317,7 @@ async function mpHostEscreverEstado(){
     placar:mp.placar, modalidade:mp.modo, audioNaTv:mp.audioNaTv,
     semTvExplicito:mp.semTvExplicito,
     tvId:mp.tvId, tvLiberada:mp.tvLiberada, historicoId:mp.historicoId||null,
-    pulosUsados:mp.pulosUsados||0 };
+    pulosUsados:mp.pulosUsados||0, contagemAte:mp.autoContagemAte||0 };
   try{ await mpRpc("songguess_sala_estado",{ p_codigo:mp.codigo,
     p_anfitriao_token:mp.anfitriaoToken, p_estado:estado }); }
   catch(e){ /* polling seguinte tenta de novo; estado local segue */ }
@@ -9043,6 +9046,7 @@ function renderizarPartidaTv(){
 }
 function renderizarPartidaMp(){
   if(telaAtual!=="screen-mp-game") return;
+  if(mp.estado!=="contagem-inicio") esconderContagemGrande();
   atualizarVisaoMp();
   if(mp.souTv){ renderizarPartidaTv(); return; }
   const stage=$("mp-stage");
