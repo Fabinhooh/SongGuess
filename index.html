@@ -1240,7 +1240,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.5.2";
+const APP_VERSION = "3.6";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -6129,6 +6129,76 @@ async function supaEnviarPacotes(idsPacotes){
   await salvarBanco();
   return alvos.length;
 }
+/* ---- Sincronização otimizada (v3.6, desenho aprovado pelo Fábio) ----
+   Carimbo: o aparelho guarda a "versão" da biblioteca da casa que já
+   conhece. Antes de baixar qualquer coisa, faz a perguntinha leve
+   "mudou?" — uma linha por tabela (contagem exata + maior
+   atualizado_em). Carimbo igual: NÃO baixa nada. Diferente:
+   sincroniza do mesmo jeito de sempre e atualiza o carimbo guardado.
+   Falha de rede não mexe em nada: mantém biblioteca e carimbo, e a
+   próxima tentativa confere de novo. Desenho leve de propósito,
+   pensando numa futura migração para Supabase local (só REST comum,
+   nenhum recurso só da nuvem). Sem SQL novo: usa as colunas que já
+   existem; vínculos (sem coluna de data) entram pela contagem, e
+   qualquer reimportação/exclusão mexe nas contagens ou no
+   atualizado_em do pacote. Edição manual direto no banco sem mexer
+   em atualizado_em/contagem só aparece no "Sincronizar" manual, que
+   continua forçando a sincronização completa. */
+const SUPA_LS_CARIMBO="songguess_sync_carimbo_v1";
+function supaCarimboGuardado(){
+  try{
+    const g=JSON.parse(localStorage.getItem(SUPA_LS_CARIMBO)||"null");
+    if(g&&g.casaId===supa.casaId&&g.uid===supaUid()&&g.carimbo) return g.carimbo;
+  }catch(e){}
+  return null;
+}
+function supaGuardarCarimbo(carimbo){
+  try{
+    if(carimbo) localStorage.setItem(SUPA_LS_CARIMBO,JSON.stringify(
+      { casaId:supa.casaId, uid:supaUid(), carimbo }));
+    else localStorage.removeItem(SUPA_LS_CARIMBO);
+  }catch(e){}
+}
+/* Uma linha só: contagem exata (Content-Range) + maior valor da
+   coluna de data. Se o servidor não devolver a contagem, devolve
+   null e a sincronização cai para o caminho completo (seguro). */
+async function supaCarimboTabela(tabela,colunaData,filtroExtra){
+  const casa=encodeURIComponent(supa.casaId);
+  let path="/rest/v1/"+tabela+"?select="+(colunaData||"casa_id")+
+    "&casa_id=eq."+casa+(filtroExtra||"")+"&limit=1";
+  if(colunaData) path+="&order="+colunaData+".desc";
+  const r=await fetch(SUPA_CFG.url+path,
+    { headers:supaHeaders({ Prefer:"count=exact" }) });
+  const texto=await r.text();
+  let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
+  if(!r.ok){
+    const detalhe=(data&&(data.message||data.msg||data.error))||("HTTP "+r.status);
+    const err=new Error(String(detalhe));
+    err.status=r.status; err.code=data&&data.code;
+    throw err;
+  }
+  const faixa=r.headers&&r.headers.get?r.headers.get("content-range"):null;
+  const total=faixa?parseInt(String(faixa).split("/")[1],10):NaN;
+  if(!Number.isFinite(total)) return null;
+  const maior=colunaData&&Array.isArray(data)&&data[0]?String(data[0][colunaData]||""):"";
+  return total+"@"+maior;
+}
+async function supaCarimboServidor(){
+  const uid="&usuario_id=eq."+encodeURIComponent(supaUid());
+  const partes=await Promise.all([
+    supaCarimboTabela("songguess_pacotes","atualizado_em"),
+    supaCarimboTabela("songguess_musicas","atualizado_em"),
+    supaCarimboTabela("songguess_pacote_musicas",null),
+    supaCarimboTabela("songguess_pacote_preferencias","atualizado_em",uid),
+    supaCarimboTabela("songguess_historico","em").catch(err=>{
+      if(supaTabelaAusente(err)) return "sem-sql"; throw err; }),
+    supaCarimboTabela("songguess_admins","criado_em",
+      "&user_id=eq."+encodeURIComponent(supaUid())).catch(err=>{
+      if(supaTabelaAusente(err)) return "sem-sql"; throw err; })
+  ]);
+  if(partes.some(p=>p===null)) return null;
+  return partes.join("|");
+}
 async function supaSincronizar(motivo){
   if(!supaLogado()||supa.sincronizando) return false;
   supa.sincronizando=true; definirStatusSync("sincronizando");
@@ -6140,10 +6210,25 @@ async function supaSincronizar(motivo){
       return false;
     }
     const pendentes=pacotes.filter(p=>p.pendenteSync).map(p=>p.id);
+    const historicoPendente=historicoPartidas.some(h=>h.pendenteSync);
+    /* Perguntinha leve primeiro (menos no manual, que força tudo, e
+       quando há algo local esperando para subir). */
+    if(motivo!=="manual"&&!pendentes.length&&!historicoPendente){
+      const carimboAtual=await supaCarimboServidor();
+      if(carimboAtual&&carimboAtual===supaCarimboGuardado()){
+        definirStatusSync("sincronizado");
+        return true; /* nada mudou: zero download da biblioteca */
+      }
+    }
     if(pendentes.length) await supaEnviarPacotes(pendentes);
     await supaBaixarBiblioteca();
     await supaSincronizarHistorico();
     await supaDescobrirAdminCasa();
+    /* Carimbo novo só depois de sincronizar com sucesso; se a
+       perguntinha falhar agora, apaga o guardado para a próxima
+       conferir do zero (nunca fica com carimbo mentiroso). */
+    try{ supaGuardarCarimbo(await supaCarimboServidor()); }
+    catch(e){ supaGuardarCarimbo(null); }
     definirStatusSync("sincronizado");
     if(telaAtual==="screen-admin"){ renderizarBibliotecaPacotes(); renderizarListaAdmin(); }
     return true;

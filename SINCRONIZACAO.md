@@ -1,7 +1,16 @@
 # SongGuess — Sincronização da biblioteca entre usuários
 
-> **Estado atual (v2.7): parte 1 (login + biblioteca) e parte 2
-> (multiplayer real sem TV) implementadas; parte 3 (TV) é a próxima.**
+> **Estado atual (v3.6): login + biblioteca, multiplayer real sem TV e
+> com TV implementados. Na 3.6 entrou a sincronização otimizada por
+> carimbo (desenho aprovado pelo Fábio em 2026-12-20): o aparelho guarda
+> a versão conhecida da biblioteca da casa; ao abrir e de minuto em
+> minuto faz só a perguntinha leve "mudou?" (uma linha por tabela:
+> contagem exata + maior `atualizado_em`/`em`/`criado_em`; vínculos,
+> sem coluna de data, entram pela contagem). Carimbo igual = zero
+> download; diferente = sincroniza como sempre e atualiza o carimbo.
+> Falha de rede não altera biblioteca nem carimbo. "Sincronizar" manual
+> força o caminho completo. Sem SQL novo e só REST comum, pensando em
+> futura migração para Supabase local.**
 > (Histórico da parte 1 abaixo.) Login com a conta da casa (e-mail/senha do EMOHOUSE,
 > olhinho, "Esqueci minha senha" com tela de nova senha, convidado,
 > trocar de usuário) e biblioteca compartilhada sincronizada

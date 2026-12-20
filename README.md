@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.5.2, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -303,6 +303,10 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
 
+
+## Novidades da 3.6
+
+- **Sincronização otimizada (carimbo):** o aparelho guarda a "versão" da biblioteca da casa que já conhece. Ao abrir e de minuto em minuto, o jogo faz só a perguntinha leve "mudou?" (uma linha por tabela: contagem + maior `atualizado_em` de pacotes, músicas, vínculos, preferências, histórico e admins). **Igual: não baixa nada. Diferente: sincroniza como sempre e atualiza o carimbo.** Falha de rede não mexe em nada e tenta de novo depois; o botão **Sincronizar** continua forçando a sincronização completa. Nada do que já estava sincronizando se perde, sem SQL novo, e o desenho leve (só REST comum) já pensa numa futura migração para Supabase local.
 
 ## Novidades da 3.5.2
 
