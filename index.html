@@ -561,7 +561,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         <option value="deezer">🎧 Deezer</option>
         <option value="mp3">🔗 MP3 direto</option>
       </select>
-      <p class="small muted" style="margin:6px 0 0" id="set-fonte-principal-desc"></p></div>
+      <p class="small muted" style="margin:6px 0 0" id="set-fonte-principal-desc"></p><p class="small" style="margin:6px 0 0">🍎 <b>Recomendado para TV: fonte Apple/iTunes</b> — com TV/tela da sala o jogo muda sozinho para ela (Deezer reserva), porque o YouTube incorporado fica mudo no navegador da TV.</p></div>
     <p class="small muted left" style="margin-top:0">Você escolhe a <b>fonte principal</b> (padrão: <b>YouTube</b>); se ela falhar numa música, as outras fontes ligadas abaixo entram como <b>reserva</b>, sem contar erro e sem gastar o trecho. Sobre anúncios, sem rodeio: quem decide se um vídeo do YouTube mostra anúncio é o próprio YouTube; não existe parâmetro do player incorporado que pule anúncio. Teoria do Fábio, registrada: quem bloqueava os anúncios era o navegador <b>Brave</b>. A reprodução é a mesma da 3.0: carrega direto do ponto inicial, sem trava de detecção de anúncio no caminho (a detecção da 3.3/3.3.1 foi removida na 3.3.2 porque podia segurar a rodada no loading).</p>
     <div class="switch-row"><div class="txt"><b>🎧 Prévia da Apple/Deezer como reserva</b><span>Quando a principal não é a prévia: trecho oficial de ~30s da loja, sem anúncio. Sem link cadastrado, o jogo procura pelo título e artista no provedor e guarda o resultado.</span></div>
       <label class="switch"><input type="checkbox" id="set-preview-reserve"><span class="track"></span></label></div>
@@ -1032,6 +1032,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <p class="small" id="mp-tv-status" style="font-weight:700"></p>
     <p class="small muted" style="word-break:break-all" id="mp-tv-link"></p>
     <button class="btn btn-outline btn-small" id="btn-mp-copy-tv-link">🔗 Copiar link da TV</button>
+    <p class="small" id="mp-fonte-tv-aviso">🍎 <b>Fonte principal: Apple/iTunes</b> (Deezer como reserva imediata) — escolhida automaticamente no modo Com TV porque o YouTube incorporado fica mudo no navegador da TV (TV Bro). O anfitrião pode trocar nas opções, se quiser.</p>
   </div>
   <div id="mp-tv-liberar" style="display:none">
     <button class="btn tv-big-btn" id="btn-tv-liberar">🔊 Liberar som da TV</button>
@@ -1136,7 +1137,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         <option value="deezer">🎧 Deezer</option>
         <option value="mp3">🔗 MP3 direto</option>
       </select>
-      <p class="small muted" style="margin:6px 0 0" id="mp-fonte-principal-desc"></p></div>
+      <p class="small muted" style="margin:6px 0 0" id="mp-fonte-principal-desc"></p><p class="small" style="margin:6px 0 0">🍎 <b>Recomendado para TV: fonte Apple/iTunes</b> — com TV/tela da sala o jogo muda sozinho para ela (Deezer reserva), porque o YouTube incorporado fica mudo no navegador da TV.</p></div>
     <p class="small muted left" style="margin-top:0">Você, anfitrião, escolhe a <b>fonte principal</b> (padrão: <b>YouTube</b>) e vale para todos — quem toca o áudio (TV ou seu celular) obedece. Se ela falhar numa música, as reservas ligadas abaixo tentam em seguida, sem contar erro de ninguém. A reprodução do YouTube é a da 3.0, sem trava de detecção de anúncio.</p>
     <div class="switch-row"><div class="txt"><b>🎧 Prévia da Apple/Deezer como reserva</b><span>Quando a principal não é a prévia: trecho oficial de ~30s da loja, sem anúncio</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-preview-reserve" checked><span class="track"></span></label></div>
@@ -7086,6 +7087,29 @@ function mpAnfitriaoPodeTocarLocal(motivo){
   mpRegistrarBloqueioAudioHost(motivo||"audio-local");
   return false;
 }
+function ajustarFonteParaDestino(){
+  /* Destino do som manda na fonte (Fábio): tela da sala presente/
+     liberada -> Apple/iTunes (Deezer reserva), independente do
+     perfil, porque YouTube incorporado fica mudo no TV Bro. Sem TV
+     (ou continuar sem TV) -> volta à preferência do perfil.
+     Troca manual do anfitrião no lobby vale até a TV sair/voltar. */
+  if(!mp.souAnfitriao) return;
+  if(audioNaTvAtivo()){
+    if(!mp.fonteManualTv&&mp.opcoes.fontePrincipal!=="apple"){
+      mp.opcoes.fontePrincipal="apple";
+      mp.opcoes.usarPreviaReserva=true;
+      mp.fonteAjustadaTv=true;
+      const sel=$("mp-opt-fonte-principal");
+      if(sel) sel.value="apple";
+      toast("🍎 Fonte ajustada para Apple/iTunes: o som sai na TV e o YouTube fica mudo no navegador dela.","success");
+    }
+  }else if(mp.fonteAjustadaTv){
+    mp.opcoes.fontePrincipal=fontePrincipalValida(settings.fontePrincipal);
+    mp.fonteAjustadaTv=false; mp.fonteManualTv=false;
+    const sel=$("mp-opt-fonte-principal");
+    if(sel) sel.value=mp.opcoes.fontePrincipal;
+  }
+}
 function mpSincronizarDestinoAudio(origem){
   /* A tela presente corrige o estado do anfitrião na hora: promove
      a sala para Com TV, reserva o som para a tela e para qualquer
@@ -7109,6 +7133,7 @@ function mpSincronizarDestinoAudio(origem){
     mp.tvId!==tv.id||mp.tvLiberada!==tvLiberada;
   mp.modo="com-tv"; mp.audioNaTv=true;
   mp.tvId=tv.id; mp.tvLiberada=tvLiberada;
+  ajustarFonteParaDestino();
   if(tvLiberada) mp.tvCaiuAvisado=false;
   audioMotor.parar();
   if(mudou){
@@ -7215,7 +7240,12 @@ const TransporteReal={
     mp.meuToken=tokenAleatorio(); mp.anfitriaoToken=tokenAleatorio();
     mp.souAnfitriao=true; mp.estado="lobby"; mp.rodada=0; mp.placar={};
     mp.opcoes=normalizarOpcoesMp(Object.assign({},mp.opcoes,opcoesPartidaDoPerfil(),
-      {exigirPronto:true,inicioAutomatico:settings.inicioAutomatico!==false,contagemInicio:settings.contagemInicio||10}));
+      {exigirPronto:true,inicioAutomatico:settings.inicioAutomatico!==false,contagemInicio:settings.contagemInicio||10},
+      /* Com TV: fonte principal forçada para Apple/iTunes (Deezer
+         reserva imediata) — YouTube incorporado fica mudo no TV Bro
+         (descoberta do Fábio). Anfitrião pode trocar depois no lobby.
+         Sem TV, padrão continua o do perfil (YouTube). */
+      comTv()?{fontePrincipal:"apple",usarPreviaReserva:true}:{}));
     try{
       let ultimoErro=null;
       for(let tentativa=0;tentativa<5;tentativa++){
@@ -7858,9 +7888,11 @@ $("mp-opt-rounds").addEventListener("input",()=>{ atualizarContagemFiltroMp(); m
     $("mp-contagem-grupo").style.display=
       $("mp-opt-inicio").value==="automatico"?"block":"none";
     atualizarControlesCapaMp();
-    if(id==="mp-opt-fonte-principal")
+    if(id==="mp-opt-fonte-principal"){
+      mp.fonteManualTv=true;
       $("mp-fonte-principal-desc").textContent=
         FONTE_PRINCIPAL_DESC[fontePrincipalValida($("mp-opt-fonte-principal").value)];
+    }
     if(["mp-opt-hide-broken","mp-opt-fonte-principal","mp-opt-preview-reserve","mp-opt-mp3-reserve"].includes(id))
       atualizarContagemFiltroMp();
     mpOpcoesLobbyMudaram(); renderizarLobby();
@@ -8216,7 +8248,7 @@ $("btn-mp-start").addEventListener("click",async()=>{
       [{rotulo:"Esperar a TV",valor:false,classe:"btn"},
        {rotulo:"Começar sem TV",valor:true,classe:"btn-outline"}]);
     if(!ok) return;
-    mp.audioNaTv=false; mp.semTvExplicito=true;
+    mp.audioNaTv=false; mp.semTvExplicito=true; ajustarFonteParaDestino();
     mp.semTvExplicitoTvId=linhaTv()?linhaTv().id:null;
     toast("Beleza: o áudio vai sair neste celular nesta partida. 📱","success");
   }
@@ -8498,7 +8530,7 @@ async function mpHostTvSemSinal(){
   if(!mp.souAnfitriao||mp.estado!=="preparando") return;
   if(ok){
     mp.audioNaTv=false; mp.tvCaiuAvisado=true;
-    mp.semTvExplicito=true;
+    mp.semTvExplicito=true; ajustarFonteParaDestino();
     mp.semTvExplicitoTvId=linhaTv()?linhaTv().id:mp.tvId;
     toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
     mpHostEscreverEstado(); renderizarPartidaMp();
@@ -8563,7 +8595,7 @@ async function mpHostChecarTv(dados){
   if(!mp.souAnfitriao) return;
   if(ok){
     mp.audioNaTv=false; mp.tvCaiuAvisado=true;
-    mp.semTvExplicito=true;
+    mp.semTvExplicito=true; ajustarFonteParaDestino();
     mp.semTvExplicitoTvId=tv?tv.id:mp.tvId;
     toast("Continuando sem TV: o áudio sai neste celular. 📱","success");
     mpHostEscreverEstado();
