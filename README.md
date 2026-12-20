@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.5.1, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.5.2, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -304,10 +304,10 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
 
 
-## Novidades da 3.5.1
+## Novidades da 3.5.2
 
-- **Filtrar músicas com busca por categoria:** escolha **uma categoria** (artista, gênero, ano, década, idioma, playlist/tag ou pacote) e use a **barra de pesquisa** — digitando parte do nome (sem acento/caixa), aparecem as opções que combinam, com a quantidade de músicas de cada uma; toque para selecionar **vários dentro da mesma categoria**, veja os selecionados sempre visíveis com contador de músicas do filtro e limpe a seleção quando quiser. Vale no single e no lobby do multiplayer (anfitrião), sem travar com biblioteca grande.
-- **Pular música coerente:** sem botão de “ilimitado” — só o número, de **1 a 9999** (9999 = ilimitado, padrão; quem tinha ilimitado migra para 9999). Se “poder pular música” estiver desativado, a quantidade (e, no lobby, o modo de pular) fica com **opacidade de inativo** e não dá para digitar valor. Vale perfil, single e lobby.
+- **Busca nos filtros retirada:** a barra de pesquisa por categoria que entrou na 3.5.1 bugou no uso real; a pedido do Fábio ela saiu e o **Filtrar Músicas voltou a ser como na 3.5** (single e lobby).
+- **Pular música coerente (mantido da 3.5.1):** sem botão de “ilimitado” — só o número, de **1 a 9999** (9999 = ilimitado, padrão; quem tinha ilimitado migra para 9999), com o aviso ao lado. Se “poder pular música” estiver desativado, a quantidade (e, no lobby, o modo de pular) fica com **opacidade de inativo** e não dá para digitar valor. Vale perfil, single e lobby.
 
 ## Novidades da 3.5
 

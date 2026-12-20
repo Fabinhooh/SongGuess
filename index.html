@@ -106,12 +106,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
 .chip{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s}
 .chip:hover{border-color:var(--primary)}
 .chip.selected{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:700}
-.filtro-busca-wrap{margin:4px 0 10px}
-.filtro-selecionados{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.filtro-selecionados:empty{display:none}
-.filtro-resultados{max-height:240px;overflow-y:auto;padding:2px}
-.filtro-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.filtro-linha .small{flex:1}
 .pular-dependente{transition:opacity .2s}
 .pular-dependente.inativo{opacity:.45}
 .pular-dependente.inativo input,.pular-dependente.inativo select{pointer-events:none}
@@ -461,7 +455,6 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <option value="tudo">Tudo misturado</option>
       <option value="genero">Por gênero</option>
       <option value="artista">Por artista</option>
-      <option value="ano">Por ano</option>
       <option value="decada">Por década</option>
       <option value="idioma">Por idioma</option>
       <option value="tag">Por playlist/tag</option>
@@ -470,11 +463,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <div class="input-group" id="group-subcategory" style="display:none">
     <label>Escolha uma ou mais opções</label>
-    <div class="filtro-busca-wrap"><input type="text" id="filtro-busca" placeholder="🔎 Pesquisar nesta categoria…" autocomplete="off"></div>
-    <div class="filtro-selecionados" id="filtro-selecionados" aria-label="Selecionados"></div>
-    <div class="chip-select filtro-resultados" id="subcategory-chips"></div>
-    <div class="filtro-linha"><span class="small muted" id="filtro-resumo"></span>
-      <button type="button" class="btn btn-outline btn-small" id="filtro-limpar" style="width:auto;margin-top:0">🧹 Limpar seleção</button></div>
+    <div class="chip-select" id="subcategory-chips"></div>
   </div>
   <div class="grid-2">
     <div class="input-group"><label for="select-mode">Modo de resposta</label>
@@ -1060,7 +1049,6 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         <option value="tudo">Tudo misturado</option>
         <option value="genero">Por gênero</option>
         <option value="artista">Por artista</option>
-        <option value="ano">Por ano</option>
         <option value="decada">Por década</option>
         <option value="idioma">Por idioma</option>
         <option value="tag">Por playlist/tag</option>
@@ -1069,11 +1057,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     </div>
     <div class="input-group" id="mp-group-subcategory" style="display:none">
       <label>Escolha uma ou mais opções</label>
-    <div class="filtro-busca-wrap"><input type="text" id="mp-filtro-busca" placeholder="🔎 Pesquisar nesta categoria…" autocomplete="off"></div>
-    <div class="filtro-selecionados" id="mp-filtro-selecionados" aria-label="Selecionados"></div>
-    <div class="chip-select filtro-resultados" id="mp-subcategory-chips"></div>
-    <div class="filtro-linha"><span class="small muted" id="mp-filtro-resumo"></span>
-      <button type="button" class="btn btn-outline btn-small" id="mp-filtro-limpar" style="width:auto;margin-top:0">🧹 Limpar seleção</button></div>
+      <div class="chip-select" id="mp-subcategory-chips"></div>
     </div>
     <p class="small muted left" id="mp-filter-count" style="margin-top:0"></p>
     <div class="grid-2">
@@ -1256,7 +1240,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.5.1";
+const APP_VERSION = "3.5.2";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2120,7 +2104,7 @@ function normalizarSettings(bruto){
      trecho nunca encerra a rodada sozinho. */
   s.tempoResposta=[0,15,30,45,60,90,120].includes(parseInt(bruto&&bruto.tempoResposta))
     ? parseInt(bruto.tempoResposta) : 0;
-  /* v3.4/v3.5.1: espera do loading 1-60s (padrão 20); pular ligado
+  /* v3.4/v3.5.2: espera do loading 1-60s (padrão 20); pular ligado
      por padrão; pulosMax de 1 a 9999, e 9999 = ilimitado (padrão).
      Migração: o antigo 0 (ilimitado) vira 9999. */
   s.esperaAudio=limitarEsperaAudio(bruto&&bruto.esperaAudio);
@@ -2140,7 +2124,7 @@ function normalizarSettings(bruto){
 }
 function limitarDuracao(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(30,Math.max(5,n)):15; }
 function limitarEsperaAudio(v){ const n=parseInt(v); return Number.isFinite(n)?Math.min(60,Math.max(1,n)):20; }
-/* pulosMax (v3.5.1, desenho do Fábio): só o número, de 1 a 9999;
+/* pulosMax (v3.5.2, desenho do Fábio): só o número, de 1 a 9999;
    9999 = pulos ilimitados (padrão). O antigo 0 migra para 9999. */
 function limitarPulosMax(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 9999; return Math.min(9999,n); }
 function pulosIlimitados(v){ return limitarPulosMax(v)>=9999; }
@@ -2898,7 +2882,6 @@ function valoresFiltro(tipo){
   musicasAtivas().forEach(m=>{
     if(tipo==="genero"&&m.genero) vals.add(m.genero);
     if(tipo==="artista"&&m.artista) vals.add(m.artista);
-    if(tipo==="ano"&&m.ano) vals.add(String(m.ano));
     if(tipo==="decada"&&m.ano) vals.add(rotuloDecada(m.ano));
     if(tipo==="idioma"&&m.idioma) vals.add(m.idioma);
     if(tipo==="tag") m.tags.forEach(t=>vals.add(t));
@@ -2911,7 +2894,6 @@ function musicaPassaFiltro(m,tipo,selecionados){
   if(tipo==="pacote") return (m.pacotes||[]).some(id=>selecionados.includes(id));
   if(tipo==="genero") return selecionados.includes(m.genero);
   if(tipo==="artista") return selecionados.includes(m.artista);
-  if(tipo==="ano") return m.ano && selecionados.includes(String(m.ano));
   if(tipo==="decada") return m.ano && selecionados.includes(rotuloDecada(m.ano));
   if(tipo==="idioma") return selecionados.includes(m.idioma);
   if(tipo==="tag") return m.tags.some(t=>selecionados.includes(t));
@@ -2919,12 +2901,12 @@ function musicaPassaFiltro(m,tipo,selecionados){
 }
 function rotuloFiltro(tipo,selecionados){
   if(tipo==="tudo"||!selecionados.length) return "Tudo misturado";
-  const nomes={genero:"Gênero",artista:"Artista",ano:"Ano",decada:"Década",idioma:"Idioma",tag:"Playlist",pacote:"Pacote"};
+  const nomes={genero:"Gênero",artista:"Artista",decada:"Década",idioma:"Idioma",tag:"Playlist",pacote:"Pacote"};
   const rotulos=tipo==="pacote"
     ? selecionados.map(id=>{ const p=pacotePorId(id); return p?p.nome:id; }) : selecionados;
   return (nomes[tipo]||tipo)+": "+rotulos.join(", ");
 }
-/* Controles de pular coerentes (v3.5.1, desenho do Fábio): sem botão
+/* Controles de pular coerentes (v3.5.2, desenho do Fábio): sem botão
    de ilimitado — só o número de 1 a 9999 (9999 = ilimitado, padrão).
    Se "poder pular música" estiver desativado, as opções dependentes
    (quantidade e, no lobby, como pular) ficam com opacidade de
@@ -2960,127 +2942,6 @@ Object.keys(PULAR_CONTROLES).forEach(prefixo=>{
   const chk=document.getElementById(PULAR_CONTROLES[prefixo].ativo);
   if(chk) chk.addEventListener("change",()=>atualizarCoerenciaPular(prefixo));
 });
-/* ================= FILTRO COM BUSCA POR CATEGORIA (v3.5.1) =================
-   Desenho do Fábio: uma categoria por vez (artista, gênero, ano,
-   década, idioma, playlist/tag, pacote); dentro dela, barra de
-   pesquisa — digitando, aparecem as opções que combinam — e seleção
-   múltipla dos que ele quer, sem caçar numa lista gigante. Busca sem
-   acento/caixa; selecionados sempre visíveis com contador de músicas;
-   resultados limitados na tela para não travar com 5.500 músicas. */
-const FILTRO_CATEGORIA_ROTULO={genero:"gênero",artista:"artista",ano:"ano",
-  decada:"década",idioma:"idioma",tag:"playlist/tag",pacote:"pacote"};
-function rotuloValorFiltro(tipo,v){
-  return tipo==="pacote"?((pacotePorId(v)||{}).nome||v):String(v);
-}
-function contagensFiltro(tipo){
-  const mapa=new Map();
-  const soma=v=>mapa.set(v,(mapa.get(v)||0)+1);
-  if(tipo==="pacote"){
-    musicasAtivas().forEach(m=>(m.pacotes||[]).forEach(id=>{
-      const p=pacotePorId(id); if(p&&p.ativo!==false) soma(id); }));
-    return mapa;
-  }
-  musicasAtivas().forEach(m=>{
-    if(tipo==="genero"&&m.genero) soma(m.genero);
-    else if(tipo==="artista"&&m.artista) soma(m.artista);
-    else if(tipo==="ano"&&m.ano) soma(String(m.ano));
-    else if(tipo==="decada"&&m.ano) soma(rotuloDecada(m.ano));
-    else if(tipo==="idioma"&&m.idioma) soma(m.idioma);
-    else if(tipo==="tag") (m.tags||[]).forEach(t=>soma(t));
-  });
-  return mapa;
-}
-const FILTROS_UI={
-  single:{select:"select-category-type",grupo:"group-subcategory",
-    busca:"filtro-busca",sel:"filtro-selecionados",res:"subcategory-chips",
-    resumo:"filtro-resumo",limpar:"filtro-limpar",
-    estado:{tipo:null,selecionados:new Set(),semeado:false},
-    semente:()=>settings.filterType===$( "select-category-type").value
-      ? (settings.filterValues||[]) : [],
-    aoMudar:null},
-  mp:{select:"mp-opt-filter-type",grupo:"mp-group-subcategory",
-    busca:"mp-filtro-busca",sel:"mp-filtro-selecionados",res:"mp-subcategory-chips",
-    resumo:"mp-filtro-resumo",limpar:"mp-filtro-limpar",
-    estado:{tipo:null,selecionados:new Set(),semeado:false},
-    semente:()=>mp.opcoes.filterType===$("mp-opt-filter-type").value
-      ? (mp.opcoes.filterValues||[]) : [],
-    aoMudar:()=>{ atualizarContagemFiltroMp(); mpOpcoesLobbyMudaram(); }}
-};
-function filtroSelecionados(chave){ return [...FILTROS_UI[chave].estado.selecionados]; }
-function renderFiltroUI(chave){
-  const ui=FILTROS_UI[chave], st=ui.estado;
-  const tipo=$(ui.select).value, grupo=$(ui.grupo);
-  if(tipo==="tudo"){ grupo.style.display="none"; st.tipo="tudo";
-    st.selecionados.clear(); return; }
-  grupo.style.display="block";
-  if(st.tipo!==tipo){
-    /* Trocou de categoria: só uma por vez — a seleção anterior sai.
-       Na primeira abertura, semeia com o filtro salvo. */
-    st.selecionados=new Set(st.semeado?[]:ui.semente());
-    st.semeado=true; st.tipo=tipo;
-    const busca=$(ui.busca); if(busca) busca.value="";
-    const rotulo=FILTRO_CATEGORIA_ROTULO[tipo]||tipo;
-    if(busca) busca.placeholder="🔎 Pesquisar "+rotulo+"… (ex.: digite parte do nome)";
-  }
-  const contagens=contagensFiltro(tipo);
-  /* descarta selecionado que não existe mais na biblioteca */
-  [...st.selecionados].forEach(v=>{ if(!contagens.has(v)) st.selecionados.delete(v); });
-  const buscaEl=$(ui.busca), termo=normalizarTexto(buscaEl?buscaEl.value:"");
-  const valores=[...contagens.keys()].sort((a,b)=>
-    rotuloValorFiltro(tipo,a).localeCompare(rotuloValorFiltro(tipo,b),"pt-BR",{numeric:true}));
-  const combinam=valores.filter(v=>!termo||
-    normalizarTexto(rotuloValorFiltro(tipo,v)).includes(termo));
-  /* selecionados sempre visíveis, com ✕ para tirar */
-  const areaSel=$(ui.sel); areaSel.innerHTML="";
-  [...st.selecionados].sort((a,b)=>rotuloValorFiltro(tipo,a)
-      .localeCompare(rotuloValorFiltro(tipo,b),"pt-BR",{numeric:true}))
-    .forEach(v=>{
-      const b=document.createElement("button"); b.type="button";
-      b.className="chip selected"; b.dataset.valor=v;
-      b.textContent="✔️ "+rotuloValorFiltro(tipo,v)+" ("+(contagens.get(v)||0)+") ✕";
-      b.title="Toque para tirar da seleção";
-      b.onclick=()=>{ st.selecionados.delete(v); renderFiltroUI(chave);
-                      if(ui.aoMudar) ui.aoMudar(); };
-      areaSel.appendChild(b);
-    });
-  /* resultados da busca (limitados na tela) */
-  const LIMITE=60, area=$(ui.res); area.innerHTML="";
-  combinam.slice(0,LIMITE).forEach(v=>{
-    const b=document.createElement("button"); b.type="button";
-    b.className="chip"+(st.selecionados.has(v)?" selected":"");
-    b.dataset.valor=v;
-    b.textContent=rotuloValorFiltro(tipo,v)+" ("+contagens.get(v)+")";
-    b.onclick=()=>{ st.selecionados.has(v)?st.selecionados.delete(v)
-                                          :st.selecionados.add(v);
-                    renderFiltroUI(chave); if(ui.aoMudar) ui.aoMudar(); };
-    area.appendChild(b);
-  });
-  if(!combinam.length)
-    area.innerHTML='<span class="small muted">Nada encontrado nessa categoria'+
-      (termo?' para “'+esc(buscaEl.value.trim())+'”':"")+
-      ". Tente outro pedaço do nome. 🙂</span>";
-  const totalMusicas=musicasAtivas()
-    .filter(m=>musicaPassaFiltro(m,tipo,[...st.selecionados])).length;
-  $(ui.resumo).textContent=
-    (st.selecionados.size
-      ? st.selecionados.size+" selecionado(s) · "+totalMusicas+" música(s) no filtro"
-      : "Nenhum selecionado ainda — pesquise e toque para selecionar")+
-    (combinam.length>LIMITE
-      ? " · mostrando "+LIMITE+" de "+combinam.length+" opções (refine a pesquisa)"
-      : combinam.length?" · "+combinam.length+" opção(ões)":"");
-  const limpar=$(ui.limpar);
-  if(limpar){ limpar.disabled=!st.selecionados.size;
-    limpar.style.opacity=st.selecionados.size?"1":".45"; }
-}
-Object.keys(FILTROS_UI).forEach(chave=>{
-  const ui=FILTROS_UI[chave];
-  const busca=document.getElementById(ui.busca);
-  if(busca) busca.addEventListener("input",()=>renderFiltroUI(chave));
-  const limpar=document.getElementById(ui.limpar);
-  if(limpar) limpar.addEventListener("click",()=>{
-    ui.estado.selecionados.clear(); renderFiltroUI(chave);
-    if(ui.aoMudar) ui.aoMudar(); });
-});
 function prepararSetup(){
   document.querySelectorAll("#preset-chips .chip").forEach(c=>
     c.classList.toggle("selected",c.dataset.preset===settings.preset));
@@ -3102,7 +2963,21 @@ function prepararSetup(){
   $("input-espera-audio").value=limitarEsperaAudio(settings.esperaAudio);
   preencherControlesPular("check-",settings.pularAtivo,settings.pulosMax);
 }
-function atualizarSubcategorias(){ renderFiltroUI("single"); }
+function atualizarSubcategorias(){
+  const tipo=$("select-category-type").value;
+  const grupo=$("group-subcategory"), area=$("subcategory-chips");
+  area.innerHTML="";
+  if(tipo==="tudo"){ grupo.style.display="none"; return; }
+  grupo.style.display="block";
+  const selecionados=new Set(settings.filterType===tipo?settings.filterValues:[]);
+  valoresFiltro(tipo).forEach(v=>{
+    const b=document.createElement("button"); b.className="chip"+(selecionados.has(v)?" selected":"");
+    b.textContent=tipo==="pacote"?((pacotePorId(v)||{}).nome||v):v; b.dataset.valor=v;
+    b.onclick=()=>b.classList.toggle("selected");
+    area.appendChild(b);
+  });
+  if(!area.children.length) area.innerHTML='<span class="small muted">Nenhuma opção cadastrada ainda (dá pra preencher no Admin).</span>';
+}
 $("select-category-type").addEventListener("change",atualizarSubcategorias);
 document.querySelectorAll("#preset-chips .chip").forEach(c=>c.addEventListener("click",()=>{
   settings.preset=c.dataset.preset;
@@ -3961,7 +3836,7 @@ function playlistValida(lista, total, modo, formato){
 }
 $("btn-start").addEventListener("click",()=>{
   const tipo=$("select-category-type").value;
-  const selecionados=filtroSelecionados("single");
+  const selecionados=[...document.querySelectorAll("#subcategory-chips .chip.selected")].map(c=>c.dataset.valor);
   if(tipo!=="tudo"&&!selecionados.length){ toast("Escolha pelo menos uma opção do filtro. 🙂","error"); return; }
   const filtradas=musicasAtivas().filter(m=>musicaPassaFiltro(m,tipo,selecionados));
   if(!filtradas.length){ toast("Não há músicas nesse filtro.","error"); return; }
@@ -7878,7 +7753,6 @@ function abrirLobby(){
     $("mp-opt-contagem").value=mp.opcoes.contagemInicio||10;
     $("mp-inicio-grupo").style.display=mp.opcoes.exigirPronto!==false?"block":"none";
     $("mp-contagem-grupo").style.display=mp.opcoes.inicioAutomatico?"block":"none";
-    FILTROS_UI.mp.estado={tipo:null,selecionados:new Set(),semeado:false};
     atualizarFiltroMp();
   }
   atualizarNotaFormatoMp();
@@ -7888,7 +7762,8 @@ function abrirLobby(){
 }
 function musicasFiltradasMp(){
   const tipo=$("mp-opt-filter-type")?$("mp-opt-filter-type").value:(mp.opcoes.filterType||"tudo");
-  const selecionados=filtroSelecionados("mp");
+  const selecionados=[...document.querySelectorAll("#mp-subcategory-chips .chip.selected")]
+    .map(c=>c.dataset.valor);
   const opcoesFiltro=mp.souAnfitriao&&$("mp-opt-hide-broken")
     ? { ocultarProblema:$("mp-opt-hide-broken").checked,
         fontePrincipal:fontePrincipalValida($("mp-opt-fonte-principal").value),
@@ -7907,7 +7782,25 @@ function atualizarContagemFiltroMp(){
         (lista.length===1?" rodada":" rodadas")+" (não dá pra repetir música)."):"")
     : "⚠️ Nenhuma música nesse filtro — escolha outra opção.";
 }
-function atualizarFiltroMp(){ renderFiltroUI("mp"); atualizarContagemFiltroMp(); }
+function atualizarFiltroMp(){
+  const tipo=$("mp-opt-filter-type").value;
+  const grupo=$("mp-group-subcategory"), area=$("mp-subcategory-chips");
+  area.innerHTML="";
+  if(tipo==="tudo"){ grupo.style.display="none"; atualizarContagemFiltroMp(); return; }
+  grupo.style.display="block";
+  const selecionados=new Set(mp.opcoes.filterType===tipo?mp.opcoes.filterValues:[]);
+  valoresFiltro(tipo).forEach(v=>{
+    const b=document.createElement("button");
+    b.className="chip"+(selecionados.has(v)?" selected":"");
+    b.textContent=tipo==="pacote"?((pacotePorId(v)||{}).nome||v):v; b.dataset.valor=v;
+    b.onclick=()=>{ b.classList.toggle("selected"); atualizarContagemFiltroMp();
+                    mpOpcoesLobbyMudaram(); };
+    area.appendChild(b);
+  });
+  if(!area.children.length)
+    area.innerHTML='<span class="small muted">Nenhuma opção cadastrada ainda (dá pra preencher no Admin).</span>';
+  atualizarContagemFiltroMp();
+}
 function atualizarNotaFormatoMp(){
   const formato=formatoValido(mp.opcoes.answerFormat);
   const el=$("mp-format-note");
