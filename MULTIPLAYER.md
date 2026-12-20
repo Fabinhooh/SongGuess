@@ -2,7 +2,7 @@
 
 Este documento descreve o desenho do multiplayer do SongGuess: o que já funciona no cliente e o que ainda falta ligar no servidor.
 
-> **Estado atual, sem rodeio (v3.3):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
+> **Estado atual, sem rodeio (v3.3.1):** o multiplayer **sem TV e com TV é real**. Quem cria a sala é o anfitrião (a música toca no celular dele); quem entra pelo código/link/QR no outro celular é jogador, e os dois se veem em tempo real — lobby, rodadas, reveal, placar, pódio, revanche e reações entre aparelhos. **Sem jogador de teste, sem bot** (regra do Fábio): sozinho, o lobby espera e convida a compartilhar código/link. A modalidade **com TV existe desde a 3.0** (ver seção própria abaixo). Para as salas funcionarem, o SQL `schema-supabase-songguess-salas.sql` precisa ter sido rodado uma vez no Supabase (passo exato em `SUPABASE-ATIVACAO.md`); sem ele, o jogo avisa com carinho e single/biblioteca seguem normais.
 
 ## Papéis
 
@@ -99,3 +99,6 @@ Pedido do Fábio (2026-12-19): tudo que dá para marcar/desmarcar no single play
 - **Opções pessoais (cada aparelho, nunca viajam na sala):** volume (+ mudo), efeitos sonoros, vibração e tema — em “Minhas opções (só neste aparelho)” no lobby de todos os papéis e no botão ⚙️ durante a partida, sem sair do jogo.
 - **Jogadora/TV** veem o resumo completo das opções da partida no lobby; a tela mostra capa/borrão/dica conforme a partida.
 - Só do multiplayer (não fazem sentido no single): “Estou pronto”, contagem de início, papel tela/jogador, reações. O single já tinha todas as demais.
+
+
+**v3.3.1:** montagem do player do YouTube revertida para a que funcionava até a 3.2 (`loadVideoById` direto, player 1×1); a restauração cue/0×0 da 3.3 quebrou o YouTube no aparelho real. Teoria do Fábio: quem bloqueava anúncios era o Brave. Apple/Deezer como principais só se o retorno não funcionar, decisão dele depois do teste. Um clique em “Liberar som da TV” (ou iniciar, no anfitrião) vale a partida inteira: player/contexto vivos com keepalive silencioso, sem pedir gesto a cada poucas rodadas; autoplay desligado nas opções é a única coisa que pede clique por rodada, e a tela explica como ligar.

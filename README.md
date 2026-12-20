@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.3, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.3.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -65,7 +65,7 @@ O teste usa o oEmbed público do YouTube, sem chave de API. Limites honestos: el
 
 As lojas de música oferecem uma **prévia oficial e gratuita de ~30 segundos** de cada faixa, sem anúncio e sem bloqueio de incorporação. Como o trecho do jogo é de 5 a 15 segundos, a prévia cobre com folga. Detalhe: o ponto inicial é o que a loja escolheu — o `inicio_segundos` (da música inteira) não se aplica à prévia, que toca do começo dela.
 
-**Anúncios do YouTube, sem rodeio (3.3):** a ordem combinada continua **YouTube testado primeiro**; prévia e MP3 são só reservas quando ele falha — a prévia **não** virou fonte preferida. Quem decide se um vídeo incorporado mostra anúncio é o próprio YouTube: não existe parâmetro do player que pule anúncio, e a arqueologia do repositório (todos os commits, do código original do Fábio em 2026-09 até a 3.2) confirmou que nunca houve código anti-anúncio — a montagem sempre foi `youtube.com/iframe_api`, `autoplay:0, controls:0`, player fora da tela e vídeo cueado já no ponto inicial. O que tinha regredido era a forma de carregar: na 2.6.1 o `cueVideoById` (original) virou `loadVideoById` direto e o player foi de 0×0 para 1×1 na 2.0. A 3.3 restaura a montagem original (0×0 fora da tela, cue no ponto inicial com play sequenciado quando o cue carrega). Se um anúncio aparecer mesmo assim, ele **não conta como música começada**: o loading continua, o trecho não é gasto e a rodada não avança por causa dele.
+**Anúncios do YouTube, sem rodeio (3.3.1):** a ordem combinada continua **YouTube testado primeiro**; prévia e MP3 são só reservas quando ele falha — a prévia **não** virou fonte preferida (Fábio pode aderir a Apple/Deezer como principais se o retorno não funcionar; decisão depois do teste). A 3.3 tentou restaurar a montagem original cue/0×0 e o YouTube parou de funcionar no aparelho real dele, então a **3.3.1 reverte para a montagem que funcionava até a 3.2**: player 1×1 fora da tela, `loadVideoById` direto do ponto inicial, vigia de tempo avançando e empurrões de play. **Teoria do Fábio, registrada: quem bloqueava os anúncios era o navegador Brave.** Se um anúncio aparecer e o player informar outro `video_id`, ele não conta como música começada: o loading continua e o trecho não é gasto. **Um clique libera o som para a partida inteira**: player e contexto de áudio ficam vivos entre rodadas (keepalive silencioso); só recarregar a página pede de novo. Se “Tocar automaticamente” estiver desligado nas opções da partida, aí sim pede clique a cada rodada — ligue no lobby para tocar sozinho.
 
 - **Interruptor:** Configurações → Jogo → **"🎧 Prévia da Apple/Deezer como reserva"** (ligado por padrão; desligado, o jogo nem tenta).
 - **Sem cadastrar nada:** se a música não tiver `preview_url`, o jogo procura sozinho pelo título e artista nas APIs públicas da Apple (iTunes Search) e do Deezer quando a reserva for necessária, confere se o resultado é mesmo aquela música e guarda o link na biblioteca para as próximas partidas.
