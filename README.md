@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -303,6 +303,10 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
 
+
+## Novidades da 3.6.1
+
+- **Sessão expirada não bloqueia mais a sala:** o token da conta da casa é renovado automaticamente antes das chamadas (entrar/criar sala, sincronização/carimbo, histórico, convites); se o servidor responder que expirou, o jogo renova e repete a chamada uma vez. Token vencido nunca é anexado — era ele que fazia aparecer “Jwt expired” ao entrar na sala. Se a renovação falhar de verdade, a sala ainda entra sem a sessão vencida e as telas que exigem login pedem para entrar de novo em português claro, sem perder dados locais nem o código digitado.
 
 ## Novidades da 3.6
 

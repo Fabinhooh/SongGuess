@@ -1240,7 +1240,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6";
+const APP_VERSION = "3.6.1";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -5838,7 +5838,7 @@ const SUPA_CFG={
 const SUPA_LS_SESSAO="songguess_supabase_session";
 const supa={ session:null, casaId:null, casaNome:"", nomeMembro:"", fotoMembro:"",
   ehAdminCasa:false, adminCasaSemSql:false,
-  status:"deslogado", /* deslogado|sincronizando|sincronizado|erro|sem-tabelas */
+  status:"deslogado", sessaoExpirada:false, renovando:null, /* deslogado|sincronizando|sincronizado|erro|sem-tabelas */
   erro:"", ultimoSync:null, pollTimer:null, sincronizando:false };
 function supaUid(){ return supa.session&&supa.session.user?supa.session.user.id:null; }
 function supaLogado(){ return !!(supa.session&&supa.session.access_token&&supaUid()); }
@@ -5867,45 +5867,98 @@ function definirStatusSync(status,erro){
   if(status==="sincronizado") supa.ultimoSync=new Date();
   atualizarStatusSync();
 }
+function supaExpSessao(){
+  if(!supa.session) return 0;
+  if(supa.session.expires_at) return Number(supa.session.expires_at)||0;
+  try{
+    const parte=String(supa.session.access_token||"").split(".")[1]||"";
+    const json=JSON.parse(atob(parte.replace(/-/g,"+").replace(/_/g,"/")));
+    return Number(json.exp)||0;
+  }catch(e){ return 0; }
+}
+function supaSessaoVencida(){
+  const exp=supaExpSessao();
+  return !!(supa.session&&supa.session.access_token&&exp&&exp*1000<=Date.now()+60000);
+}
+function supaErroTokenExpirado(err){
+  return !!err&&(err.code==="PGRST301"||err.code==="SESSAO_EXPIRADA"||
+    /jwt expired|invalid jwt|token.*expired|expired.*token/i.test(String(err.message||"")));
+}
+function supaErroSessaoExpirada(){
+  const err=new Error("Sua sessão da casa expirou. Entre de novo com e-mail e senha — seus dados neste aparelho continuam aqui.");
+  err.code="SESSAO_EXPIRADA"; err.status=401; return err;
+}
+function supaMarcarSessaoExpirada(){
+  /* Refresh recusado de verdade: limpa só a sessão vencida (nunca
+     dados locais/perfil/biblioteca) para não repetir o erro cru. */
+  supa.session=null; supa.casaId=null; supa.sessaoExpirada=true;
+  try{ localStorage.removeItem(SUPA_LS_SESSAO); }catch(e){}
+  clearInterval(supa.pollTimer);
+  definirStatusSync("deslogado");
+  if(typeof atualizarAcesso==="function") atualizarAcesso();
+}
 function supaHeaders(extra){
   const h={ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" };
-  if(supa.session&&supa.session.access_token) h.Authorization="Bearer "+supa.session.access_token;
+  /* Nunca anexa token vencido: o servidor recusa com "Jwt expired"
+     antes de olhar a chamada (foi o bug ao entrar na sala). */
+  if(supa.session&&supa.session.access_token&&!supaSessaoVencida())
+    h.Authorization="Bearer "+supa.session.access_token;
   return Object.assign(h,extra||{});
 }
-async function supaRest(path,opts){
-  const r=await fetch(SUPA_CFG.url+path,Object.assign({headers:supaHeaders()},opts||{}));
+async function supaRenovarSessao(forcar){
+  if(!supa.session){
+    try{ supa.session=JSON.parse(localStorage.getItem(SUPA_LS_SESSAO)||"null"); }
+    catch(e){ supa.session=null; }
+  }
+  if(!supa.session) return false;
+  if(!forcar&&!supaSessaoVencida()&&supa.session.access_token) return true;
+  if(!supa.session.refresh_token){ supaMarcarSessaoExpirada(); return false; }
+  if(supa.renovando) return supa.renovando;
+  supa.renovando=(async()=>{
+    try{
+      const r=await fetch(SUPA_CFG.url+"/auth/v1/token?grant_type=refresh_token",{
+        method:"POST",
+        headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
+        body:JSON.stringify({ refresh_token:supa.session.refresh_token }) });
+      if(!r.ok){
+        if(r.status===400||r.status===401||r.status===403) supaMarcarSessaoExpirada();
+        return false;
+      }
+      supa.session=await r.json();
+      supa.session.expires_at=supa.session.expires_at||
+        Math.floor(Date.now()/1000)+(supa.session.expires_in||3600);
+      supa.sessaoExpirada=false;
+      localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
+      return true;
+    }catch(e){ return false; /* rede: mantém a sessão guardada p/ tentar depois */ }
+  })();
+  try{ return await supa.renovando; }finally{ supa.renovando=null; }
+}
+async function supaGarantirSessao(){ return supaRenovarSessao(false); }
+async function supaRest(path,opts,tentou){
+  if(supa.session) await supaGarantirSessao();
+  if(!supa.session) throw supaErroSessaoExpirada();
+  const o=Object.assign({},opts||{});
+  const extras=Object.assign({},o.headers||{}); delete extras.Authorization;
+  o.headers=supaHeaders(extras);
+  const r=await fetch(SUPA_CFG.url+path,o);
   const texto=await r.text();
   let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
   if(!r.ok){
     const detalhe=(data&&(data.message||data.msg||data.error_description||data.error))||("HTTP "+r.status);
     const err=new Error(String(detalhe));
     err.status=r.status; err.code=data&&data.code;
+    if(!tentou&&(r.status===401||supaErroTokenExpirado(err))){
+      if(await supaRenovarSessao(true)) return supaRest(path,opts,true);
+      throw supaErroSessaoExpirada();
+    }
+    if(supaErroTokenExpirado(err)) throw supaErroSessaoExpirada();
     throw err;
   }
   return data;
 }
 function supaTabelaAusente(err){
   return !!err&&(err.status===404||err.code==="42P01"||err.code==="PGRST205"||err.code==="PGRST202");
-}
-async function supaGarantirSessao(){
-  if(!supa.session){
-    try{ supa.session=JSON.parse(localStorage.getItem(SUPA_LS_SESSAO)||"null"); }
-    catch(e){ supa.session=null; }
-  }
-  if(!supa.session||!supa.session.refresh_token) return false;
-  if(supa.session.expires_at&&supa.session.expires_at*1000>Date.now()+60000) return true;
-  try{
-    const r=await fetch(SUPA_CFG.url+"/auth/v1/token?grant_type=refresh_token",{
-      method:"POST",
-      headers:{ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" },
-      body:JSON.stringify({ refresh_token:supa.session.refresh_token }) });
-    if(!r.ok) return false;
-    supa.session=await r.json();
-    supa.session.expires_at=supa.session.expires_at||
-      Math.floor(Date.now()/1000)+(supa.session.expires_in||3600);
-    localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
-    return true;
-  }catch(e){ return !!supa.session.access_token; /* offline: mantém a sessão guardada */ }
 }
 async function supaDescobrirCasa(){
   const uid=supaUid(); if(!uid) return null;
@@ -6162,7 +6215,9 @@ function supaGuardarCarimbo(carimbo){
 /* Uma linha só: contagem exata (Content-Range) + maior valor da
    coluna de data. Se o servidor não devolver a contagem, devolve
    null e a sincronização cai para o caminho completo (seguro). */
-async function supaCarimboTabela(tabela,colunaData,filtroExtra){
+async function supaCarimboTabela(tabela,colunaData,filtroExtra,tentou){
+  if(supa.session) await supaGarantirSessao();
+  if(!supa.session) throw supaErroSessaoExpirada();
   const casa=encodeURIComponent(supa.casaId);
   let path="/rest/v1/"+tabela+"?select="+(colunaData||"casa_id")+
     "&casa_id=eq."+casa+(filtroExtra||"")+"&limit=1";
@@ -6175,6 +6230,12 @@ async function supaCarimboTabela(tabela,colunaData,filtroExtra){
     const detalhe=(data&&(data.message||data.msg||data.error))||("HTTP "+r.status);
     const err=new Error(String(detalhe));
     err.status=r.status; err.code=data&&data.code;
+    if(!tentou&&(r.status===401||supaErroTokenExpirado(err))){
+      if(await supaRenovarSessao(true))
+        return supaCarimboTabela(tabela,colunaData,filtroExtra,true);
+      throw supaErroSessaoExpirada();
+    }
+    if(supaErroTokenExpirado(err)) throw supaErroSessaoExpirada();
     throw err;
   }
   const faixa=r.headers&&r.headers.get?r.headers.get("content-range"):null;
@@ -6415,6 +6476,7 @@ async function supaEntrar(email,senha){
     body:JSON.stringify({ email, password:senha }) });
   supa.session=data;
   supa.session.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);
+  supa.sessaoExpirada=false;
   localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
   supa.casaId=null;
   await supaDescobrirCasa();
@@ -6443,18 +6505,38 @@ async function supaSair(){
 const LS_CONVITE_PENDENTE="songguess_convite_pendente";
 const LS_PEDIDO_ACESSO="songguess_pedido_acesso";
 async function supaRpc(nome,args,autenticado){
-  const headers={ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" };
-  if(autenticado!==false&&supa.session&&supa.session.access_token)
-    headers.Authorization="Bearer "+supa.session.access_token;
-  const r=await fetch(SUPA_CFG.url+"/rest/v1/rpc/"+nome,{
-    method:"POST", headers, body:JSON.stringify(args||{}) });
-  const texto=await r.text();
-  let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
-  if(!r.ok){
-    const err=new Error(String((data&&(data.message||data.msg||data.hint))||("HTTP "+r.status)));
-    err.status=r.status; err.code=data&&data.code; throw err;
+  /* autenticado: true = exige login; false = anônimo; undefined =
+     usa a sessão se houver, mas funciona sem ela (salas: convidado
+     entra igual, e sessão vencida nunca bloqueia a sala). */
+  if(autenticado!==false&&supa.session) await supaGarantirSessao();
+  if(autenticado===true&&!supaLogado()) throw supaErroSessaoExpirada();
+  const tentar=async(comSessao)=>{
+    const headers={ apikey:SUPA_CFG.publishableKey, "Content-Type":"application/json" };
+    if(comSessao&&supa.session&&supa.session.access_token&&!supaSessaoVencida())
+      headers.Authorization="Bearer "+supa.session.access_token;
+    const r=await fetch(SUPA_CFG.url+"/rest/v1/rpc/"+nome,{
+      method:"POST", headers, body:JSON.stringify(args||{}) });
+    const texto=await r.text();
+    let data=null; try{ data=texto?JSON.parse(texto):null; }catch(e){}
+    if(!r.ok){
+      const err=new Error(String((data&&(data.message||data.msg||data.hint))||("HTTP "+r.status)));
+      err.status=r.status; err.code=data&&data.code; throw err;
+    }
+    return data;
+  };
+  try{
+    return await tentar(autenticado!==false);
+  }catch(err){
+    if(!(err.status===401||supaErroTokenExpirado(err))) throw err;
+    if(autenticado!==false&&await supaRenovarSessao(true)){
+      try{ return await tentar(true); }catch(e2){
+        if(!supaErroTokenExpirado(e2)) throw e2;
+      }
+    }
+    if(autenticado===true) throw supaErroSessaoExpirada();
+    /* Sala/convite público: repete sem o token vencido. */
+    return tentar(false);
   }
-  return data;
 }
 function rpcAusente(err){
   return !!err&&(err.status===404||err.code==="PGRST202"||
@@ -6499,7 +6581,7 @@ async function aposLoginCasa(){
     if(pend&&pend.code){
       try{
         await supaRpc("redeem_house_invite",{ p_code:String(pend.code).trim().toUpperCase(),
-          p_display_name:pend.name||null });
+          p_display_name:pend.name||null },true);
         salvarConvitePendente(null); salvarPedido(null);
         await supaDescobrirCasa();
         await supaSincronizar("convite");
@@ -6585,7 +6667,7 @@ function ligarAcesso(){
     if(!code){ toast("Informe o código de convite. 🙂","error"); return; }
     try{
       await supaRpc("redeem_house_invite",{ p_code:code,
-        p_display_name:supa.nomeMembro||null });
+        p_display_name:supa.nomeMembro||null },true);
       salvarConvitePendente(null); salvarPedido(null);
       await supaDescobrirCasa();
       await supaSincronizar("convite");
@@ -6661,7 +6743,7 @@ function abrirCriarConta(aba){
         supa.session.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);
         localStorage.setItem(SUPA_LS_SESSAO,JSON.stringify(supa.session));
         try{
-          await supaRpc("redeem_house_invite",{ p_code:code, p_display_name:nome });
+          await supaRpc("redeem_house_invite",{ p_code:code, p_display_name:nome },true);
           salvarConvitePendente(null); salvarPedido(null);
           supa.casaId=null; await supaDescobrirCasa();
           supaIniciarPolling(); await supaSincronizar("convite");
@@ -6752,7 +6834,7 @@ async function gerarConviteUI(){
   if(!ok) return;
   const nome=($("convite-nome")||{}).value?.trim()||null;
   try{
-    const result=await supaRpc("create_house_invite",{ p_display_name:nome });
+    const result=await supaRpc("create_house_invite",{ p_display_name:nome },true);
     const code=String(Array.isArray(result)
       ? (result[0]&&(result[0].create_house_invite||result[0].code))||""
       : result||"").trim().toUpperCase();
@@ -6807,7 +6889,7 @@ async function pedidosAcessoUI(){
     const p=pedidos[i], msg=$("pedidos-msg");
     try{
       const code=await supaRpc("decide_house_access_request",
-        { p_request_id:p.id, p_approve:aprovar });
+        { p_request_id:p.id, p_approve:aprovar },true);
       msg.textContent=aprovar
         ? "Aprovado! Convite "+code+" gerado — a pessoa pega o código consultando o pedido dela em “Já pedi acesso”."
         : "Pedido recusado.";
@@ -7300,6 +7382,8 @@ function traduzirErroSala(err){
   if(/fora_da_sala/.test(m))
     return "Você não está mais nessa sala (talvez ela tenha sido encerrada). Entre de novo pelo código. 👋";
   if(/codigo_em_uso/.test(m)) return "Esse código acabou de ser usado; tentando outro…";
+  if(supaErroTokenExpirado(err)||/sessão da casa expirou/i.test(m))
+    return "Sua sessão da casa expirou. Entre de novo com e-mail e senha e tente a sala outra vez — o código continua aqui. 🏠";
   if(/Failed to fetch|NetworkError|network/i.test(m))
     return "Sem conexão com o servidor agora. Confira a internet e tente de novo. 📴";
   return "Algo deu errado na sala ("+(m||"erro desconhecido")+"). Tente de novo em instantes.";
@@ -7398,6 +7482,8 @@ const TransporteReal={
                             :"Você entrou na sala "+codigo+"! 👥","success");
     }catch(e){
       toast(traduzirErroSala(e),"error");
+      const campo=$("mp-join-code"); if(campo) campo.value=codigo;
+      if(supaErroTokenExpirado(e)) abrirContaCasa();
       if(/sala_nao_encontrada|sala_expirada|sala_encerrada/.test(String(e.message||"")))
         limparSalaLocal();
     }finally{ mp.ocupado=false; }
