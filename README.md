@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6.3, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6.4, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -304,9 +304,13 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
 
 
+## Novidades da 3.6.4
+
+- **Ouvir de novo de 1 a 9999 com liga/desliga**, igual aos pulos: desligado = sem ouvir de novo; ligado = 1–9999, e **9999 = ilimitado ∞**. **Por padrão, os dois nascem 9999 (ilimitado), ligados** — perfil novo, single e lobby; quem já configurou mantém a escolha salva. Valor 0 salvo (da 3.6.3) migra para desligado, guardando 9999 para quando religar.
+
 ## Novidades da 3.6.3
 
-- **Ouvir de novo com número digitável de 0 a 9999** (9999 = ilimitado ∞, 0 = sem repetir), igual aos pulos, no perfil, no single e no lobby — com **liga/desliga** nos dois (pular e ouvir de novo): desligado, o número fica com opacidade de inativo e não dá para digitar. Os limites são separados e a interface diz isso ao lado de cada campo. Ilimitado antigo (99) migra para 9999. Contador sem redundância: "resta 1" / "restam 3" / ∞.
+- **Ouvir de novo com número digitável** (9999 = ilimitado ∞), igual aos pulos, no perfil, no single e no lobby — com **liga/desliga** nos dois (pular e ouvir de novo): desligado, o número fica com opacidade de inativo e não dá para digitar. Os limites são separados e a interface diz isso ao lado de cada campo. Ilimitado antigo (99) migra para 9999. Contador sem redundância: "resta 1" / "restam 3" / ∞.
 - **Alternativas no centro**: as 4 visíveis sem rolar no celular; textos informativos (áudio, fonte, contadores, votações) abaixo das alternativas.
 - **🏆 Estatísticas da partida** no canto superior direito da rodada (acertos/erros/pontuação; no multiplayer, todos os jogadores), com configuração para mostrar ou não o botão e opção de aparecer na TV. Só rodadas concluídas — não vaza a resposta atual.
 - **🏳️ Desistir da rodada** (antes "Encerrar rodada agora"): no single, liga/desliga nas configurações e na montagem. No multiplayer, o anfitrião escolhe votação ou direto — e desistir é **individual**: só quem desistiu fica "não respondeu" e não responde mais na rodada; os outros continuam até todos responderem ou desistirem. A TV mostra quem desistiu. Pular continua diferente: troca a música sem contabilizar.

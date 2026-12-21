@@ -494,9 +494,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   </div>
   <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): botão para repetir o trecho na rodada, até o limite abaixo.</span></div>
     <label class="switch"><input type="checkbox" id="check-replays-ativo" checked><span class="track"></span></label></div>
-  <div class="input-group" id="grupo-replays-single"><label for="select-replays">🔁 Quantas vezes pode ouvir de novo por rodada (0 a 9999)</label>
-      <input type="number" id="select-replays" value="3" min="0" max="9999">
-      <p class="small muted" style="margin:6px 0 0">Este é o limite de <b>ouvir de novo</b> — separado do limite de pulos, lá embaixo. Quer ouvir de novo sem limite? Coloque <b>9999</b>. Zero = não pode repetir. Padrão: 3.</p></div>
+  <div class="input-group" id="grupo-replays-single"><label for="select-replays">🔁 Quantas vezes pode ouvir de novo por rodada (1 a 9999)</label>
+      <input type="number" id="select-replays" value="9999" min="1" max="9999">
+      <p class="small muted" style="margin:6px 0 0">Este é o limite de <b>ouvir de novo</b> — separado do limite de pulos, lá embaixo. Quer ouvir de novo sem limite? Coloque <b>9999</b>. Para não poder repetir, desligue o interruptor acima. Padrão: <b>9999</b> (ilimitado).</p></div>
   <div class="input-group"><label for="select-fonte-principal">🎧 Fonte principal da música</label>
     <select id="select-fonte-principal">
         <option value="youtube">▶️ YouTube (padrão)</option>
@@ -602,9 +602,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
     <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): no single e nas salas que você criar, dá para repetir o trecho até o limite abaixo.</span></div>
       <label class="switch"><input type="checkbox" id="set-replays-ativo" checked><span class="track"></span></label></div>
-    <div class="input-group" id="grupo-replays-set"><label for="set-replays">🔁 Ouvir de novo por rodada (0 a 9999)</label>
-      <input type="number" id="set-replays" value="3" min="0" max="9999">
-      <p class="small muted" style="margin:6px 0 0">Sua preferência para single e para salas que você criar. Sem limite = <b>9999</b>; zero = não pode repetir. Padrão: 3. Separado do limite de pulos.</p></div>
+    <div class="input-group" id="grupo-replays-set"><label for="set-replays">🔁 Ouvir de novo por rodada (1 a 9999)</label>
+      <input type="number" id="set-replays" value="9999" min="1" max="9999">
+      <p class="small muted" style="margin:6px 0 0">Sua preferência para single e para salas que você criar. Sem limite = <b>9999</b>; para não poder repetir, desligue o interruptor acima. Padrão: <b>9999</b> (ilimitado). Separado do limite de pulos.</p></div>
     <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, quem escolhe como desistir é o anfitrião no lobby.</span></div>
       <label class="switch"><input type="checkbox" id="set-desistir-ativo" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Botão de estatísticas da partida</b><span>Ligado (padrão): botão 🏆 na partida mostra acertos, erros e pontuação — no multiplayer, de todos os jogadores.</span></div>
@@ -1109,9 +1109,9 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         </select></div>
       <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): jogadores repetem o trecho pelo próprio celular, até o limite abaixo.</span></div>
         <label class="switch"><input type="checkbox" id="mp-opt-replays-ativo" checked><span class="track"></span></label></div>
-      <div class="input-group" id="grupo-replays-mp"><label for="mp-opt-replays">🔁 Ouvir de novo por rodada (0 a 9999)</label>
-        <input type="number" id="mp-opt-replays" value="3" min="0" max="9999">
-        <p class="small muted" style="margin:6px 0 0">Limite de <b>ouvir de novo</b>, separado do limite de pulos. Sem limite = <b>9999</b>; zero = não pode repetir.</p></div>
+      <div class="input-group" id="grupo-replays-mp"><label for="mp-opt-replays">🔁 Ouvir de novo por rodada (1 a 9999)</label>
+        <input type="number" id="mp-opt-replays" value="9999" min="1" max="9999">
+        <p class="small muted" style="margin:6px 0 0">Limite de <b>ouvir de novo</b>, separado do limite de pulos. Sem limite = <b>9999</b>; para não poder repetir, desligue o interruptor acima.</p></div>
     </div>
     <p class="small muted left">Entre uma rodada e outra, todos avançam juntos (automático de 1 a 10s, padrão 5s, ou manual pelo anfitrião) — ninguém avança sozinho. ⏱️</p>
     <div class="input-group"><label>Dificuldade (preset)</label>
@@ -1275,7 +1275,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.3";
+const APP_VERSION = "3.6.4";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2075,17 +2075,17 @@ function salvarLS(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify
 
 const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted:false,
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
-  preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:3, autoplay:true,
+  preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:9999, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
   revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", desistirModo:"votacao", mostrarEstatisticas:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
-          duration:20, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:9999, answerFormat:"completo" },
+          duration:20, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:9999, replaysAtivo:true, answerFormat:"completo" },
   normal:{ rotulo:"Normal", desc:"Trecho de 15s, capa borrada que revela ao responder, resposta só com o nome da música, dica de gênero e até 3 replays. 🎵",
-          duration:15, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3, answerFormat:"musica" },
+          duration:15, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3, replaysAtivo:true, answerFormat:"musica" },
   hardcore:{ rotulo:"Hardcore", desc:"Trecho de 5s, sem capa, resposta só com o nome da música, sem dica de gênero e só uma ouvida. 🔥",
-          duration:5, coverMode:"none", blurLevel:"hard", genreHint:false, replays:0, answerFormat:"musica" },
+          duration:5, coverMode:"none", blurLevel:"hard", genreHint:false, replays:9999, replaysAtivo:false, answerFormat:"musica" },
   personalizado:{ rotulo:"Personalizado", desc:"Você ajusta cada detalhe do seu jeito. 🎛️" }
 };
 const COVER_MODES=["visible","blur-reveal","blur-always","none"];
@@ -2144,11 +2144,15 @@ function normalizarSettings(bruto){
      Migração: o antigo 0 (ilimitado) vira 9999. */
   s.esperaAudio=limitarEsperaAudio(bruto&&bruto.esperaAudio);
   s.pularAtivo=!(bruto&&bruto.pularAtivo===false);
-  s.replaysAtivo=!(bruto&&bruto.replaysAtivo===false);
+  /* v3.6.4 (Fábio): com liga/desliga, o número é de 1 a 9999, igual
+     aos pulos. Valor 0 salvo (da 3.6.3 ou preset antigo) vira
+     desligado, mantendo um número válido para quando religar. */
+  s.replaysAtivo=!(bruto&&bruto.replaysAtivo===false)
+    && !(bruto&&"replays" in bruto&&parseInt(bruto.replays)<=0);
   s.pulosMax=limitarPulosMax(bruto&&bruto.pulosMax);
   s.pularModo=(bruto&&bruto.pularModo)==="direto"?"direto":"votacao";
   s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
-  s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:3);
+  s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:9999);
   s.mostrarEstatisticas=!(bruto&&bruto.mostrarEstatisticas===false);
   s.desistirAtivo=!(bruto&&bruto.desistirAtivo===false);
   s.desistirModo=(bruto&&bruto.desistirModo)==="direto"?"direto":"votacao";
@@ -2168,20 +2172,21 @@ function limitarEsperaAudio(v){ const n=parseInt(v); return Number.isFinite(n)?M
    9999 = pulos ilimitados (padrão). O antigo 0 migra para 9999. */
 function limitarPulosMax(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 9999; return Math.min(9999,n); }
 function pulosIlimitados(v){ return limitarPulosMax(v)>=9999; }
-/* Ouvir de novo por rodada (v3.6.3, desenho do Fábio): mesmo padrão
-   numérico dos pulos — número digitável de 0 a 9999, 9999 = ilimitado,
-   0 = não pode repetir. Compatibilidade: o antigo 99 (ilimitado, pode
+/* Ouvir de novo por rodada (v3.6.3/v3.6.4, desenho do Fábio): mesmo
+   padrão dos pulos — liga/desliga + número digitável de 1 a 9999,
+   9999 = ilimitado; desligado = não pode repetir (o 0 salvo migra
+   para desligado). Compatibilidade: o antigo 99 (ilimitado, pode
    vir como texto "99") migra para 9999. Causa do "bug do 3" que
    continuava: o 9999 que o Fábio via/colocava era o limite de PULOS;
    ouvir de novo era outro limite, nascendo 3 do perfil Normal — os
    dois campos ficavam longe e confundiam. Agora os dois são números
    no mesmo formato, com aviso de que são separados. */
-function limitarReplays(v){ const n=parseInt(v); if(!Number.isFinite(n)) return 3;
-  if(n===99) return 9999; return Math.min(9999,Math.max(0,n)); }
+function limitarReplays(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 9999;
+  if(n===99) return 9999; return Math.min(9999,Math.max(1,n)); }
 function replaysIlimitados(v){ return limitarReplays(v)>=9999; }
 function aplicarEstadoReplays(ativoId,numId,grupoId,ativo){ const chk=$(ativoId),num=$(numId),grupo=$(grupoId); if(chk) chk.checked=ativo!==false; if(num) num.disabled=ativo===false; if(grupo){ grupo.style.opacity=ativo===false?"0.45":""; grupo.style.pointerEvents=ativo===false?"none":""; } }
 function rotuloReplaysMax(v){ const n=limitarReplays(v);
-  return n>=9999?"sem limite (9999)":n<=0?"não pode repetir":"até "+n+(n===1?" vez":" vezes")+" por rodada"; }
+  return n>=9999?"sem limite (9999)":"até "+n+(n===1?" vez":" vezes")+" por rodada"; }
 function rotuloPulosMax(v){ const n=limitarPulosMax(v); return n>=9999?"ilimitados (9999)":String(n); }
 function classeCapa(revelado){
   const modo=COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal";
@@ -3041,7 +3046,7 @@ document.querySelectorAll("#preset-chips .chip").forEach(c=>c.addEventListener("
   const p=PRESETS[settings.preset];
   if(settings.preset!=="personalizado"){
     settings.duration=p.duration; settings.coverMode=p.coverMode; settings.blurLevel=p.blurLevel;
-    settings.genreHint=p.genreHint; settings.replays=p.replays;
+    settings.genreHint=p.genreHint; settings.replays=p.replays; settings.replaysAtivo=p.replaysAtivo!==false;
     if(p.answerFormat) settings.answerFormat=p.answerFormat;
   }
   salvarSettings(); prepararSetup();
@@ -7197,7 +7202,7 @@ const MSG_SALA_NAO_ATIVADA="As salas multiplayer ainda não foram ativadas no se
 const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   totalRodadas:0, playlist:[], euId:null, meuToken:"", anfitriaoToken:"",
   opcoes:{rounds:10,duration:15,mode:"alternativas",answerFormat:"musica",
-          revealTime:5,replays:3,filterType:"tudo",filterValues:[],
+          revealTime:5,replays:9999,filterType:"tudo",filterValues:[],
           filtroRotulo:"Tudo misturado",coverMode:"blur-reveal",
           blurLevel:"normal",genreHint:true,scoring:true,autoplay:true,
           ocultarProblema:true,fontePrincipal:"youtube",
@@ -7233,6 +7238,7 @@ function opcoesPartidaDoPerfil(){
     answerFormat:formatoValido(settings.answerFormat),
     revealTime:Math.min(10,Math.max(0,parseInt(settings.autoAdvance??5)||0)),
     replays:limitarReplays(settings.replays),
+    replaysAtivo:settings.replaysAtivo!==false,
     filterType:settings.filterType||"tudo",
     filterValues:Array.isArray(settings.filterValues)?[...settings.filterValues]:[],
     coverMode:COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal",
@@ -7278,7 +7284,9 @@ function normalizarOpcoesMp(bruto){
     ? parseInt(o.tempoResposta) : 0;
   o.esperaAudio=limitarEsperaAudio(o.esperaAudio);
   o.pularAtivo=o.pularAtivo!==false;
-  o.replaysAtivo=o.replaysAtivo!==false;
+  /* v3.6.4: sala antiga com replays 0 = ouvir de novo desligado. */
+  o.replaysAtivo=!(bruto&&bruto.replaysAtivo===false)
+    && !(bruto&&"replays" in bruto&&parseInt(bruto.replays)<=0);
   o.pulosMax=limitarPulosMax(o.pulosMax);
   o.pularModo=o.pularModo==="direto"?"direto":"votacao";
   o.replayModo=o.replayModo==="direto"?"direto":"votacao";
@@ -7714,7 +7722,7 @@ p_jogador_token: mp.meuToken,
     /* Ouvir de novo pelo celular de cada jogador: voto (ou direto,
        conforme o anfitrião escolheu); o trecho repete no aparelho
        que toca o som (TV ou anfitrião). TV não vota. */
-    if(mp.souTv||mp.estado!=="tocando"||limitarReplays(mp.opcoes.replays)<=0||
+    if(mp.souTv||mp.estado!=="tocando"||mp.opcoes.replaysAtivo===false||
        mp.replaysUsados>=limitarReplays(mp.opcoes.replays)) return;
     const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0)+"|"+mp.replaysUsados;
     if(mp.voteiReplayChave===chave) return;
@@ -8156,6 +8164,7 @@ function aplicarPresetMp(nome){
     $("mp-opt-blur-level").value=preset.blurLevel;
     $("mp-opt-genre-hint").checked=preset.genreHint;
     $("mp-opt-replays").value=String(preset.replays);
+    aplicarEstadoReplays("mp-opt-replays-ativo","mp-opt-replays","grupo-replays-mp",preset.replaysAtivo!==false);
     if(preset.answerFormat) $("mp-opt-answer-format").value=preset.answerFormat;
     atualizarControlesCapaMp();
   }
@@ -8417,7 +8426,7 @@ function resumoOpcoesMpHTML(){
     "⏱️ Avanço depois de responder: <b>"+
     (o.revealTime>0?("automático em "+o.revealTime+"s"):"manual pelo anfitrião")+
     "</b> · 🔁 ouvir de novo: <b>"+
-    rotuloReplaysMax(o.replays)+"</b><br>"+
+    (o.replaysAtivo===false?"desligado":rotuloReplaysMax(o.replays))+"</b><br>"+
     "⚠️ Músicas com problema <b>"+(o.ocultarProblema!==false?"ocultas":"podem entrar")+
     "</b> · 🎧 fonte principal: <b>"+
     FONTE_PRINCIPAL_ROTULO[fontePrincipalValida(o.fontePrincipal)]+
@@ -8432,7 +8441,7 @@ function resumoOpcoesMpHTML(){
     " · 🏳️ desistir da rodada: <b>"+
     (o.desistirModo==="direto"?"sem votação, direto ao clicar (só quem clicou desiste)":"por votação, mais de 50% (só quem votou desiste)")+"</b>"+
     " · 🔁 ouvir de novo: <b>"+
-    (o.replays<=0?"desligado"
+    (o.replaysAtivo===false?"desligado"
       :(o.replayModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+
        ", "+rotuloReplaysMax(o.replays))+
     "</b><br>"+
