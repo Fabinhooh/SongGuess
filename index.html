@@ -605,8 +605,10 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <div class="input-group" id="grupo-replays-set"><label for="set-replays">🔁 Ouvir de novo por rodada (1 a 9999)</label>
       <input type="number" id="set-replays" value="9999" min="1" max="9999">
       <p class="small muted" style="margin:6px 0 0">Sua preferência para single e para salas que você criar. Sem limite = <b>9999</b>; para não poder repetir, desligue o interruptor acima. Padrão: <b>9999</b> (ilimitado). Separado do limite de pulos.</p></div>
-    <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, quem escolhe como desistir é o anfitrião no lobby.</span></div>
+    <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, desistir é individual e sem votação; encerrar a rodada para todos é por votação — o anfitrião liga/desliga cada um no lobby.</span></div>
       <label class="switch"><input type="checkbox" id="set-desistir-ativo" checked><span class="track"></span></label></div>
+    <div class="switch-row"><div class="txt"><b>🛑 Encerrar a rodada por votação (multiplayer)</b><span>Ligado (padrão): nas salas que você criar, qualquer jogador pode abrir votação para encerrar a rodada para todos e ir à próxima música (mais de 50% aprova). Diferente de desistir, que é só para o próprio jogador, sem votação.</span></div>
+      <label class="switch"><input type="checkbox" id="set-encerrar-ativo" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Botão de estatísticas da partida</b><span>Ligado (padrão): botão 🏆 na partida mostra acertos, erros e pontuação — no multiplayer, de todos os jogadores.</span></div>
       <label class="switch"><input type="checkbox" id="set-mostrar-estatisticas" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
@@ -1182,12 +1184,12 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
           <option value="direto">👆 Direto: qualquer jogador clica e pula</option>
         </select></div>
-      <div class="input-group"><label for="mp-opt-desistir-modo">🏳️ Como desistir da rodada</label>
-        <select id="mp-opt-desistir-modo">
-          <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
-          <option value="direto">👆 Sem votação: qualquer jogador clica e desiste</option>
-        </select>
-        <p class="small muted" style="margin:6px 0 0">Desistir é <b>individual</b>: só quem desistiu fica “não respondeu” e não responde mais nesta rodada — os outros continuam jogando até todos responderem ou desistirem. Diferente de pular, que troca a música sem contabilizar.</p></div>
+      <div>
+        <div class="switch-row"><div class="txt"><b>🏳️ Poder desistir da rodada</b><span>Ligado (padrão): cada jogador pode desistir <b>só para si</b>, sem votação — só ele fica “não respondeu” nesta rodada; os outros continuam jogando.</span></div>
+          <label class="switch"><input type="checkbox" id="mp-opt-desistir-ativo" checked><span class="track"></span></label></div>
+        <div class="switch-row"><div class="txt"><b>🛑 Poder encerrar a rodada (votação)</b><span>Ligado (padrão): qualquer jogador abre <b>votação</b> para encerrar esta rodada para todos e ir à próxima música; aprova com mais de 50%.</span></div>
+          <label class="switch"><input type="checkbox" id="mp-opt-encerrar-ativo" checked><span class="track"></span></label></div>
+        <p class="small muted" style="margin:6px 0 0"><b>Desistir ≠ encerrar:</b> desistir é só você; encerrar é votação para todos. Pular é outra coisa: troca a música sem contabilizar.</p></div>
       <div class="input-group"><label for="mp-opt-replay-modo">🔁 Como ouvir de novo</label>
         <select id="mp-opt-replay-modo">
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
@@ -2077,7 +2079,7 @@ const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:9999, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
-  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", desistirModo:"votacao", mostrarEstatisticas:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
+  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", encerrarAtivo:true, mostrarEstatisticas:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
@@ -2155,7 +2157,7 @@ function normalizarSettings(bruto){
   s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:9999);
   s.mostrarEstatisticas=!(bruto&&bruto.mostrarEstatisticas===false);
   s.desistirAtivo=!(bruto&&bruto.desistirAtivo===false);
-  s.desistirModo=(bruto&&bruto.desistirModo)==="direto"?"direto":"votacao";
+  s.encerrarAtivo=!(bruto&&bruto.encerrarAtivo===false);
   /* v3.4 (Fábio): todos prontos -> contagem automática POR PADRÃO;
      quem já escolheu "anfitrião confirma" mantém a escolha. */
   s.inicioAutomatico=!(bruto&&bruto.inicioAutomatico===false);
@@ -3092,6 +3094,7 @@ function prepararSettings(){
   aplicarEstadoReplays("set-replays-ativo","set-replays","grupo-replays-set",settings.replaysAtivo);
   $("set-mostrar-estatisticas").checked=settings.mostrarEstatisticas!==false;
   $("set-desistir-ativo").checked=settings.desistirAtivo!==false;
+  $("set-encerrar-ativo").checked=settings.encerrarAtivo!==false;
   $("set-hide-broken").checked=settings.ocultarProblema!==false;
   $("set-fonte-principal").value=fontePrincipalValida(settings.fontePrincipal);
   $("set-fonte-principal-desc").textContent=FONTE_PRINCIPAL_DESC[fontePrincipalValida(settings.fontePrincipal)];
@@ -3159,6 +3162,7 @@ $("set-replays").addEventListener("change",()=>{
 });
 ligarSetting("set-mostrar-estatisticas","mostrarEstatisticas");
 ligarSetting("set-desistir-ativo","desistirAtivo");
+ligarSetting("set-encerrar-ativo","encerrarAtivo");
 $("set-fonte-principal").addEventListener("change",e=>{
   settings.fontePrincipal=fontePrincipalValida(e.target.value); salvarSettings();
   $("set-fonte-principal-desc").textContent=FONTE_PRINCIPAL_DESC[settings.fontePrincipal];
@@ -7208,7 +7212,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
           ocultarProblema:true,fontePrincipal:"youtube",
           usarPreviaReserva:true,usarMp3Reserva:true,
           revelarCorreta:true,tempoResposta:0,
-          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"votacao",desistirModo:"votacao",estatisticasTv:true,replaysAtivo:true,
+          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"votacao",desistirAtivo:true,encerrarAtivo:true,estatisticasTv:true,replaysAtivo:true,
           preset:"personalizado",
           exigirPronto:true,inicioAutomatico:true,contagemInicio:10},
   souAnfitriao:false, timers:[], ultimaReacao:0, musicaAtual:null,
@@ -7222,7 +7226,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   destinoAudioSincronizado:false, ultimoBloqueioAudioHost:null,
   tvAudioLiberadoLocal:false, tvTocandoChave:"", tvEventoVisto:"",
   tvCaiuAvisado:false, tvModalAberto:false, tvReconhecida:false,
-  prazoRespostaAte:0, replayAte:0, pulosUsados:0, voteiPularChave:"", voteiDesistirChave:"" };
+  prazoRespostaAte:0, replayAte:0, pulosUsados:0, voteiPularChave:"", voteiDesistirChave:"", voteiEncerrarChave:"" };
 function mpTimer(fn,ms){ const t=setTimeout(fn,ms); mp.timers.push(t); return t; }
 /* Paridade Single × Multiplayer (v3.1, pedido do Fábio): tudo que o
    single tem de personalização existe no multiplayer. Quem manda:
@@ -7257,7 +7261,7 @@ function opcoesPartidaDoPerfil(){
     pulosMax:limitarPulosMax(settings.pulosMax),
     pularModo:settings.pularModo==="direto"?"direto":"votacao",
     replayModo:settings.replayModo==="direto"?"direto":"votacao",
-    desistirModo:settings.desistirModo==="direto"?"direto":"votacao",
+    desistirAtivo:settings.desistirAtivo!==false, encerrarAtivo:settings.encerrarAtivo!==false,
     estatisticasTv:true,
     preset:PRESETS[settings.preset]?settings.preset:"personalizado" };
 }
@@ -7291,7 +7295,7 @@ function normalizarOpcoesMp(bruto){
   o.pularModo=o.pularModo==="direto"?"direto":"votacao";
   o.replayModo=o.replayModo==="direto"?"direto":"votacao";
   o.estatisticasTv=o.estatisticasTv!==false;
-  o.desistirModo=o.desistirModo==="direto"?"direto":"votacao";
+  o.desistirAtivo=o.desistirAtivo!==false; o.encerrarAtivo=o.encerrarAtivo!==false;
   if(!PRESETS[o.preset]) o.preset="personalizado";
   o.exigirPronto=o.exigirPronto!==false;
   o.inicioAutomatico=o.inicioAutomatico!==false; /* v3.4: padrão ligado */
@@ -7698,10 +7702,10 @@ const TransporteReal={
     else mpLerSala(false);
   },
   async votarDesistir(){
-    /* Desistir da rodada (v3.6.3): diferente de pular — encerra a
-       rodada atual (quem não respondeu fica "não respondeu").
-       Votação ou direto, conforme o anfitrião escolheu no lobby. */
-    if(mp.souTv||mp.estado!=="tocando") return;
+    /* Desistir da rodada (v3.6.4, Fábio): individual e SEM votação —
+       só o próprio jogador desiste; a rodada dos outros continua.
+       Encerrar para todos é outra opção, por votação (votarEncerrar). */
+    if(mp.souTv||mp.estado!=="tocando"||mp.opcoes.desistirAtivo===false) return;
     const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
     if(mp.voteiDesistirChave===chave) return;
     mp.voteiDesistirChave=chave;
@@ -7715,7 +7719,27 @@ const TransporteReal={
 p_jogador_token: mp.meuToken,
       p_reacao:{ id:"voto-desistir", rodada:mp.rodada,
         tentativa:(mp.rodadaDados||{}).tentativa||0, em:Date.now() } }); }catch(e){}
-    if(mp.souAnfitriao){ mpHostChecarVotosDesistir(); mpHostEscreverEstado(); }
+    if(mp.souAnfitriao){ mpHostChecarDesistencias(); mpHostEscreverEstado(); }
+    else mpLerSala(false);
+  },
+  async votarEncerrar(){
+    /* Encerrar a rodada (v3.6.4, Fábio): votação para encerrar esta
+       rodada para TODOS e ir à próxima música; aprova com >50%. */
+    if(mp.souTv||mp.estado!=="tocando"||mp.opcoes.encerrarAtivo===false) return;
+    const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+    if(mp.voteiEncerrarChave===chave) return;
+    mp.voteiEncerrarChave=chave;
+    if(mp.rodadaDados){
+      mp.rodadaDados.votosEncerrar=mp.rodadaDados.votosEncerrar||[];
+      if(!mp.rodadaDados.votosEncerrar.includes(mp.euId))
+        mp.rodadaDados.votosEncerrar.push(mp.euId);
+    }
+    renderizarPartidaMp();
+    try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
+      p_jogador_token: mp.meuToken,
+      p_reacao:{ id:"voto-encerrar", rodada:mp.rodada,
+        tentativa:(mp.rodadaDados||{}).tentativa||0, em:Date.now() } }); }catch(e){}
+    if(mp.souAnfitriao){ mpHostChecarVotosEncerrar(); mpHostEscreverEstado(); }
     else mpLerSala(false);
   },
   async votarReplay(){
@@ -7878,7 +7902,8 @@ function mpAplicarLeitura(dados){
       mpHostChecarContagemAutomatica();
     if(["preparando","tocando"].includes(mp.estado)) mpHostChecarVotosPular();
     if(mp.estado==="tocando") mpHostChecarVotosReplay();
-    if(mp.estado==="tocando") mpHostChecarVotosDesistir();
+    if(mp.estado==="tocando") mpHostChecarDesistencias();
+    if(mp.estado==="tocando") mpHostChecarVotosEncerrar();
     if(mp.estado==="tocando") mpHostChecarRespostas();
     if(telaAtual==="screen-mp-game"&&mp.estado!=="contagem")
       renderizarPartidaMp();
@@ -8043,7 +8068,8 @@ function abrirLobby(){
     preencherControlesPular("mp-opt-",mp.opcoes.pularAtivo,mp.opcoes.pulosMax);
     $("mp-opt-pular-modo").value=mp.opcoes.pularModo==="direto"?"direto":"votacao";
     $("mp-opt-replay-modo").value=mp.opcoes.replayModo==="direto"?"direto":"votacao";
-    $("mp-opt-desistir-modo").value=mp.opcoes.desistirModo==="direto"?"direto":"votacao";
+    $("mp-opt-desistir-ativo").checked=mp.opcoes.desistirAtivo!==false;
+    $("mp-opt-encerrar-ativo").checked=mp.opcoes.encerrarAtivo!==false;
     atualizarPresetMpUI();
     $("mp-opt-exigir-pronto").checked=mp.opcoes.exigirPronto!==false;
     $("mp-opt-inicio").value=mp.opcoes.inicioAutomatico?"automatico":"manual";
@@ -8132,9 +8158,10 @@ function lerOpcoesLobby(){
   mp.opcoes.pularAtivo=pulos.pularAtivo; mp.opcoes.pulosMax=pulos.pulosMax;
   mp.opcoes.pularModo=$("mp-opt-pular-modo").value==="direto"?"direto":"votacao";
   mp.opcoes.replayModo=$("mp-opt-replay-modo").value==="direto"?"direto":"votacao";
-  mp.opcoes.desistirModo=$("mp-opt-desistir-modo").value==="direto"?"direto":"votacao";
+  mp.opcoes.desistirAtivo=$("mp-opt-desistir-ativo").checked;
+  mp.opcoes.encerrarAtivo=$("mp-opt-encerrar-ativo").checked;
   settings.pularModo=mp.opcoes.pularModo; settings.replayModo=mp.opcoes.replayModo;
-  settings.desistirModo=mp.opcoes.desistirModo;
+  settings.desistirAtivo=mp.opcoes.desistirAtivo; settings.encerrarAtivo=mp.opcoes.encerrarAtivo;
   mp.opcoes.exigirPronto=$("mp-opt-exigir-pronto").checked;
   mp.opcoes.inicioAutomatico=$("mp-opt-inicio").value==="automatico";
   mp.opcoes.contagemInicio=Math.min(30,Math.max(5,
@@ -8196,7 +8223,7 @@ $("mp-opt-rounds").addEventListener("input",()=>{ atualizarContagemFiltroMp(); m
  "mp-opt-autoplay","mp-opt-hide-broken","mp-opt-fonte-principal","mp-opt-estatisticas-tv",
  "mp-opt-preview-reserve","mp-opt-mp3-reserve",
  "mp-opt-revelar-correta","mp-opt-tempo-resposta",
- "mp-opt-espera-audio","mp-opt-replays-ativo","mp-opt-pular-ativo","mp-opt-pulos-max","mp-opt-pular-modo","mp-opt-replay-modo","mp-opt-desistir-modo",
+ "mp-opt-espera-audio","mp-opt-replays-ativo","mp-opt-pular-ativo","mp-opt-pulos-max","mp-opt-pular-modo","mp-opt-replay-modo","mp-opt-desistir-ativo","mp-opt-encerrar-ativo",
  "mp-opt-exigir-pronto","mp-opt-inicio","mp-opt-contagem"].forEach(id=>
   $(id).addEventListener("change",()=>{
     $("mp-inicio-grupo").style.display=$("mp-opt-exigir-pronto").checked?"block":"none";
@@ -8439,7 +8466,9 @@ function resumoOpcoesMpHTML(){
     (o.pularAtivo===false?"desligado"
       :"ligado, "+(o.pularModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+", pulos "+rotuloPulosMax(o.pulosMax))+
     " · 🏳️ desistir da rodada: <b>"+
-    (o.desistirModo==="direto"?"sem votação, direto ao clicar (só quem clicou desiste)":"por votação, mais de 50% (só quem votou desiste)")+"</b>"+
+    (o.desistirAtivo===false?"desligado":"ligado, individual e sem votação (só quem desistiu)")+"</b>"+
+    " · 🛑 encerrar a rodada: <b>"+
+    (o.encerrarAtivo===false?"desligado":"por votação, mais de 50% encerra para todos")+"</b>"+
     " · 🔁 ouvir de novo: <b>"+
     (o.replaysAtivo===false?"desligado"
       :(o.replayModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+
@@ -8767,7 +8796,7 @@ function mpHostRodada(tentativa){
   mp.estado="preparando"; mp.preparando=true;
   mp.rodadaDados={ tentativa:tentativa||0, opcoesBase:opcoesBase||[],
     capa:capaDaMusica(m)||"", genero:m.genero||"", replaysUsados:0,
-    votosPular:[], votosReplay:[], votosDesistir:[], desistiram:[], replayPedido:0, pulosUsados:mp.pulosUsados||0,
+    votosPular:[], votosReplay:[], votosDesistir:[], desistiram:[], votosEncerrar:[], replayPedido:0, pulosUsados:mp.pulosUsados||0,
     aguardandoPlay:mp.opcoes.autoplay===false,
     prazoRespostaAte:0,
     musicaReveal:null, certaReveal:"",
@@ -9005,55 +9034,93 @@ function mpHostChecarVotosPular(){
   }
   if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
 }
-function votosDesistirNecessarios(){
-  return mp.opcoes.desistirModo==="direto"?1:Math.floor(jogadoresReais().length/2)+1;
-}
-function mpHostChecarVotosDesistir(){
-  /* Desistência INDIVIDUAL (v3.6.3, refinamento do Fábio): desistir
-     nunca encerra a rodada dos outros. Direto: desiste só quem
-     clicou. Votação: aprovada por mais de 50%, desiste só quem
-     votou. Quem desistiu fica "não respondeu", não responde mais
-     nesta rodada, e o reveal só vem quando todos responderem ou
+function mpHostChecarDesistencias(){
+  /* Desistir (v3.6.4, Fábio): individual e SEM votação — quem clicou
+     desiste só para si, na hora; nunca encerra a rodada dos outros.
+     Quem desistiu fica "não respondeu", não responde mais nesta
+     rodada, e o reveal só vem quando todos responderem ou
      desistirem (mpHostChecarRespostas). */
   if(!mp.souAnfitriao||mp.estado!=="tocando"||!mp.rodadaDados) return;
+  if(mp.opcoes.desistirAtivo===false) return;
   const tentativa=mp.rodadaDados.tentativa||0;
-  const votos=new Set(mp.rodadaDados.votosDesistir||[]);
+  const lista=new Set(mp.rodadaDados.votosDesistir||[]);
   jogadoresReais().forEach(j=>{
     if(j.reacao&&j.reacao.id==="voto-desistir"&&
+       j.reacao.rodada===mp.rodada&&(j.reacao.tentativa||0)===tentativa)
+      lista.add(j.id);
+  });
+  const validos=[...lista].filter(id=>jogadoresReais().some(j=>j.id===id));
+  const antes=JSON.stringify([mp.rodadaDados.votosDesistir||[],mp.rodadaDados.desistiram||[]]);
+  mp.rodadaDados.votosDesistir=validos;
+  const ja=new Set(mp.rodadaDados.desistiram||[]);
+  validos.forEach(id=>ja.add(id));
+  mp.rodadaDados.desistiram=[...ja];
+  const depois=JSON.stringify([mp.rodadaDados.votosDesistir,mp.rodadaDados.desistiram]);
+  if(antes!==depois){ mpHostEscreverEstado(); renderizarPartidaMp(); }
+  mpHostChecarRespostas();
+}
+function votosEncerrarNecessarios(){
+  return Math.floor(jogadoresReais().length/2)+1;
+}
+function mpHostChecarVotosEncerrar(){
+  /* Encerrar a rodada (v3.6.4, Fábio): votação para encerrar esta
+     rodada para TODOS e ir à próxima música (se houver). Aprovada
+     com mais de 50%, vai ao reveal e avança no fluxo normal. */
+  if(!mp.souAnfitriao||mp.estado!=="tocando"||!mp.rodadaDados) return;
+  if(mp.opcoes.encerrarAtivo===false) return;
+  const tentativa=mp.rodadaDados.tentativa||0;
+  const votos=new Set(mp.rodadaDados.votosEncerrar||[]);
+  jogadoresReais().forEach(j=>{
+    if(j.reacao&&j.reacao.id==="voto-encerrar"&&
        j.reacao.rodada===mp.rodada&&(j.reacao.tentativa||0)===tentativa)
       votos.add(j.id);
   });
   const lista=[...votos].filter(id=>jogadoresReais().some(j=>j.id===id));
-  const antes=JSON.stringify([mp.rodadaDados.votosDesistir||[],mp.rodadaDados.desistiram||[]]);
-  mp.rodadaDados.votosDesistir=lista;
-  const aprovado=mp.opcoes.desistirModo==="direto"||lista.length>=votosDesistirNecessarios();
-  if(aprovado&&lista.length){
-    const ja=new Set(mp.rodadaDados.desistiram||[]);
-    lista.forEach(id=>ja.add(id));
-    mp.rodadaDados.desistiram=[...ja];
+  const mudou=JSON.stringify(lista)!==JSON.stringify(mp.rodadaDados.votosEncerrar||[]);
+  mp.rodadaDados.votosEncerrar=lista;
+  if(lista.length>=votosEncerrarNecessarios()&&jogadoresReais().length){
+    mpLimparTimers();
+    toast("🛑 Votação aprovada ("+lista.length+" de "+jogadoresReais().length+
+      "): rodada encerrada para todos.","success");
+    mpHostReveal();
+    return;
   }
-  const depois=JSON.stringify([mp.rodadaDados.votosDesistir,mp.rodadaDados.desistiram||[]]);
-  if(antes!==depois){ mpHostEscreverEstado(); renderizarPartidaMp(); }
-  mpHostChecarRespostas();
+  if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
 }
 function votacaoDesistirHTML(comBotao){
-  if(mp.estado!=="tocando") return "";
-  const votos=(mp.rodadaDados&&mp.rodadaDados.votosDesistir)||[];
-  const total=jogadoresReais().length;
-  const precisa=votosDesistirNecessarios();
-  const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
-  const euVotei=votos.includes(mp.euId)||
+  if(mp.estado!=="tocando"||mp.opcoes.desistirAtivo===false) return "";
+  const desistiram=(mp.rodadaDados&&mp.rodadaDados.desistiram)||[];
+  const eu=(jogadoresReais().find(j=>j.id===mp.euId)||{}).nome||"você";
+  const euDesisti=desistiram.includes(mp.euId)||
     mp.voteiDesistirChave===mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
   let html='<div class="votacao-pular"><b>🏳️ Desistir da rodada</b>'+
-    '<p class="small" style="margin:4px 0">Votos: <b>'+votos.length+" de "+total+
-    "</b> ("+(mp.opcoes.desistirModo==="direto"?"sem votação: 1 clique desiste":"precisa de mais de 50%: "+precisa)+")"+
-    (nomes.length?" — "+esc(nomes.join(", ")):"")+"</p>"+
-    '<p class="small muted" style="margin:4px 0">Desistir é individual: só quem desistiu fica “não respondeu” — os outros continuam jogando. Diferente de pular, que troca a música sem contabilizar.</p>'+
-    (((mp.rodadaDados||{}).desistiram||[]).length?'<p class="small" style="margin:4px 0">🏳️ Desistiu nesta rodada: <b>'+esc(jogadoresReais().filter(j=>((mp.rodadaDados||{}).desistiram||[]).includes(j.id)).map(j=>j.nome).join(", "))+'</b></p>':"");
+    '<p class="small muted" style="margin:4px 0">Desistir é só para você'+
+    (comBotao&&!mp.souTv?" ("+esc(eu)+")":"")+
+    ", sem votação: você fica “não respondeu” nesta rodada e os outros continuam jogando.</p>"+
+    (desistiram.length?'<p class="small" style="margin:4px 0">🏳️ Desistiu nesta rodada: <b>'+esc(jogadoresReais().filter(j=>desistiram.includes(j.id)).map(j=>j.nome).join(", "))+'</b></p>':"");
   if(comBotao&&!mp.souTv)
     html+='<button class="btn btn-outline btn-small" id="mp-btn-votar-desistir" style="width:auto;margin-top:4px"'+
+      (euDesisti?" disabled":"")+">"+
+      (euDesisti?"🏳️ Você desistiu desta rodada":"🏳️ Desistir da rodada")+"</button>";
+  return html+"</div>";
+}
+function votacaoEncerrarHTML(comBotao){
+  if(mp.estado!=="tocando"||mp.opcoes.encerrarAtivo===false) return "";
+  const votos=(mp.rodadaDados&&mp.rodadaDados.votosEncerrar)||[];
+  const total=jogadoresReais().length;
+  const precisa=votosEncerrarNecessarios();
+  const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
+  const euVotei=votos.includes(mp.euId)||
+    mp.voteiEncerrarChave===mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+  let html='<div class="votacao-pular"><b>🛑 Encerrar a rodada (votação)</b>'+
+    '<p class="small" style="margin:4px 0">Votos: <b>'+votos.length+" de "+total+
+    "</b> (precisa de mais de 50%: "+precisa+")"+
+    (nomes.length?" — "+esc(nomes.join(", ")):"")+"</p>"+
+    '<p class="small muted" style="margin:4px 0">Encerrar é para todos: aprovada a votação, esta rodada acaba e vamos à próxima música. Diferente de desistir, que é só para o próprio jogador.</p>';
+  if(comBotao&&!mp.souTv)
+    html+='<button class="btn btn-outline btn-small" id="mp-btn-votar-encerrar" style="width:auto;margin-top:4px"'+
       (euVotei?" disabled":"")+">"+
-      (euVotei?(mp.opcoes.desistirModo==="direto"?"🏳️ Você desistiu desta rodada":"✔️ Você votou para desistir"):"🏳️ Desistir da rodada")+"</button>";
+      (euVotei?"✔️ Você votou para encerrar":"🛑 Votar para encerrar a rodada")+"</button>";
   return html+"</div>";
 }
 function votacaoPularHTML(comBotao){
@@ -9405,7 +9472,7 @@ function renderizarPartidaTv(){
       corpo+='<p class="muted" style="font-size:22px">Autoplay desligado nas opções da partida: por isso pede clique a cada rodada. Para tocar sozinho a partida inteira, o anfitrião liga “Tocar automaticamente” no lobby. 📺</p>';
     }else{
       corpo+=loadingMusicaHTML(true,false); /* TV não tem pular: só votação nos celulares */
-      corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false);
+      corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false)+votacaoEncerrarHTML(false);
       corpo+='<p class="muted" style="font-size:22px">A música está carregando aqui na TV — as alternativas liberam nos celulares quando o som começar. 🎵</p>';
     }
   }
@@ -9458,7 +9525,7 @@ function renderizarPartidaTv(){
     corpo+=botaoReplayHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
     if(mp.opcoes.estatisticasTv!==false)
       corpo+='<div class="info-abaixo"><h3>🏆 Estatísticas da partida</h3>'+estatisticasMpHTML()+"</div>";
-    corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false);
+    corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false)+votacaoEncerrarHTML(false);
     corpo+='<div class="tv-players">'+reais.map(j=>
       '<div class="tv-player'+(j.respondeu?" answered":"")+'">'+
       avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome)+"</span>"+
@@ -9550,7 +9617,7 @@ function renderizarPartidaMp(){
   if(!reveal&&!preparando){
     if(mp.replayPreparando) corpo+=loadingMusicaHTML(false);
     infoAbaixo+=botaoReplayHTML()+notaAudioMpHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
-    infoAbaixo+=votacaoDesistirHTML(true);
+    infoAbaixo+=votacaoDesistirHTML(true)+votacaoEncerrarHTML(true);
   }
   if(reveal){
     corpo+=era+
@@ -9601,6 +9668,8 @@ function renderizarPartidaMp(){
   if(btnVotarPular) btnVotarPular.onclick=()=>TransporteReal.votarPular();
   const btnDesistir=$("mp-btn-votar-desistir");
   if(btnDesistir) btnDesistir.onclick=()=>TransporteReal.votarDesistir();
+  const btnEncerrar=$("mp-btn-votar-encerrar");
+  if(btnEncerrar) btnEncerrar.onclick=()=>TransporteReal.votarEncerrar();
   const btnNextRound=$("mp-btn-next-round");
   if(btnNextRound) btnNextRound.onclick=()=>{ mpLimparTimers(); mpHostProxima(); };
   const btnPlayRound=$("mp-btn-play-round");

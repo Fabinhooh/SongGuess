@@ -307,13 +307,14 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 ## Novidades da 3.6.4
 
 - **Ouvir de novo de 1 a 9999 com liga/desliga**, igual aos pulos: desligado = sem ouvir de novo; ligado = 1–9999, e **9999 = ilimitado ∞**. **Por padrão, os dois nascem 9999 (ilimitado), ligados** — perfil novo, single e lobby; quem já configurou mantém a escolha salva. Valor 0 salvo (da 3.6.3) migra para desligado, guardando 9999 para quando religar.
+- **Desistir ≠ encerrar a rodada**: **desistir** é individual e **sem votação** (só o próprio jogador fica "não respondeu"; os outros continuam). **Encerrar a rodada** é opção separada do multiplayer, por **votação** (mais de 50% encerra para todos e vai à próxima música). O anfitrião liga/desliga cada um nas configurações da sala; a interface explica a diferença. No single, desistir continua com opção de ter ou não.
 
 ## Novidades da 3.6.3
 
 - **Ouvir de novo com número digitável** (9999 = ilimitado ∞), igual aos pulos, no perfil, no single e no lobby — com **liga/desliga** nos dois (pular e ouvir de novo): desligado, o número fica com opacidade de inativo e não dá para digitar. Os limites são separados e a interface diz isso ao lado de cada campo. Ilimitado antigo (99) migra para 9999. Contador sem redundância: "resta 1" / "restam 3" / ∞.
 - **Alternativas no centro**: as 4 visíveis sem rolar no celular; textos informativos (áudio, fonte, contadores, votações) abaixo das alternativas.
 - **🏆 Estatísticas da partida** no canto superior direito da rodada (acertos/erros/pontuação; no multiplayer, todos os jogadores), com configuração para mostrar ou não o botão e opção de aparecer na TV. Só rodadas concluídas — não vaza a resposta atual.
-- **🏳️ Desistir da rodada** (antes "Encerrar rodada agora"): no single, liga/desliga nas configurações e na montagem. No multiplayer, o anfitrião escolhe votação ou direto — e desistir é **individual**: só quem desistiu fica "não respondeu" e não responde mais na rodada; os outros continuam até todos responderem ou desistirem. A TV mostra quem desistiu. Pular continua diferente: troca a música sem contabilizar.
+- **🏳️ Desistir da rodada** (antes "Encerrar rodada agora"): no single, liga/desliga nas configurações e na montagem. No multiplayer, desistir é **individual** (na 3.6.4 ficou sem votação, e encerrar para todos virou votação separada): só quem desistiu fica "não respondeu" e não responde mais na rodada; os outros continuam até todos responderem ou desistirem. A TV mostra quem desistiu. Pular continua diferente: troca a música sem contabilizar.
 
 ## Novidades da 3.6.2
 
