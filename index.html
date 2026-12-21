@@ -1190,11 +1190,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
         <p class="small muted" style="margin:6px 0 0"><b>Duas coisas separadas:</b> ⏭️ pular troca a música sem contar (continua na mesma rodada); 🏳️ desistir é só você, sem votação — se todos desistirem, a rodada acaba e vai à próxima.</p></div>
       <div class="input-group"><label for="mp-opt-replay-modo">🔁 Como ouvir de novo</label>
         <select id="mp-opt-replay-modo">
+          <option value="direto">👆 Direto (padrão): qualquer jogador clica e repete</option>
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
-          <option value="direto">👆 Direto: qualquer jogador clica e repete</option>
         </select></div>
     </div>
-    <p class="small muted" style="margin:2px 0 8px">Pular e ouvir de novo têm opções separadas (ativar/desativar, votação/direto e limite de cada um). Padrão dos dois: votação. O botão de ouvir de novo fica sempre no celular de cada jogador (com ou sem TV); a TV só mostra o contador e a votação — sem botão de pular nem de ouvir de novo nela.</p>
+    <p class="small muted" style="margin:2px 0 8px">Pular e ouvir de novo têm opções separadas (ativar/desativar, votação/direto e limite de cada um). Padrão: pular por votação, ouvir de novo direto (sem votação). O botão de ouvir de novo fica sempre no celular de cada jogador (com ou sem TV); a TV só mostra o contador e a votação — sem botão de pular nem de ouvir de novo nela.</p>
     <div class="switch-row"><div class="txt"><b>✅ Exigir “Estou pronto” de todos</b>
       <span>Ligado (padrão): cada um aperta “Estou pronto” e a partida só começa com todos prontos. Desligado: sem botão de pronto, você inicia quando quiser.</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-exigir-pronto" checked><span class="track"></span></label></div>
@@ -1275,7 +1275,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.8";
+const APP_VERSION = "3.6.9";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2077,7 +2077,7 @@ const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:9999, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
-  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", mostrarEstatisticas:true, mostrarPontuacaoCompartilhar:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
+  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"direto", mostrarEstatisticas:true, mostrarPontuacaoCompartilhar:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
@@ -2151,7 +2151,11 @@ function normalizarSettings(bruto){
     && !(bruto&&"replays" in bruto&&parseInt(bruto.replays)<=0);
   s.pulosMax=limitarPulosMax(bruto&&bruto.pulosMax);
   s.pularModo=(bruto&&bruto.pularModo)==="direto"?"direto":"votacao";
-  s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
+  /* v3.6.9 (Fábio): ouvir de novo direto POR PADRÃO (cada jogador
+     clica no próprio celular e repete na hora, sem votação);
+     votação continua opção do anfitrião. Quem já configurou
+     "votacao" mantém a escolha. */
+  s.replayModo=(bruto&&bruto.replayModo)==="votacao"?"votacao":"direto";
   s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:9999);
   s.mostrarEstatisticas=!(bruto&&bruto.mostrarEstatisticas===false);
   /* v3.6.8 (Fábio): mostrar pontuação ao compartilhar, ligado por padrão. */
@@ -3971,7 +3975,7 @@ function iniciarPartida(filtradas, filtroLabel, fontePrincipal){
     desistencias:0,
     pulosMax:limitarPulosMax(settings.pulosMax),
     pularModo:settings.pularModo==="direto"?"direto":"votacao",
-    replayModo:settings.replayModo==="direto"?"direto":"votacao", pulosUsados:0,
+    replayModo:settings.replayModo==="votacao"?"votacao":"direto", pulosUsados:0,
     pool:filtradas.slice(),
     respondeu:false, replaysUsados:0, primeiraOuvidaEm:0, pausada:false,
     timerAvanco:null, contagemAvanco:null, opcoesAtuais:[],
@@ -7226,7 +7230,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
           ocultarProblema:true,fontePrincipal:"youtube",
           usarPreviaReserva:true,usarMp3Reserva:true,
           revelarCorreta:true,tempoResposta:0,
-          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"votacao",desistirAtivo:true,estatisticasTv:true,replaysAtivo:true,
+          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"direto",desistirAtivo:true,estatisticasTv:true,replaysAtivo:true,
           preset:"personalizado",
           exigirPronto:true,inicioAutomatico:true,contagemInicio:10},
   souAnfitriao:false, timers:[], ultimaReacao:0, musicaAtual:null,
@@ -7274,7 +7278,7 @@ function opcoesPartidaDoPerfil(){
     pularAtivo:settings.pularAtivo!==false,
     pulosMax:limitarPulosMax(settings.pulosMax),
     pularModo:settings.pularModo==="direto"?"direto":"votacao",
-    replayModo:settings.replayModo==="direto"?"direto":"votacao",
+    replayModo:settings.replayModo==="votacao"?"votacao":"direto",
     desistirAtivo:settings.desistirAtivo!==false,
     estatisticasTv:true,
     preset:PRESETS[settings.preset]?settings.preset:"personalizado" };
@@ -7307,7 +7311,7 @@ function normalizarOpcoesMp(bruto){
     && !(bruto&&"replays" in bruto&&parseInt(bruto.replays)<=0);
   o.pulosMax=limitarPulosMax(o.pulosMax);
   o.pularModo=o.pularModo==="direto"?"direto":"votacao";
-  o.replayModo=o.replayModo==="direto"?"direto":"votacao";
+  o.replayModo=o.replayModo==="votacao"?"votacao":"direto"; /* v3.6.9: padrão direto */
   o.estatisticasTv=o.estatisticasTv!==false;
   o.desistirAtivo=o.desistirAtivo!==false;
   /* v3.6.6: salas antigas podem trazer encerrarAtivo/encerramentosMax
@@ -8063,7 +8067,7 @@ function abrirLobby(){
     $("mp-opt-espera-audio").value=limitarEsperaAudio(mp.opcoes.esperaAudio);
     preencherControlesPular("mp-opt-",mp.opcoes.pularAtivo,mp.opcoes.pulosMax);
     $("mp-opt-pular-modo").value=mp.opcoes.pularModo==="direto"?"direto":"votacao";
-    $("mp-opt-replay-modo").value=mp.opcoes.replayModo==="direto"?"direto":"votacao";
+    $("mp-opt-replay-modo").value=mp.opcoes.replayModo==="votacao"?"votacao":"direto";
     $("mp-opt-desistir-ativo").checked=mp.opcoes.desistirAtivo!==false;
     atualizarPresetMpUI();
     $("mp-opt-exigir-pronto").checked=mp.opcoes.exigirPronto!==false;
@@ -8152,7 +8156,7 @@ function lerOpcoesLobby(){
   const pulos=lerControlesPular("mp-opt-");
   mp.opcoes.pularAtivo=pulos.pularAtivo; mp.opcoes.pulosMax=pulos.pulosMax;
   mp.opcoes.pularModo=$("mp-opt-pular-modo").value==="direto"?"direto":"votacao";
-  mp.opcoes.replayModo=$("mp-opt-replay-modo").value==="direto"?"direto":"votacao";
+  mp.opcoes.replayModo=$("mp-opt-replay-modo").value==="votacao"?"votacao":"direto";
   mp.opcoes.desistirAtivo=$("mp-opt-desistir-ativo").checked;
   settings.pularModo=mp.opcoes.pularModo; settings.replayModo=mp.opcoes.replayModo;
   settings.desistirAtivo=mp.opcoes.desistirAtivo;
