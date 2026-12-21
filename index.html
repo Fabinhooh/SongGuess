@@ -193,6 +193,17 @@ select:disabled{opacity:.45;cursor:not-allowed}
 @keyframes loadingPulsa{from{transform:scale(.94)}to{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.ondas span,.loading-overlay img,.loading-card img{animation:none}}
 .options-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+/* v3.6.3 (Fábio): alternativas no centro, as 4 visíveis sem rolar —
+   capa menor no celular e textos informativos abaixo das alternativas. */
+#screen-game .cover-wrap,#screen-mp-game .cover-wrap{width:124px;height:124px;margin:4px auto 8px}
+body.tv-mode #screen-mp-game .cover-wrap{width:220px;height:220px}
+#screen-game .options-grid,#screen-mp-game .options-grid{margin-top:10px;gap:8px}
+#screen-game .option-btn,#screen-mp-game .option-btn{padding:13px 14px}
+body.tv-mode #screen-mp-game .option-btn{padding:15px 16px}
+.info-abaixo{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+.info-abaixo p{margin:6px 0}
+.stats-table td,.stats-table th{text-align:center}
+.stats-table td:first-child,.stats-table th:first-child{text-align:left}
 .option-btn{background:var(--surface);color:var(--text);border:1.5px solid var(--border);padding:15px 16px;border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s;font-size:15.5px;text-align:left;font-family:inherit;display:flex;align-items:center;gap:10px;width:100%}
 @media(hover:hover) and (pointer:fine){.option-btn:hover:not(:disabled){border-color:var(--primary)}}
 .option-btn:focus:not(:focus-visible){outline:none}
@@ -481,12 +492,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <div class="input-group"><label for="input-duration">Trecho (5 a 30 segundos)</label>
       <input type="number" id="input-duration" value="15" min="5" max="30"></div>
   </div>
-  <div class="input-group"><label for="select-replays">🔁 Ouvir o trecho de novo nesta rodada</label>
-      <select id="select-replays">
-        <option value="0">Não pode repetir</option><option value="1">Pode repetir até 1 vez nesta rodada</option>
-        <option value="2">Pode repetir até 2 vezes nesta rodada</option><option value="3">Pode repetir até 3 vezes nesta rodada</option>
-        <option value="99">Pode repetir sem limite nesta rodada</option>
-      </select></div>
+  <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): botão para repetir o trecho na rodada, até o limite abaixo.</span></div>
+    <label class="switch"><input type="checkbox" id="check-replays-ativo" checked><span class="track"></span></label></div>
+  <div class="input-group" id="grupo-replays-single"><label for="select-replays">🔁 Quantas vezes pode ouvir de novo por rodada (0 a 9999)</label>
+      <input type="number" id="select-replays" value="3" min="0" max="9999">
+      <p class="small muted" style="margin:6px 0 0">Este é o limite de <b>ouvir de novo</b> — separado do limite de pulos, lá embaixo. Quer ouvir de novo sem limite? Coloque <b>9999</b>. Zero = não pode repetir. Padrão: 3.</p></div>
   <div class="input-group"><label for="select-fonte-principal">🎧 Fonte principal da música</label>
     <select id="select-fonte-principal">
         <option value="youtube">▶️ YouTube (padrão)</option>
@@ -514,9 +524,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <p class="small muted" style="margin:6px 0 0">O loading “Preparando a música…” fica até o som começar de verdade. Se passar desse tempo sem tocar, o jogo tenta a fonte reserva, sem contar erro. Padrão: 20s.</p></div>
   <div class="switch-row"><div class="txt"><b>⏭️ Poder pular música</b><span>Ligado (padrão): botão para trocar a música sem contar como erro nem como rodada respondida.</span></div>
     <label class="switch"><input type="checkbox" id="check-pular-ativo" checked><span class="track"></span></label></div>
+  <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada</b><span>Ligado (padrão): botão para encerrar a rodada atual sem responder (conta como não acertou). Diferente de pular, que troca a música sem contabilizar.</span></div>
+    <label class="switch"><input type="checkbox" id="check-desistir-ativo" checked><span class="track"></span></label></div>
   <div class="input-group pular-dependente" id="grupo-pulos-single"><label for="input-pulos-max">Quantos pulos na partida (1 a 9999)</label>
     <input type="number" id="input-pulos-max" value="9999" min="1" max="9999">
-    <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão).</p></div>
+    <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
   <button id="btn-start" class="btn">Iniciar partida</button>
 </section>
 
@@ -587,7 +599,16 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <label class="switch"><input type="checkbox" id="set-pular-ativo" checked><span class="track"></span></label></div>
     <div class="input-group pular-dependente" id="grupo-pulos-set"><label for="set-pulos-max">Quantos pulos por partida (1 a 9999)</label>
       <input type="number" id="set-pulos-max" value="9999" min="1" max="9999">
-      <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão).</p></div>
+      <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
+    <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): no single e nas salas que você criar, dá para repetir o trecho até o limite abaixo.</span></div>
+      <label class="switch"><input type="checkbox" id="set-replays-ativo" checked><span class="track"></span></label></div>
+    <div class="input-group" id="grupo-replays-set"><label for="set-replays">🔁 Ouvir de novo por rodada (0 a 9999)</label>
+      <input type="number" id="set-replays" value="3" min="0" max="9999">
+      <p class="small muted" style="margin:6px 0 0">Sua preferência para single e para salas que você criar. Sem limite = <b>9999</b>; zero = não pode repetir. Padrão: 3. Separado do limite de pulos.</p></div>
+    <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, quem escolhe como desistir é o anfitrião no lobby.</span></div>
+      <label class="switch"><input type="checkbox" id="set-desistir-ativo" checked><span class="track"></span></label></div>
+    <div class="switch-row"><div class="txt"><b>🏆 Botão de estatísticas da partida</b><span>Ligado (padrão): botão 🏆 na partida mostra acertos, erros e pontuação — no multiplayer, de todos os jogadores.</span></div>
+      <label class="switch"><input type="checkbox" id="set-mostrar-estatisticas" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
       <label class="switch"><input type="checkbox" id="set-scoring"><span class="track"></span></label></div>
     <div class="input-group"><label for="set-auto-advance">Avanço depois de responder: <b id="auto-advance-label" class="highlight">Automático em 5s</b></label>
@@ -703,6 +724,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <span><b id="game-username" class="highlight"></b></span>
     <span class="pts" id="game-points" style="display:none">0 pts</span>
     <span style="display:flex;gap:8px">
+      <button class="icon-btn" id="btn-game-stats" aria-label="Estatísticas da partida">🏆</button>
       <button class="icon-btn" id="btn-game-mute" aria-label="Silenciar">🔊</button>
       <button class="icon-btn" id="btn-pause" aria-label="Pausar ou sair da partida">⏸️</button>
     </span>
@@ -721,10 +743,6 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     </div></div>
   <div id="genre-badge-wrap"><span id="music-genre-badge" class="genre-badge">Gênero</span></div>
   <button id="btn-play" class="btn">▶ Ouvir trecho</button>
-  <button id="btn-skip-single" class="btn btn-outline" style="display:none">⏭️ Pular esta música</button>
-  <p class="small muted" id="skip-single-note" style="display:none;margin:6px 0 0"></p>
-  <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
-  <p class="status-text" id="status-text">Clique para ouvir a música!</p>
   <div id="area-alternativas" class="options-grid"></div>
   <div id="area-digitar" style="display:none;margin-top:16px">
     <div class="autocomplete">
@@ -732,6 +750,14 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <div class="suggestions" id="answer-suggestions" style="display:none"></div>
     </div>
     <button id="btn-submit-text" class="btn btn-outline">Confirmar (Enter)</button>
+  </div>
+  <div class="info-abaixo">
+    <button id="btn-skip-single" class="btn btn-outline" style="display:none">⏭️ Pular esta música</button>
+    <button id="btn-desistir-single" class="btn btn-outline" style="display:none">🏳️ Desistir da rodada</button>
+    <p class="small muted" id="desistir-single-note" style="display:none;margin:6px 0 0">Desistir encerra esta rodada sem responder (conta como não acertou). Pular é outra coisa: troca a música sem contabilizar.</p>
+    <p class="small muted" id="skip-single-note" style="display:none;margin:6px 0 0"></p>
+    <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
+    <p class="status-text" id="status-text">Clique para ouvir a música!</p>
   </div>
   <div class="reveal-box" id="reveal-box">
     <div class="verdict" id="reveal-verdict"></div>
@@ -1081,11 +1107,11 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
           <option value="artista">🎤 Só nome do artista</option>
           <option value="completo">🎵🎤 Música + artista</option>
         </select></div>
-      <div class="input-group"><label for="mp-opt-replays">🔁 Ouvir o trecho de novo nesta rodada</label>
-        <select id="mp-opt-replays">
-          <option value="0">Não pode repetir</option><option value="1">Pode repetir até 1 vez nesta rodada</option><option value="2">Pode repetir até 2 vezes nesta rodada</option>
-          <option value="3" selected>Pode repetir até 3 vezes nesta rodada</option><option value="99">Pode repetir sem limite nesta rodada</option>
-        </select></div>
+      <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): jogadores repetem o trecho pelo próprio celular, até o limite abaixo.</span></div>
+        <label class="switch"><input type="checkbox" id="mp-opt-replays-ativo" checked><span class="track"></span></label></div>
+      <div class="input-group" id="grupo-replays-mp"><label for="mp-opt-replays">🔁 Ouvir de novo por rodada (0 a 9999)</label>
+        <input type="number" id="mp-opt-replays" value="3" min="0" max="9999">
+        <p class="small muted" style="margin:6px 0 0">Limite de <b>ouvir de novo</b>, separado do limite de pulos. Sem limite = <b>9999</b>; zero = não pode repetir.</p></div>
     </div>
     <p class="small muted left">Entre uma rodada e outra, todos avançam juntos (automático de 1 a 10s, padrão 5s, ou manual pelo anfitrião) — ninguém avança sozinho. ⏱️</p>
     <div class="input-group"><label>Dificuldade (preset)</label>
@@ -1112,6 +1138,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <label class="switch"><input type="checkbox" id="mp-opt-genre-hint" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-scoring" checked><span class="track"></span></label></div>
+    <div class="switch-row"><div class="txt"><b>🏆 Estatísticas da partida na TV</b><span>Ligado (padrão): a TV mostra acertos, erros e pontuação de todos durante a partida. Nos celulares, o botão 🏆 é preferência de cada um.</span></div>
+      <label class="switch"><input type="checkbox" id="mp-opt-estatisticas-tv" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>▶️ Tocar automaticamente</b><span>Ligado: o trecho começa sozinho a cada rodada. Desligado: quem toca o áudio (anfitrião ou TV) aperta “Tocar trecho”</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-autoplay" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>⚠️ Ocultar músicas com problema</b><span>Link quebrado sai do sorteio desta partida</span></div>
@@ -1147,13 +1175,19 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <label class="switch"><input type="checkbox" id="mp-opt-pular-ativo" checked><span class="track"></span></label></div>
     <div class="input-group pular-dependente" id="grupo-pulos-mp"><label for="mp-opt-pulos-max">Quantos pulos na partida (1 a 9999)</label>
       <input type="number" id="mp-opt-pulos-max" value="9999" min="1" max="9999">
-      <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão).</p></div>
+      <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
     <div class="grid-2">
       <div class="input-group pular-dependente" id="grupo-pular-modo-mp"><label for="mp-opt-pular-modo">⏭️ Como pular música</label>
         <select id="mp-opt-pular-modo">
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
           <option value="direto">👆 Direto: qualquer jogador clica e pula</option>
         </select></div>
+      <div class="input-group"><label for="mp-opt-desistir-modo">🏳️ Como desistir da rodada</label>
+        <select id="mp-opt-desistir-modo">
+          <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
+          <option value="direto">👆 Sem votação: qualquer jogador clica e desiste</option>
+        </select>
+        <p class="small muted" style="margin:6px 0 0">Desistir é <b>individual</b>: só quem desistiu fica “não respondeu” e não responde mais nesta rodada — os outros continuam jogando até todos responderem ou desistirem. Diferente de pular, que troca a música sem contabilizar.</p></div>
       <div class="input-group"><label for="mp-opt-replay-modo">🔁 Como ouvir de novo</label>
         <select id="mp-opt-replay-modo">
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
@@ -1214,7 +1248,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <div class="top-bar">
     <button class="icon-btn" id="btn-mp-quit" aria-label="Sair da partida">←</button>
     <h1 id="mp-game-title">Partida</h1>
-    <button class="icon-btn" id="btn-mp-pessoal" aria-label="Minhas opções (volume, efeitos, vibração, tema)">⚙️</button>
+    <span style="display:flex;gap:8px"><button class="icon-btn" id="btn-mp-stats" aria-label="Estatísticas da partida">🏆</button>
+    <button class="icon-btn" id="btn-mp-pessoal" aria-label="Minhas opções (volume, efeitos, vibração, tema)">⚙️</button></span>
   </div>
   <div id="mp-stage"></div>
   <div class="reactions-bar" id="mp-reactions"></div>
@@ -1240,7 +1275,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.2";
+const APP_VERSION = "3.6.3";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2042,11 +2077,11 @@ const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:3, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
-  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", inicioAutomatico:true, contagemInicio:10,
+  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", desistirModo:"votacao", mostrarEstatisticas:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
-          duration:20, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:99, answerFormat:"completo" },
+          duration:20, coverMode:"visible", blurLevel:"soft", genreHint:true, replays:9999, answerFormat:"completo" },
   normal:{ rotulo:"Normal", desc:"Trecho de 15s, capa borrada que revela ao responder, resposta só com o nome da música, dica de gênero e até 3 replays. 🎵",
           duration:15, coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, replays:3, answerFormat:"musica" },
   hardcore:{ rotulo:"Hardcore", desc:"Trecho de 5s, sem capa, resposta só com o nome da música, sem dica de gênero e só uma ouvida. 🔥",
@@ -2109,10 +2144,14 @@ function normalizarSettings(bruto){
      Migração: o antigo 0 (ilimitado) vira 9999. */
   s.esperaAudio=limitarEsperaAudio(bruto&&bruto.esperaAudio);
   s.pularAtivo=!(bruto&&bruto.pularAtivo===false);
+  s.replaysAtivo=!(bruto&&bruto.replaysAtivo===false);
   s.pulosMax=limitarPulosMax(bruto&&bruto.pulosMax);
   s.pularModo=(bruto&&bruto.pularModo)==="direto"?"direto":"votacao";
   s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
   s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:3);
+  s.mostrarEstatisticas=!(bruto&&bruto.mostrarEstatisticas===false);
+  s.desistirAtivo=!(bruto&&bruto.desistirAtivo===false);
+  s.desistirModo=(bruto&&bruto.desistirModo)==="direto"?"direto":"votacao";
   /* v3.4 (Fábio): todos prontos -> contagem automática POR PADRÃO;
      quem já escolheu "anfitrião confirma" mantém a escolha. */
   s.inicioAutomatico=!(bruto&&bruto.inicioAutomatico===false);
@@ -2129,12 +2168,20 @@ function limitarEsperaAudio(v){ const n=parseInt(v); return Number.isFinite(n)?M
    9999 = pulos ilimitados (padrão). O antigo 0 migra para 9999. */
 function limitarPulosMax(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 9999; return Math.min(9999,n); }
 function pulosIlimitados(v){ return limitarPulosMax(v)>=9999; }
-/* Replays por rodada: 0, 1, 2, 3 ou 99 (99 = ilimitado). O valor
-   pode vir como texto ("99") de configurações antigas/importadas:
-   sem parseInt, a validação estrita caía no padrão 3 — era o bug
-   relatado pela Bruna (ilimitado aparecendo como 3). */
-function limitarReplays(v){ const n=parseInt(v); return [0,1,2,3,99].includes(n)?n:3; }
-function replaysIlimitados(v){ return limitarReplays(v)>=99; }
+/* Ouvir de novo por rodada (v3.6.3, desenho do Fábio): mesmo padrão
+   numérico dos pulos — número digitável de 0 a 9999, 9999 = ilimitado,
+   0 = não pode repetir. Compatibilidade: o antigo 99 (ilimitado, pode
+   vir como texto "99") migra para 9999. Causa do "bug do 3" que
+   continuava: o 9999 que o Fábio via/colocava era o limite de PULOS;
+   ouvir de novo era outro limite, nascendo 3 do perfil Normal — os
+   dois campos ficavam longe e confundiam. Agora os dois são números
+   no mesmo formato, com aviso de que são separados. */
+function limitarReplays(v){ const n=parseInt(v); if(!Number.isFinite(n)) return 3;
+  if(n===99) return 9999; return Math.min(9999,Math.max(0,n)); }
+function replaysIlimitados(v){ return limitarReplays(v)>=9999; }
+function aplicarEstadoReplays(ativoId,numId,grupoId,ativo){ const chk=$(ativoId),num=$(numId),grupo=$(grupoId); if(chk) chk.checked=ativo!==false; if(num) num.disabled=ativo===false; if(grupo){ grupo.style.opacity=ativo===false?"0.45":""; grupo.style.pointerEvents=ativo===false?"none":""; } }
+function rotuloReplaysMax(v){ const n=limitarReplays(v);
+  return n>=9999?"sem limite (9999)":n<=0?"não pode repetir":"até "+n+(n===1?" vez":" vezes")+" por rodada"; }
 function rotuloPulosMax(v){ const n=limitarPulosMax(v); return n>=9999?"ilimitados (9999)":String(n); }
 function classeCapa(revelado){
   const modo=COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal";
@@ -2763,6 +2810,7 @@ function mudarTela(id){
   $("app-container").classList.toggle("access-wide", id==="screen-home" && !perfilAtual);
   window.scrollTo({top:0});
   if(id==="screen-home") atualizarHome();
+  if(typeof atualizarBotaoEstatisticas==="function"&&typeof settings!=="undefined") atualizarBotaoEstatisticas();
   if(id==="screen-mp"&&typeof atualizarPapelUI==="function") atualizarPapelUI();
   if(id==="screen-setup") prepararSetup();
   if(id==="screen-settings") prepararSettings();
@@ -2960,6 +3008,7 @@ function prepararSetup(){
   $("input-rounds").value=settings.rounds;
   $("input-duration").value=settings.duration;
   $("select-replays").value=String(settings.replays);
+  aplicarEstadoReplays("check-replays-ativo","select-replays","grupo-replays-single",settings.replaysAtivo);
   $("check-scoring").checked=!!settings.scoring;
   $("check-autoplay").checked=!!settings.autoplay;
   $("select-fonte-principal").value=fontePrincipalValida(settings.fontePrincipal);
@@ -2969,6 +3018,7 @@ function prepararSetup(){
   $("select-tempo-resposta").value=String(settings.tempoResposta||0);
   $("input-espera-audio").value=limitarEsperaAudio(settings.esperaAudio);
   preencherControlesPular("check-",settings.pularAtivo,settings.pulosMax);
+  $("check-desistir-ativo").checked=settings.desistirAtivo!==false;
 }
 function atualizarSubcategorias(){
   const tipo=$("select-category-type").value;
@@ -3033,6 +3083,10 @@ function prepararSettings(){
   $("set-tempo-resposta").value=String(settings.tempoResposta||0);
   $("set-espera-audio").value=limitarEsperaAudio(settings.esperaAudio);
   preencherControlesPular("set-",settings.pularAtivo,settings.pulosMax);
+  $("set-replays").value=limitarReplays(settings.replays);
+  aplicarEstadoReplays("set-replays-ativo","set-replays","grupo-replays-set",settings.replaysAtivo);
+  $("set-mostrar-estatisticas").checked=settings.mostrarEstatisticas!==false;
+  $("set-desistir-ativo").checked=settings.desistirAtivo!==false;
   $("set-hide-broken").checked=settings.ocultarProblema!==false;
   $("set-fonte-principal").value=fontePrincipalValida(settings.fontePrincipal);
   $("set-fonte-principal-desc").textContent=FONTE_PRINCIPAL_DESC[fontePrincipalValida(settings.fontePrincipal)];
@@ -3092,6 +3146,14 @@ $("set-pulos-max").addEventListener("change",()=>{
   salvarSettings();
 });
 ligarSetting("set-hide-broken","ocultarProblema");
+$("set-replays-ativo").addEventListener("change",()=>{ settings.replaysAtivo=$("set-replays-ativo").checked; aplicarEstadoReplays("set-replays-ativo","set-replays","grupo-replays-set",settings.replaysAtivo); salvarSettings(); });
+$("check-replays-ativo").addEventListener("change",()=>{ aplicarEstadoReplays("check-replays-ativo","select-replays","grupo-replays-single",$("check-replays-ativo").checked); });
+$("set-replays").addEventListener("change",()=>{
+  settings.replays=limitarReplays($("set-replays").value);
+  $("set-replays").value=settings.replays; salvarSettings();
+});
+ligarSetting("set-mostrar-estatisticas","mostrarEstatisticas");
+ligarSetting("set-desistir-ativo","desistirAtivo");
 $("set-fonte-principal").addEventListener("change",e=>{
   settings.fontePrincipal=fontePrincipalValida(e.target.value); salvarSettings();
   $("set-fonte-principal-desc").textContent=FONTE_PRINCIPAL_DESC[settings.fontePrincipal];
@@ -3851,7 +3913,8 @@ $("btn-start").addEventListener("click",()=>{
   settings.answerFormat=formatoValido($("select-answer-format").value);
   settings.rounds=Math.max(1,parseInt($("input-rounds").value)||10);
   settings.duration=limitarDuracao($("input-duration").value); $("input-duration").value=settings.duration;
-  settings.replays=parseInt($("select-replays").value);
+  settings.replays=limitarReplays($("select-replays").value);
+  settings.replaysAtivo=$("check-replays-ativo").checked;
   settings.scoring=$("check-scoring").checked;
   settings.autoplay=$("check-autoplay").checked;
   settings.revelarCorreta=$("check-revelar-correta").checked;
@@ -3860,6 +3923,7 @@ $("btn-start").addEventListener("click",()=>{
   $("input-espera-audio").value=settings.esperaAudio;
   const pulosSingle=lerControlesPular("check-");
   settings.pularAtivo=pulosSingle.pularAtivo;
+  settings.desistirAtivo=$("check-desistir-ativo").checked;
   settings.pulosMax=pulosSingle.pulosMax;
   $("input-pulos-max").value=settings.pulosMax;
   settings.filterType=tipo; settings.filterValues=selecionados;
@@ -3883,6 +3947,9 @@ function iniciarPartida(filtradas, filtroLabel, fontePrincipal){
     historico:[], pontos:0, sequencia:0, maiorSequencia:0,
     esperaAudio:limitarEsperaAudio(settings.esperaAudio),
     pularAtivo:settings.pularAtivo!==false,
+    replaysAtivo:settings.replaysAtivo!==false,
+    replaysAtivo:settings.replaysAtivo!==false,
+    desistirAtivo:settings.desistirAtivo!==false,
     pulosMax:limitarPulosMax(settings.pulosMax),
     pularModo:settings.pularModo==="direto"?"direto":"votacao",
     replayModo:settings.replayModo==="direto"?"direto":"votacao", pulosUsados:0,
@@ -3963,6 +4030,12 @@ function carregarRodada(){
 }
 function atualizarBotaoPularSingle(){
   const btn=$("btn-skip-single"), nota=$("skip-single-note");
+  const btnD=$("btn-desistir-single"), notaD=$("desistir-single-note");
+  if(btnD&&partida){
+    btnD.style.display=partida.desistirAtivo?"":"none";
+    btnD.disabled=!!partida.respondeu;
+    if(notaD) notaD.style.display=partida.desistirAtivo?"":"none";
+  }
   if(!btn||!partida) return;
   const pode=partida.pularAtivo&&!partida.respondeu&&
     (pulosIlimitados(partida.pulosMax)||partida.pulosUsados<partida.pulosMax);
@@ -4004,6 +4077,10 @@ function pularRodadaProblema(){
   if(!partida||partida.respondeu) return;
   substituirRodadaSemContar();
 }
+$("btn-desistir-single").addEventListener("click",()=>{
+  if(!partida||partida.respondeu||!partida.desistirAtivo) return;
+  finalizarRodada(false,-1,true);
+});
 $("btn-skip-single").addEventListener("click",()=>{
   if(!partida||partida.respondeu||!partida.pularAtivo) return;
   if(!pulosIlimitados(partida.pulosMax)&&partida.pulosUsados>=partida.pulosMax){
@@ -4079,7 +4156,7 @@ function ouvirTrecho(){
                           pularRodadaProblema(); };
   const btnPlay=$("btn-play");
   const jaOuviu=partida.primeiraOuvidaEm>0;
-  if(jaOuviu && partida.replaysUsados>=settings.replays){
+  if(jaOuviu && (partida.replaysAtivo===false || (!replaysIlimitados(settings.replays) && partida.replaysUsados>=limitarReplays(settings.replays)))){
     toast("Acabaram os replays desta rodada. 😅","error"); return;
   }
   audioMotor.aoPreparando=()=>{
@@ -4109,7 +4186,7 @@ function ouvirTrecho(){
   const ok=audioMotor.tocar(partida.duracao,
     ()=>{ // trecho terminou
       if(partida.respondeu) return;
-      const restantes=settings.replays>=99?"∞":Math.max(0,settings.replays-partida.replaysUsados);
+      const restantes=replaysIlimitados(settings.replays)?"∞":Math.max(0,limitarReplays(settings.replays)-partida.replaysUsados);
       btnPlay.disabled=restantes===0;
       btnPlay.textContent=restantes===0?"▶ Sem replays":"▶ Ouvir de novo ("+restantes+")";
       $("status-text").textContent=(settings.tempoResposta||0)
@@ -4201,7 +4278,7 @@ function calcularPontos(acertou){
   if(desconto) partes.push("−"+desconto+" de replays");
   return {pontos,detalhe:partes.join(" · ")};
 }
-function finalizarRodada(acertou, indiceEscolhido){
+function finalizarRodada(acertou, indiceEscolhido, desistiu){
   partida.respondeu=true;
   atualizarBotaoPularSingle();
   clearInterval(partida.timerPrazo);
@@ -4245,7 +4322,7 @@ function finalizarRodada(acertou, indiceEscolhido){
   else partida.sequencia=0;
   checarConquistas(false);
   $("game-points").textContent=partida.pontos+" pts";
-  $("reveal-verdict").textContent=acertou?"🎉 Acertou!":"😅 Não foi dessa vez";
+  $("reveal-verdict").textContent=desistiu?"🏳️ Você desistiu da rodada":acertou?"🎉 Acertou!":"😅 Não foi dessa vez";
   $("reveal-era").innerHTML=revelar
     ? (acertou?"É <b>":"Era <b>")+esc(m.titulo)+"</b> — "+esc(m.artista)+
       (m.ano?' <span class="muted">('+m.ano+')</span>':"")
@@ -7126,7 +7203,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
           ocultarProblema:true,fontePrincipal:"youtube",
           usarPreviaReserva:true,usarMp3Reserva:true,
           revelarCorreta:true,tempoResposta:0,
-          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"votacao",
+          esperaAudio:20,pularAtivo:true,pulosMax:9999,pularModo:"votacao",replayModo:"votacao",desistirModo:"votacao",estatisticasTv:true,replaysAtivo:true,
           preset:"personalizado",
           exigirPronto:true,inicioAutomatico:true,contagemInicio:10},
   souAnfitriao:false, timers:[], ultimaReacao:0, musicaAtual:null,
@@ -7140,7 +7217,7 @@ const mp={ modo:"sem-tv", codigo:"", estado:"lobby", jogadores:[], rodada:0,
   destinoAudioSincronizado:false, ultimoBloqueioAudioHost:null,
   tvAudioLiberadoLocal:false, tvTocandoChave:"", tvEventoVisto:"",
   tvCaiuAvisado:false, tvModalAberto:false, tvReconhecida:false,
-  prazoRespostaAte:0, replayAte:0, pulosUsados:0, voteiPularChave:"" };
+  prazoRespostaAte:0, replayAte:0, pulosUsados:0, voteiPularChave:"", voteiDesistirChave:"" };
 function mpTimer(fn,ms){ const t=setTimeout(fn,ms); mp.timers.push(t); return t; }
 /* Paridade Single × Multiplayer (v3.1, pedido do Fábio): tudo que o
    single tem de personalização existe no multiplayer. Quem manda:
@@ -7174,6 +7251,8 @@ function opcoesPartidaDoPerfil(){
     pulosMax:limitarPulosMax(settings.pulosMax),
     pularModo:settings.pularModo==="direto"?"direto":"votacao",
     replayModo:settings.replayModo==="direto"?"direto":"votacao",
+    desistirModo:settings.desistirModo==="direto"?"direto":"votacao",
+    estatisticasTv:true,
     preset:PRESETS[settings.preset]?settings.preset:"personalizado" };
 }
 function normalizarOpcoesMp(bruto){
@@ -7199,9 +7278,12 @@ function normalizarOpcoesMp(bruto){
     ? parseInt(o.tempoResposta) : 0;
   o.esperaAudio=limitarEsperaAudio(o.esperaAudio);
   o.pularAtivo=o.pularAtivo!==false;
+  o.replaysAtivo=o.replaysAtivo!==false;
   o.pulosMax=limitarPulosMax(o.pulosMax);
   o.pularModo=o.pularModo==="direto"?"direto":"votacao";
   o.replayModo=o.replayModo==="direto"?"direto":"votacao";
+  o.estatisticasTv=o.estatisticasTv!==false;
+  o.desistirModo=o.desistirModo==="direto"?"direto":"votacao";
   if(!PRESETS[o.preset]) o.preset="personalizado";
   o.exigirPronto=o.exigirPronto!==false;
   o.inicioAutomatico=o.inicioAutomatico!==false; /* v3.4: padrão ligado */
@@ -7565,6 +7647,7 @@ const TransporteReal={
   async responder(valor){
     if(mp.estado!=="tocando"||mp.preparando) return;
     const eu=euMp(); if(!eu||eu.respondeu) return;
+    if(((mp.rodadaDados||{}).desistiram||[]).includes(mp.euId)) return; /* desistiu: não responde mais nesta rodada */
     const tempo=mp.desbloqueouEm
       ? Math.max(0,(performance.now()-mp.desbloqueouEm)/1000)
       : mp.opcoes.duration;
@@ -7604,6 +7687,27 @@ const TransporteReal={
       p_reacao:{ id:"voto-pular", rodada:mp.rodada,
         tentativa:(mp.rodadaDados||{}).tentativa||0, em:Date.now() } }); }catch(e){}
     if(mp.souAnfitriao){ mpHostChecarVotosPular(); mpHostEscreverEstado(); }
+    else mpLerSala(false);
+  },
+  async votarDesistir(){
+    /* Desistir da rodada (v3.6.3): diferente de pular — encerra a
+       rodada atual (quem não respondeu fica "não respondeu").
+       Votação ou direto, conforme o anfitrião escolheu no lobby. */
+    if(mp.souTv||mp.estado!=="tocando") return;
+    const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+    if(mp.voteiDesistirChave===chave) return;
+    mp.voteiDesistirChave=chave;
+    if(mp.rodadaDados){
+      mp.rodadaDados.votosDesistir=mp.rodadaDados.votosDesistir||[];
+      if(!mp.rodadaDados.votosDesistir.includes(mp.euId))
+        mp.rodadaDados.votosDesistir.push(mp.euId);
+    }
+    renderizarPartidaMp();
+    try{ await mpRpc("songguess_sala_jogador",{ p_codigo:mp.codigo,
+p_jogador_token: mp.meuToken,
+      p_reacao:{ id:"voto-desistir", rodada:mp.rodada,
+        tentativa:(mp.rodadaDados||{}).tentativa||0, em:Date.now() } }); }catch(e){}
+    if(mp.souAnfitriao){ mpHostChecarVotosDesistir(); mpHostEscreverEstado(); }
     else mpLerSala(false);
   },
   async votarReplay(){
@@ -7766,6 +7870,7 @@ function mpAplicarLeitura(dados){
       mpHostChecarContagemAutomatica();
     if(["preparando","tocando"].includes(mp.estado)) mpHostChecarVotosPular();
     if(mp.estado==="tocando") mpHostChecarVotosReplay();
+    if(mp.estado==="tocando") mpHostChecarVotosDesistir();
     if(mp.estado==="tocando") mpHostChecarRespostas();
     if(telaAtual==="screen-mp-game"&&mp.estado!=="contagem")
       renderizarPartidaMp();
@@ -7909,12 +8014,14 @@ function abrirLobby(){
     $("mp-opt-answer-format").value=formatoValido(mp.opcoes.answerFormat);
     $("mp-opt-reveal").value=mp.opcoes.revealTime;
     $("mp-opt-replays").value=String(mp.opcoes.replays);
+    aplicarEstadoReplays("mp-opt-replays-ativo","mp-opt-replays","grupo-replays-mp",mp.opcoes.replaysAtivo);
     $("mp-opt-filter-type").value=mp.opcoes.filterType||"tudo";
     $("mp-opt-cover-mode").value=mp.opcoes.coverMode;
     $("mp-opt-blur-level").value=mp.opcoes.blurLevel;
     atualizarControlesCapaMp();
     $("mp-opt-genre-hint").checked=mp.opcoes.genreHint!==false;
     $("mp-opt-scoring").checked=mp.opcoes.scoring!==false;
+    $("mp-opt-estatisticas-tv").checked=mp.opcoes.estatisticasTv!==false;
     $("mp-opt-autoplay").checked=mp.opcoes.autoplay!==false;
     $("mp-opt-hide-broken").checked=mp.opcoes.ocultarProblema!==false;
     $("mp-opt-fonte-principal").value=fontePrincipalValida(mp.opcoes.fontePrincipal);
@@ -7928,6 +8035,7 @@ function abrirLobby(){
     preencherControlesPular("mp-opt-",mp.opcoes.pularAtivo,mp.opcoes.pulosMax);
     $("mp-opt-pular-modo").value=mp.opcoes.pularModo==="direto"?"direto":"votacao";
     $("mp-opt-replay-modo").value=mp.opcoes.replayModo==="direto"?"direto":"votacao";
+    $("mp-opt-desistir-modo").value=mp.opcoes.desistirModo==="direto"?"direto":"votacao";
     atualizarPresetMpUI();
     $("mp-opt-exigir-pronto").checked=mp.opcoes.exigirPronto!==false;
     $("mp-opt-inicio").value=mp.opcoes.inicioAutomatico?"automatico":"manual";
@@ -7996,12 +8104,14 @@ function lerOpcoesLobby(){
   mp.opcoes.answerFormat=formatoValido($("mp-opt-answer-format").value);
   mp.opcoes.revealTime=Math.min(10,Math.max(0,parseInt($("mp-opt-reveal").value)||0));
   mp.opcoes.replays=limitarReplays($("mp-opt-replays").value);
+  mp.opcoes.replaysAtivo=$("mp-opt-replays-ativo").checked;
   mp.opcoes.filterType=tipo; mp.opcoes.filterValues=selecionados;
   mp.opcoes.filtroRotulo=rotuloFiltro(tipo,selecionados);
   mp.opcoes.coverMode=$("mp-opt-cover-mode").value;
   mp.opcoes.blurLevel=$("mp-opt-blur-level").value;
   mp.opcoes.genreHint=$("mp-opt-genre-hint").checked;
   mp.opcoes.scoring=$("mp-opt-scoring").checked;
+  mp.opcoes.estatisticasTv=$("mp-opt-estatisticas-tv").checked;
   mp.opcoes.autoplay=$("mp-opt-autoplay").checked;
   mp.opcoes.ocultarProblema=$("mp-opt-hide-broken").checked;
   mp.opcoes.fontePrincipal=fontePrincipalValida($("mp-opt-fonte-principal").value);
@@ -8014,7 +8124,9 @@ function lerOpcoesLobby(){
   mp.opcoes.pularAtivo=pulos.pularAtivo; mp.opcoes.pulosMax=pulos.pulosMax;
   mp.opcoes.pularModo=$("mp-opt-pular-modo").value==="direto"?"direto":"votacao";
   mp.opcoes.replayModo=$("mp-opt-replay-modo").value==="direto"?"direto":"votacao";
+  mp.opcoes.desistirModo=$("mp-opt-desistir-modo").value==="direto"?"direto":"votacao";
   settings.pularModo=mp.opcoes.pularModo; settings.replayModo=mp.opcoes.replayModo;
+  settings.desistirModo=mp.opcoes.desistirModo;
   mp.opcoes.exigirPronto=$("mp-opt-exigir-pronto").checked;
   mp.opcoes.inicioAutomatico=$("mp-opt-inicio").value==="automatico";
   mp.opcoes.contagemInicio=Math.min(30,Math.max(5,
@@ -8072,10 +8184,10 @@ $("mp-opt-filter-type").addEventListener("change",()=>{ atualizarFiltroMp(); mpO
 $("mp-opt-rounds").addEventListener("input",()=>{ atualizarContagemFiltroMp(); mpOpcoesLobbyMudaram(); });
 ["mp-opt-duration","mp-opt-mode","mp-opt-reveal","mp-opt-replays",
  "mp-opt-cover-mode","mp-opt-blur-level","mp-opt-genre-hint","mp-opt-scoring",
- "mp-opt-autoplay","mp-opt-hide-broken","mp-opt-fonte-principal",
+ "mp-opt-autoplay","mp-opt-hide-broken","mp-opt-fonte-principal","mp-opt-estatisticas-tv",
  "mp-opt-preview-reserve","mp-opt-mp3-reserve",
  "mp-opt-revelar-correta","mp-opt-tempo-resposta",
- "mp-opt-espera-audio","mp-opt-pular-ativo","mp-opt-pulos-max","mp-opt-pular-modo","mp-opt-replay-modo",
+ "mp-opt-espera-audio","mp-opt-replays-ativo","mp-opt-pular-ativo","mp-opt-pulos-max","mp-opt-pular-modo","mp-opt-replay-modo","mp-opt-desistir-modo",
  "mp-opt-exigir-pronto","mp-opt-inicio","mp-opt-contagem"].forEach(id=>
   $(id).addEventListener("change",()=>{
     $("mp-inicio-grupo").style.display=$("mp-opt-exigir-pronto").checked?"block":"none";
@@ -8084,6 +8196,9 @@ $("mp-opt-rounds").addEventListener("input",()=>{ atualizarContagemFiltroMp(); m
     atualizarControlesCapaMp(); atualizarCoerenciaPular("mp-opt-");
     if(id==="mp-opt-pulos-max")
       $("mp-opt-pulos-max").value=limitarPulosMax($("mp-opt-pulos-max").value);
+    if(id==="mp-opt-replays-ativo") aplicarEstadoReplays("mp-opt-replays-ativo","mp-opt-replays","grupo-replays-mp",$("mp-opt-replays-ativo").checked);
+    if(id==="mp-opt-replays")
+      $("mp-opt-replays").value=limitarReplays($("mp-opt-replays").value);
     if(id==="mp-opt-fonte-principal"){
       mp.fonteManualTv=true;
       $("mp-fonte-principal-desc").textContent=
@@ -8172,36 +8287,44 @@ async function abrirOpcoesPessoaisMp(){
   prepararOpcoesPessoaisMp();
 }
 $("btn-mp-pessoal").addEventListener("click",abrirOpcoesPessoaisMp);
+$("btn-mp-stats").addEventListener("click",abrirEstatisticasMp);
+$("btn-game-stats").addEventListener("click",()=>{
+  abrirModal("🏆 Estatísticas da partida",estatisticasSingleHTML(),[{rotulo:"Fechar",valor:true}]);
+});
 function replaysRestantesMp(){
+  if(mp.opcoes.replaysAtivo===false) return 0;
   const limite=limitarReplays(mp.opcoes.replays);
-  if(limite>=99) return Infinity;
+  if(limite>=9999) return Infinity;
   return Math.max(0,limite-(mp.replaysUsados||0));
 }
 function rotuloRestantesReplayMp(){
   const restam=replaysRestantesMp();
   if(restam===Infinity) return "∞ (ilimitado)";
-  return restam+(restam===1?" restante":" restantes");
+  return String(restam); /* v3.6.3: sem redundância ("restam 3", não "restam 3 restantes") */
 }
 /* Contador de ouvir de novo: aparece em TODOS — TV, jogadora e
    anfitrião — e atualiza para todos quando alguém usa (o estado da
    sala carrega replaysUsados; a TV sinaliza e o anfitrião publica). */
 function contadorReplayHTML(){
   const limite=limitarReplays(mp.opcoes.replays);
-  if(limite<=0)
-    return '<p class="small muted" id="mp-replay-contador">🔁 Ouvir de novo: desligado pelo anfitrião (restam 0).</p>';
+  if(mp.opcoes.replaysAtivo===false||limite<=0)
+    return '<p class="small muted" id="mp-replay-contador">🔁 Ouvir de novo: desligado pelo anfitrião.</p>';
   const usados=mp.replaysUsados||0;
-  return '<p class="small" id="mp-replay-contador" style="font-weight:700">🔁 Ouvir de novo: restam <b>'+
-    rotuloRestantesReplayMp()+'</b> nesta rodada'+
+  const restamTxt=replaysRestantesMp()===Infinity?"∞ (ilimitado)":
+    (replaysRestantesMp()===1?"resta 1":"restam "+replaysRestantesMp());
+  return '<p class="small" id="mp-replay-contador" style="font-weight:700">🔁 Ouvir de novo: <b>'+
+    restamTxt+'</b> nesta rodada'+
     (usados?' <span class="muted">(já repetiu '+usados+(usados===1?" vez":" vezes")+')</span>':"")+"</p>";
 }
 function rotuloReplayMp(){
-  return "🔁 Ouvir de novo (restam "+rotuloRestantesReplayMp()+")";
+  const r=replaysRestantesMp();
+  return "🔁 Ouvir de novo ("+(r===Infinity?"∞":r===1?"resta 1":"restam "+r)+")";
 }
 function replayDisponivelMp(){
   const quemToca=(mp.souTv&&audioNaTvAtivo())||
     (mp.souAnfitriao&&!audioNaTvAtivo());
-  return quemToca&&mp.estado==="tocando"&&!mp.replayPreparando&&
-         mp.replaysUsados<mp.opcoes.replays;
+  return mp.opcoes.replaysAtivo!==false&&quemToca&&mp.estado==="tocando"&&!mp.replayPreparando&&
+         (replaysIlimitados(mp.opcoes.replays)||mp.replaysUsados<limitarReplays(mp.opcoes.replays));
 }
 function tocarDeNovoMp(){
   if(!replayDisponivelMp()) return;
@@ -8237,7 +8360,7 @@ function botaoReplayHTML(){
      voto e quem executa é o anfitrião (pedido para a TV) ou ele
      mesmo tocando, conforme o modo e o limite escolhidos. */
   const limite=limitarReplays(mp.opcoes.replays);
-  if(limite<=0) return contadorReplayHTML();
+  if(mp.opcoes.replaysAtivo===false||limite<=0) return contadorReplayHTML();
   const destino=audioNaTvAtivo()?"na TV":"no celular do anfitrião";
   if(mp.souTv){
     return contadorReplayHTML()+
@@ -8253,7 +8376,7 @@ function botaoReplayHTML(){
         ?"✔️ Você pediu para ouvir de novo"
         :"✔️ Você votou para ouvir de novo")
     :mp.opcoes.replayModo==="direto"?rotuloReplayMp()
-    :"🗳️ Votar para ouvir de novo (restam "+rotuloRestantesReplayMp()+")";
+    :"🗳️ Votar para ouvir de novo ("+(restam===Infinity?"∞":restam===1?"resta 1":"restam "+restam)+")";
   return '<button class="btn btn-outline" id="mp-btn-replay"'+
     (podeClicar?"":" disabled")+">"+rotulo+"</button>"+
     contadorReplayHTML()+votacaoReplayHTML()+
@@ -8294,7 +8417,7 @@ function resumoOpcoesMpHTML(){
     "⏱️ Avanço depois de responder: <b>"+
     (o.revealTime>0?("automático em "+o.revealTime+"s"):"manual pelo anfitrião")+
     "</b> · 🔁 ouvir de novo: <b>"+
-    (o.replays>=99?"sem limite nesta rodada":o.replays<=0?"não pode repetir":"até "+o.replays+(o.replays===1?" vez":" vezes")+" nesta rodada")+"</b><br>"+
+    rotuloReplaysMax(o.replays)+"</b><br>"+
     "⚠️ Músicas com problema <b>"+(o.ocultarProblema!==false?"ocultas":"podem entrar")+
     "</b> · 🎧 fonte principal: <b>"+
     FONTE_PRINCIPAL_ROTULO[fontePrincipalValida(o.fontePrincipal)]+
@@ -8306,10 +8429,12 @@ function resumoOpcoesMpHTML(){
     " · ⏭️ pular por votação: <b>"+
     (o.pularAtivo===false?"desligado"
       :"ligado, "+(o.pularModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+", pulos "+rotuloPulosMax(o.pulosMax))+
+    " · 🏳️ desistir da rodada: <b>"+
+    (o.desistirModo==="direto"?"sem votação, direto ao clicar (só quem clicou desiste)":"por votação, mais de 50% (só quem votou desiste)")+"</b>"+
     " · 🔁 ouvir de novo: <b>"+
     (o.replays<=0?"desligado"
       :(o.replayModo==="direto"?"direto ao clicar":"por votação, mais de 50%")+
-       ", até "+(o.replays>=99?"sem limite":o.replays)+" por rodada")+
+       ", "+rotuloReplaysMax(o.replays))+
     "</b><br>"+
     (o.exigirPronto!==false
       ? "✅ <b>“Estou pronto” exigido</b> de todos"+
@@ -8633,7 +8758,7 @@ function mpHostRodada(tentativa){
   mp.estado="preparando"; mp.preparando=true;
   mp.rodadaDados={ tentativa:tentativa||0, opcoesBase:opcoesBase||[],
     capa:capaDaMusica(m)||"", genero:m.genero||"", replaysUsados:0,
-    votosPular:[], votosReplay:[], replayPedido:0, pulosUsados:mp.pulosUsados||0,
+    votosPular:[], votosReplay:[], votosDesistir:[], desistiram:[], replayPedido:0, pulosUsados:mp.pulosUsados||0,
     aguardandoPlay:mp.opcoes.autoplay===false,
     prazoRespostaAte:0,
     musicaReveal:null, certaReveal:"",
@@ -8871,6 +8996,57 @@ function mpHostChecarVotosPular(){
   }
   if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
 }
+function votosDesistirNecessarios(){
+  return mp.opcoes.desistirModo==="direto"?1:Math.floor(jogadoresReais().length/2)+1;
+}
+function mpHostChecarVotosDesistir(){
+  /* Desistência INDIVIDUAL (v3.6.3, refinamento do Fábio): desistir
+     nunca encerra a rodada dos outros. Direto: desiste só quem
+     clicou. Votação: aprovada por mais de 50%, desiste só quem
+     votou. Quem desistiu fica "não respondeu", não responde mais
+     nesta rodada, e o reveal só vem quando todos responderem ou
+     desistirem (mpHostChecarRespostas). */
+  if(!mp.souAnfitriao||mp.estado!=="tocando"||!mp.rodadaDados) return;
+  const tentativa=mp.rodadaDados.tentativa||0;
+  const votos=new Set(mp.rodadaDados.votosDesistir||[]);
+  jogadoresReais().forEach(j=>{
+    if(j.reacao&&j.reacao.id==="voto-desistir"&&
+       j.reacao.rodada===mp.rodada&&(j.reacao.tentativa||0)===tentativa)
+      votos.add(j.id);
+  });
+  const lista=[...votos].filter(id=>jogadoresReais().some(j=>j.id===id));
+  const antes=JSON.stringify([mp.rodadaDados.votosDesistir||[],mp.rodadaDados.desistiram||[]]);
+  mp.rodadaDados.votosDesistir=lista;
+  const aprovado=mp.opcoes.desistirModo==="direto"||lista.length>=votosDesistirNecessarios();
+  if(aprovado&&lista.length){
+    const ja=new Set(mp.rodadaDados.desistiram||[]);
+    lista.forEach(id=>ja.add(id));
+    mp.rodadaDados.desistiram=[...ja];
+  }
+  const depois=JSON.stringify([mp.rodadaDados.votosDesistir,mp.rodadaDados.desistiram||[]]);
+  if(antes!==depois){ mpHostEscreverEstado(); renderizarPartidaMp(); }
+  mpHostChecarRespostas();
+}
+function votacaoDesistirHTML(comBotao){
+  if(mp.estado!=="tocando") return "";
+  const votos=(mp.rodadaDados&&mp.rodadaDados.votosDesistir)||[];
+  const total=jogadoresReais().length;
+  const precisa=votosDesistirNecessarios();
+  const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
+  const euVotei=votos.includes(mp.euId)||
+    mp.voteiDesistirChave===mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0);
+  let html='<div class="votacao-pular"><b>🏳️ Desistir da rodada</b>'+
+    '<p class="small" style="margin:4px 0">Votos: <b>'+votos.length+" de "+total+
+    "</b> ("+(mp.opcoes.desistirModo==="direto"?"sem votação: 1 clique desiste":"precisa de mais de 50%: "+precisa)+")"+
+    (nomes.length?" — "+esc(nomes.join(", ")):"")+"</p>"+
+    '<p class="small muted" style="margin:4px 0">Desistir é individual: só quem desistiu fica “não respondeu” — os outros continuam jogando. Diferente de pular, que troca a música sem contabilizar.</p>'+
+    (((mp.rodadaDados||{}).desistiram||[]).length?'<p class="small" style="margin:4px 0">🏳️ Desistiu nesta rodada: <b>'+esc(jogadoresReais().filter(j=>((mp.rodadaDados||{}).desistiram||[]).includes(j.id)).map(j=>j.nome).join(", "))+'</b></p>':"");
+  if(comBotao&&!mp.souTv)
+    html+='<button class="btn btn-outline btn-small" id="mp-btn-votar-desistir" style="width:auto;margin-top:4px"'+
+      (euVotei?" disabled":"")+">"+
+      (euVotei?(mp.opcoes.desistirModo==="direto"?"🏳️ Você desistiu desta rodada":"✔️ Você votou para desistir"):"🏳️ Desistir da rodada")+"</button>";
+  return html+"</div>";
+}
 function votacaoPularHTML(comBotao){
   if(mp.opcoes.pularAtivo===false) return "";
   if(!["preparando","tocando"].includes(mp.estado)) return "";
@@ -8900,7 +9076,7 @@ function votacaoPularHTML(comBotao){
 }
 function mpHostChecarVotosReplay(){
   if(!mp.souAnfitriao||mp.estado!=="tocando"||!mp.rodadaDados) return;
-  if(mp.opcoes.replays<=0||mp.replaysUsados>=mp.opcoes.replays) return;
+  if(limitarReplays(mp.opcoes.replays)<=0||(!replaysIlimitados(mp.opcoes.replays)&&mp.replaysUsados>=limitarReplays(mp.opcoes.replays))) return;
   const tentativa=mp.rodadaDados.tentativa||0;
   const votos=new Set(mp.rodadaDados.votosReplay||[]);
   jogadoresReais().forEach(j=>{
@@ -8944,7 +9120,8 @@ function mpHostChecarRespostas(){
   const agora=Date.now();
   const ativos=jogadoresReais().filter(j=>j.ehAnfitriao||
     !j.vistoEm||agora-new Date(j.vistoEm).getTime()<20000);
-  if(ativos.length&&ativos.every(j=>j.respondeu)&&!mp.revealAgendado){
+  const desistiram=(mp.rodadaDados&&mp.rodadaDados.desistiram)||[];
+  if(ativos.length&&ativos.every(j=>j.respondeu||desistiram.includes(j.id))&&!mp.revealAgendado){
     mp.revealAgendado=true;
     mpLimparTimers();
     mpTimer(()=>mpHostReveal(),900);
@@ -9048,6 +9225,43 @@ async function mpHostRevanche(){
   abrirLobby();
   toast("Revanche! Marquem “Estou pronto” de novo. 🔁","success");
 }
+/* Estatísticas da partida (v3.6.3, pedido do Fábio): botão 🏆 com
+   acertos/erros/pontuação. Erros = rodadas já reveladas sem acerto
+   (inclui "não respondeu"); a rodada atual nunca vaza resposta. */
+function rodadasConcluidasMp(){
+  if(mp.estado==="podio") return mp.totalRodadas||mp.rodada||0;
+  return mp.estado==="reveal" ? mp.rodada+1 : mp.rodada;
+}
+function estatisticasMpHTML(){
+  const concluidas=rodadasConcluidasMp();
+  const linhas=rankingMp().map(j=>{
+    const erros=Math.max(0,concluidas-(j.acertos||0));
+    return "<tr><td>"+esc(j.nome)+"</td><td>✅ "+(j.acertos||0)+"</td><td>❌ "+erros+
+      "</td><td><b>"+(mp.opcoes.scoring===false?"—":(j.pontos||0)+" pts")+"</b></td></tr>";
+  }).join("");
+  return '<p class="small muted">Rodadas concluídas: '+concluidas+" de "+(mp.totalRodadas||concluidas)+"</p>"+
+    '<table class="stats-table"><thead><tr><th>Jogador</th><th>Acertos</th><th>Erros</th><th>Pontuação</th></tr></thead><tbody>'+
+    linhas+"</tbody></table>";
+}
+function abrirEstatisticasMp(){
+  abrirModal("🏆 Estatísticas da partida",estatisticasMpHTML(),[{rotulo:"Fechar",valor:true}]);
+}
+function estatisticasSingleHTML(){
+  const hist=(typeof partida!=="undefined"&&partida&&partida.historico)||[];
+  const acertos=hist.filter(h=>h.acertou).length;
+  const erros=hist.length-acertos;
+  const nome=(typeof perfilAtual!=="undefined"&&perfilAtual)?nomeExibicao(perfilAtual):"Você";
+  return '<p class="small muted">Rodadas concluídas: '+hist.length+" de "+((partida&&partida.total)||hist.length)+"</p>"+
+    '<table class="stats-table"><thead><tr><th>Jogador</th><th>Acertos</th><th>Erros</th><th>Pontuação</th></tr></thead><tbody>'+
+    "<tr><td>"+esc(nome)+"</td><td>✅ "+acertos+"</td><td>❌ "+erros+"</td><td><b>"+
+    (settings.scoring?((partida&&partida.pontos)||0)+" pts":"—")+"</b></td></tr></tbody></table>";
+}
+function atualizarBotaoEstatisticas(){
+  const mostrar=settings.mostrarEstatisticas!==false;
+  const b1=$("btn-game-stats"), b2=$("btn-mp-stats");
+  if(b1) b1.style.display=mostrar?"":"none";
+  if(b2) b2.style.display=(mostrar&&!mp.souTv)?"":"none";
+}
 function rankingMp(){
   return jogadoresReais().sort((a,b)=>mp.opcoes.scoring===false
     ? b.acertos-a.acertos||b.pontos-a.pontos
@@ -9081,6 +9295,7 @@ function atualizarVisaoMp(){
      nesta parte, sem seletor "ver como", sem trocar na mão. */
   $("app-container").classList.toggle("wide",!!mp.souTv);
   document.body.classList.toggle("tv-mode",!!mp.souTv);
+  atualizarBotaoEstatisticas();
   $("mp-reactions").style.display=mp.souTv?"none":"grid";
   $("mp-reactions-note").style.display=mp.souTv?"none":"block";
   $("mp-game-title").textContent=mp.estado==="podio"?"🏆 Resultado":
@@ -9181,7 +9396,7 @@ function renderizarPartidaTv(){
       corpo+='<p class="muted" style="font-size:22px">Autoplay desligado nas opções da partida: por isso pede clique a cada rodada. Para tocar sozinho a partida inteira, o anfitrião liga “Tocar automaticamente” no lobby. 📺</p>';
     }else{
       corpo+=loadingMusicaHTML(true,false); /* TV não tem pular: só votação nos celulares */
-      corpo+=votacaoPularHTML(false);
+      corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false);
       corpo+='<p class="muted" style="font-size:22px">A música está carregando aqui na TV — as alternativas liberam nos celulares quando o som começar. 🎵</p>';
     }
   }
@@ -9196,7 +9411,7 @@ function renderizarPartidaTv(){
     corpo+='<div class="tv-players">'+reais.map(j=>
       '<div class="tv-player '+(j.acertouUltima?"right":"wrongp")+'">'+
       avatarHTML(j.nome,j.foto,56)+"<span>"+esc(j.nome)+"</span>"+
-      '<span class="muted">'+(j.acertouUltima?"✅ acertou":j.respondeu?"❌ errou":"⏳ não respondeu")+"</span>"+
+      '<span class="muted">'+(j.acertouUltima?"✅ acertou":j.respondeu?"❌ errou":(((dados.desistiram)||[]).includes(j.id)?"🏳️ desistiu (não respondeu)":"⏳ não respondeu"))+"</span>"+
       '<span class="score" style="color:var(--primary);font-weight:800">'+rotuloPlacarMp(j)+"</span></div>"
     ).join("")+"</div>"+placarHTML();
     if(mp.opcoes.mode==="alternativas"&&(dados.opcoesBase||[]).length){
@@ -9232,7 +9447,9 @@ function renderizarPartidaTv(){
       ).join("")+"</div>";
     else corpo+='<p style="font-size:26px">✍️ Respondam digitando no celular!</p>';
     corpo+=botaoReplayHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
-    corpo+=votacaoPularHTML(false);
+    if(mp.opcoes.estatisticasTv!==false)
+      corpo+='<div class="info-abaixo"><h3>🏆 Estatísticas da partida</h3>'+estatisticasMpHTML()+"</div>";
+    corpo+=votacaoPularHTML(false)+votacaoDesistirHTML(false);
     corpo+='<div class="tv-players">'+reais.map(j=>
       '<div class="tv-player'+(j.respondeu?" answered":"")+'">'+
       avatarHTML(j.nome,j.foto,52)+"<span>"+esc(j.nome)+"</span>"+
@@ -9297,12 +9514,14 @@ function renderizarPartidaMp(){
     : reveal
     ? '<p class="muted">👀 Revelar a música correta está desligado — só quem acertou/errou e o placar.</p>'
     : "";
+  /* v3.6.3 (Fábio): alternativas no centro, as 4 visíveis sem rolar;
+     textos informativos abaixo das alternativas. */
   let corpo="";
-  corpo+=audioNaTvAtivo()
-    ? '<p class="small muted" style="margin-top:0">🎧 O áudio sai na TV — aqui é só responder.</p>'
+  let infoAbaixo=audioNaTvAtivo()
+    ? '<p class="small muted">🎧 O áudio sai na TV — aqui é só responder.</p>'
     : mp.souAnfitriao
-    ? '<p class="small muted" style="margin-top:0">🎧 Você é o anfitrião: o áudio sai neste celular e você também responde.</p>'
-    : '<p class="small muted" style="margin-top:0">🎧 O áudio sai no celular do anfitrião — aqui é só responder.</p>';
+    ? '<p class="small muted">🎧 Você é o anfitrião: o áudio sai neste celular e você também responde.</p>'
+    : '<p class="small muted">🎧 O áudio sai no celular do anfitrião — aqui é só responder.</p>';
   corpo+=capaMpHTML(reveal);
   if(!reveal) corpo+=badgeGeneroMpHTML();
   if(preparando){
@@ -9321,11 +9540,8 @@ function renderizarPartidaMp(){
   }
   if(!reveal&&!preparando){
     if(mp.replayPreparando) corpo+=loadingMusicaHTML(false);
-    corpo+=botaoReplayHTML()+notaAudioMpHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
-    if(mp.souAnfitriao)
-      corpo+='<button class="btn btn-outline" id="mp-btn-encerrar-rodada">⏭️ Encerrar rodada agora</button>'+
-        '<p class="small muted">Só encerra quando você apertar (ou todos responderem'+
-        ((mp.opcoes.tempoResposta||0)>0?" ou o tempo acabar":"")+'). Quem não respondeu fica “não respondeu”.</p>';
+    infoAbaixo+=botaoReplayHTML()+notaAudioMpHTML()+seloFonteMpHTML()+prazoRespostaMpHTML();
+    infoAbaixo+=votacaoDesistirHTML(true);
   }
   if(reveal){
     corpo+=era+
@@ -9341,6 +9557,8 @@ function renderizarPartidaMp(){
         : mp.souAnfitriao
           ? '<button class="btn" id="mp-btn-next-round">Próxima ▶</button>'
           : '<p class="muted" id="mp-countdown">⏳ Aguardando o anfitrião avançar…</p>');
+  }else if(((dados.desistiram)||[]).includes(mp.euId)){
+    corpo+='<p style="font-size:17px">🏳️ Você desistiu desta rodada.</p><p class="muted">A rodada continua para os outros — você volta na próxima.</p>';
   }else if(eu&&eu.respondeu){
     corpo+='<p style="font-size:17px">✔ Resposta enviada!</p><p class="muted">Aguardando os outros jogadores…</p>'+
       '<p class="small muted">'+jogadoresReais().filter(j=>j.respondeu).length+
@@ -9356,10 +9574,11 @@ function renderizarPartidaMp(){
   }else{
     corpo+='<div class="options-grid" id="mp-options"></div>';
   }
-  if(!reveal) corpo+=votacaoPularHTML(true);
+  if(!reveal) infoAbaixo+=votacaoPularHTML(true);
   if(!reveal&&jogadoresReais().length>1)
-    corpo+='<p class="small muted">'+jogadoresReais().map(j=>
-      esc(j.nome)+(j.respondeu?" ✔":" ⏳")).join(" · ")+"</p>";
+    infoAbaixo+='<p class="small muted">'+jogadoresReais().map(j=>
+      esc(j.nome)+(((dados.desistiram)||[]).includes(j.id)?" 🏳️ desistiu":j.respondeu?" ✔":" ⏳")).join(" · ")+"</p>";
+  if(!reveal) corpo+='<div class="info-abaixo">'+infoAbaixo+"</div>";
   const inputAntes=$("mp-input-answer");
   const textoDigitado=inputAntes?inputAntes.value:"";
   const focoDigitando=!!(inputAntes&&document.activeElement===inputAntes);
@@ -9371,8 +9590,8 @@ function renderizarPartidaMp(){
   if(btnReplay) btnReplay.onclick=()=>TransporteReal.votarReplay();
   const btnVotarPular=$("mp-btn-votar-pular");
   if(btnVotarPular) btnVotarPular.onclick=()=>TransporteReal.votarPular();
-  const btnEncerrar=$("mp-btn-encerrar-rodada");
-  if(btnEncerrar) btnEncerrar.onclick=()=>mpHostEncerrarRodada();
+  const btnDesistir=$("mp-btn-votar-desistir");
+  if(btnDesistir) btnDesistir.onclick=()=>TransporteReal.votarDesistir();
   const btnNextRound=$("mp-btn-next-round");
   if(btnNextRound) btnNextRound.onclick=()=>{ mpLimparTimers(); mpHostProxima(); };
   const btnPlayRound=$("mp-btn-play-round");
