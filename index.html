@@ -1273,7 +1273,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.6";
+const APP_VERSION = "3.6.7";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -4483,9 +4483,11 @@ document.addEventListener("keydown",e=>{
 /* ================= COMPARTILHAR ================= */
 function textoShareSingle(){
   const acertos=partida.historico.filter(h=>h.acertou).length;
-  const grid=partida.historico.map(h=>h.acertou?"🟩":"🟥").join("");
+  const desistencias=partida.historico.filter(h=>h.desistiu).length;
+  const grid=partida.historico.map(h=>h.desistiu?"🏳️":h.acertou?"🟩":"🟥").join("");
   let texto="🎧 "+APP_NAME+" — "+(perfilAtual?nomeExibicao(perfilAtual):"Jogador")+"\n";
-  texto+="✅ Acertos: "+acertos+"/"+partida.total;
+  const erros=Math.max(0,partida.historico.length-acertos-desistencias);
+  texto+="✅ Acertos: "+acertos+"/"+partida.total+" · ❌ Erros: "+erros+" · 🏳️ Desistências: "+desistencias;
   if(settings.scoring) texto+=" · 🏆 "+partida.pontos+" pontos";
   texto+="\n"+grid+"\n";
   texto+="🎚️ "+(PRESETS[settings.preset]?.rotulo||"Normal")+" · "+partida.filtroLabel+
@@ -9284,10 +9286,13 @@ function rotuloPlacarMp(j){
 }
 function textoShareMp(){
   const ranking=rankingMp();
+  const concluidas=rodadasConcluidasMp();
   let texto="👥 "+APP_NAME+" — sala "+mp.codigo+"\n";
   ranking.forEach((j,i)=>{
+    const desistencias=j.desistencias||0;
+    const erros=Math.max(0,concluidas-(j.acertos||0)-desistencias);
     texto+=["🥇","🥈","🥉"][i]||(i+1)+"º";
-    texto+=" "+j.nome+" — "+(mp.opcoes.scoring===false?rotuloPlacarMp(j):j.pontos+" pts ("+j.acertos+" acertos)")+"\n";
+    texto+=" "+j.nome+" — "+(mp.opcoes.scoring===false?"":j.pontos+" pts · ")+"✅ Acertos: "+(j.acertos||0)+" · ❌ Erros: "+erros+" · 🏳️ Desistências: "+desistencias+"\n";
   });
   texto+="\nJogue também: "+APP_URL;
   return texto;
