@@ -1160,7 +1160,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
           <option value="direto">👆 Direto: qualquer jogador clica e repete</option>
         </select></div>
     </div>
-    <p class="small muted" style="margin:2px 0 8px">Pular e ouvir de novo têm opções separadas (ativar/desativar, votação/direto e limite de cada um). Padrão dos dois: votação. A TV só mostra a votação — sem botão de pular nela.</p>
+    <p class="small muted" style="margin:2px 0 8px">Pular e ouvir de novo têm opções separadas (ativar/desativar, votação/direto e limite de cada um). Padrão dos dois: votação. O botão de ouvir de novo fica sempre no celular de cada jogador (com ou sem TV); a TV só mostra o contador e a votação — sem botão de pular nem de ouvir de novo nela.</p>
     <div class="switch-row"><div class="txt"><b>✅ Exigir “Estou pronto” de todos</b>
       <span>Ligado (padrão): cada um aperta “Estou pronto” e a partida só começa com todos prontos. Desligado: sem botão de pronto, você inicia quando quiser.</span></div>
       <label class="switch"><input type="checkbox" id="mp-opt-exigir-pronto" checked><span class="track"></span></label></div>
@@ -1240,7 +1240,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.1";
+const APP_VERSION = "3.6.2";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2112,6 +2112,7 @@ function normalizarSettings(bruto){
   s.pulosMax=limitarPulosMax(bruto&&bruto.pulosMax);
   s.pularModo=(bruto&&bruto.pularModo)==="direto"?"direto":"votacao";
   s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
+  s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:3);
   /* v3.4 (Fábio): todos prontos -> contagem automática POR PADRÃO;
      quem já escolheu "anfitrião confirma" mantém a escolha. */
   s.inicioAutomatico=!(bruto&&bruto.inicioAutomatico===false);
@@ -2128,6 +2129,12 @@ function limitarEsperaAudio(v){ const n=parseInt(v); return Number.isFinite(n)?M
    9999 = pulos ilimitados (padrão). O antigo 0 migra para 9999. */
 function limitarPulosMax(v){ const n=parseInt(v); if(!Number.isFinite(n)||n<=0) return 9999; return Math.min(9999,n); }
 function pulosIlimitados(v){ return limitarPulosMax(v)>=9999; }
+/* Replays por rodada: 0, 1, 2, 3 ou 99 (99 = ilimitado). O valor
+   pode vir como texto ("99") de configurações antigas/importadas:
+   sem parseInt, a validação estrita caía no padrão 3 — era o bug
+   relatado pela Bruna (ilimitado aparecendo como 3). */
+function limitarReplays(v){ const n=parseInt(v); return [0,1,2,3,99].includes(n)?n:3; }
+function replaysIlimitados(v){ return limitarReplays(v)>=99; }
 function rotuloPulosMax(v){ const n=limitarPulosMax(v); return n>=9999?"ilimitados (9999)":String(n); }
 function classeCapa(revelado){
   const modo=COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal";
@@ -7148,7 +7155,7 @@ function opcoesPartidaDoPerfil(){
     duration:limitarDuracao(settings.duration), mode:settings.mode||"alternativas",
     answerFormat:formatoValido(settings.answerFormat),
     revealTime:Math.min(10,Math.max(0,parseInt(settings.autoAdvance??5)||0)),
-    replays:[0,1,2,3,99].includes(settings.replays)?settings.replays:3,
+    replays:limitarReplays(settings.replays),
     filterType:settings.filterType||"tudo",
     filterValues:Array.isArray(settings.filterValues)?[...settings.filterValues]:[],
     coverMode:COVER_MODES.includes(settings.coverMode)?settings.coverMode:"blur-reveal",
@@ -7165,6 +7172,8 @@ function opcoesPartidaDoPerfil(){
     esperaAudio:limitarEsperaAudio(settings.esperaAudio),
     pularAtivo:settings.pularAtivo!==false,
     pulosMax:limitarPulosMax(settings.pulosMax),
+    pularModo:settings.pularModo==="direto"?"direto":"votacao",
+    replayModo:settings.replayModo==="direto"?"direto":"votacao",
     preset:PRESETS[settings.preset]?settings.preset:"personalizado" };
 }
 function normalizarOpcoesMp(bruto){
@@ -7174,7 +7183,7 @@ function normalizarOpcoesMp(bruto){
   o.mode=o.mode==="digitar"?"digitar":"alternativas";
   o.answerFormat=formatoValido(o.answerFormat);
   o.revealTime=Math.min(10,Math.max(0,parseInt(o.revealTime??5)||0));
-  o.replays=[0,1,2,3,99].includes(parseInt(o.replays))?parseInt(o.replays):3;
+  o.replays=limitarReplays(o.replays);
   o.filterType=o.filterType||"tudo";
   o.filterValues=Array.isArray(o.filterValues)?o.filterValues:[];
   o.filtroRotulo=o.filtroRotulo||rotuloFiltro(o.filterType,o.filterValues);
@@ -7601,7 +7610,8 @@ const TransporteReal={
     /* Ouvir de novo pelo celular de cada jogador: voto (ou direto,
        conforme o anfitrião escolheu); o trecho repete no aparelho
        que toca o som (TV ou anfitrião). TV não vota. */
-    if(mp.souTv||mp.estado!=="tocando"||mp.opcoes.replays<=0) return;
+    if(mp.souTv||mp.estado!=="tocando"||limitarReplays(mp.opcoes.replays)<=0||
+       mp.replaysUsados>=limitarReplays(mp.opcoes.replays)) return;
     const chave=mp.rodada+"|"+((mp.rodadaDados||{}).tentativa||0)+"|"+mp.replaysUsados;
     if(mp.voteiReplayChave===chave) return;
     mp.voteiReplayChave=chave;
@@ -7985,8 +7995,7 @@ function lerOpcoesLobby(){
   mp.opcoes.mode=$("mp-opt-mode").value;
   mp.opcoes.answerFormat=formatoValido($("mp-opt-answer-format").value);
   mp.opcoes.revealTime=Math.min(10,Math.max(0,parseInt($("mp-opt-reveal").value)||0));
-  mp.opcoes.replays=parseInt($("mp-opt-replays").value);
-  if(![0,1,2,3,99].includes(mp.opcoes.replays)) mp.opcoes.replays=3;
+  mp.opcoes.replays=limitarReplays($("mp-opt-replays").value);
   mp.opcoes.filterType=tipo; mp.opcoes.filterValues=selecionados;
   mp.opcoes.filtroRotulo=rotuloFiltro(tipo,selecionados);
   mp.opcoes.coverMode=$("mp-opt-cover-mode").value;
@@ -8163,11 +8172,30 @@ async function abrirOpcoesPessoaisMp(){
   prepararOpcoesPessoaisMp();
 }
 $("btn-mp-pessoal").addEventListener("click",abrirOpcoesPessoaisMp);
+function replaysRestantesMp(){
+  const limite=limitarReplays(mp.opcoes.replays);
+  if(limite>=99) return Infinity;
+  return Math.max(0,limite-(mp.replaysUsados||0));
+}
+function rotuloRestantesReplayMp(){
+  const restam=replaysRestantesMp();
+  if(restam===Infinity) return "∞ (ilimitado)";
+  return restam+(restam===1?" restante":" restantes");
+}
+/* Contador de ouvir de novo: aparece em TODOS — TV, jogadora e
+   anfitrião — e atualiza para todos quando alguém usa (o estado da
+   sala carrega replaysUsados; a TV sinaliza e o anfitrião publica). */
+function contadorReplayHTML(){
+  const limite=limitarReplays(mp.opcoes.replays);
+  if(limite<=0)
+    return '<p class="small muted" id="mp-replay-contador">🔁 Ouvir de novo: desligado pelo anfitrião (restam 0).</p>';
+  const usados=mp.replaysUsados||0;
+  return '<p class="small" id="mp-replay-contador" style="font-weight:700">🔁 Ouvir de novo: restam <b>'+
+    rotuloRestantesReplayMp()+'</b> nesta rodada'+
+    (usados?' <span class="muted">(já repetiu '+usados+(usados===1?" vez":" vezes")+')</span>':"")+"</p>";
+}
 function rotuloReplayMp(){
-  const limite=mp.opcoes.replays;
-  if(limite>=99) return "🔁 Tocar de novo";
-  const restam=Math.max(0,limite-mp.replaysUsados);
-  return "🔁 Tocar de novo ("+restam+(restam===1?" restante":" restantes")+")";
+  return "🔁 Ouvir de novo (restam "+rotuloRestantesReplayMp()+")";
 }
 function replayDisponivelMp(){
   const quemToca=(mp.souTv&&audioNaTvAtivo())||
@@ -8201,42 +8229,38 @@ function tocarDeNovoMp(){
   audioMotor.tocar(mp.opcoes.duration,()=>{},null);
 }
 function botaoReplayHTML(){
-  if(mp.opcoes.replays<=0)
-    return '<p class="small muted">🔁 Repetir o trecho: desligado pelo anfitrião.</p>';
-  const limiteTxt=mp.opcoes.replays>=99?"sem limite":"até "+mp.opcoes.replays+
-    (mp.opcoes.replays===1?" vez":" vezes");
-  const usadosTxt=mp.replaysUsados?" — já repetiu "+mp.replaysUsados+
-    (mp.replaysUsados===1?" vez":" vezes"):"";
+  /* v3.6.2 (Fábio): o botão de ouvir de novo fica SEMPRE no celular
+     de cada jogador (anfitrião e jogadora), com ou sem TV. A TV só
+     mostra o contador e a votação — o controle é nos celulares.
+     O som continua saindo no destino (TV ou anfitrião sem TV),
+     nunca no celular de quem clicou/votou: o clique viaja como
+     voto e quem executa é o anfitrião (pedido para a TV) ou ele
+     mesmo tocando, conforme o modo e o limite escolhidos. */
+  const limite=limitarReplays(mp.opcoes.replays);
+  if(limite<=0) return contadorReplayHTML();
+  const destino=audioNaTvAtivo()?"na TV":"no celular do anfitrião";
   if(mp.souTv){
-    if(mp.opcoes.replayModo!=="direto")
-      return '<p class="small muted">🔁 Ouvir de novo é por votação nos celulares ('+
-        limiteTxt+" nesta rodada"+usadosTxt+").</p>"+votacaoReplayHTML();
-    return '<button class="btn btn-outline" id="mp-btn-replay"'+
-      (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
+    return contadorReplayHTML()+
+      '<p class="small muted">🔁 O botão de ouvir de novo fica nos celulares dos jogadores — o trecho repete aqui na TV.</p>'+
+      votacaoReplayHTML();
   }
-  if(mp.opcoes.replayModo==="direto"&&!(mp.souAnfitriao&&!audioNaTvAtivo())){
-    /* direto: botão só na tela que toca o som (TV ou anfitrião) */
-    return '<p class="small muted">🔁 Ouvir de novo é direto '+
-      (audioNaTvAtivo()?"na TV":"no celular do anfitrião")+" ("+limiteTxt+
-      " nesta rodada"+usadosTxt+").</p>";
-  }
-  if(mp.opcoes.replayModo==="direto"){
-    return '<button class="btn btn-outline" id="mp-btn-replay"'+
-      (replayDisponivelMp()?"":" disabled")+">"+rotuloReplayMp()+"</button>";
-  }
-  /* votação: qualquer jogador clica no próprio celular */
-  const restam=mp.opcoes.replays>=99?99:mp.opcoes.replays-mp.replaysUsados;
+  const restam=replaysRestantesMp();
   const euVotei=mp.voteiReplayChave===mp.rodada+"|"+
     ((mp.rodadaDados||{}).tentativa||0)+"|"+mp.replaysUsados;
+  const podeClicar=mp.estado==="tocando"&&restam>0&&!euVotei&&!mp.replayPreparando;
+  const rotulo=restam===0?"🔁 Sem ouvir de novo nesta rodada"
+    :euVotei?(mp.opcoes.replayModo==="direto"
+        ?"✔️ Você pediu para ouvir de novo"
+        :"✔️ Você votou para ouvir de novo")
+    :mp.opcoes.replayModo==="direto"?rotuloReplayMp()
+    :"🗳️ Votar para ouvir de novo (restam "+rotuloRestantesReplayMp()+")";
   return '<button class="btn btn-outline" id="mp-btn-replay"'+
-    (mp.estado==="tocando"&&restam>0&&!euVotei?"":" disabled")+">"+
-    (euVotei?"✔️ Você votou para ouvir de novo"
-      :mp.opcoes.replayModo==="direto"?rotuloReplayMp()
-      :"🗳️ Votar para ouvir de novo ("+
-        (mp.opcoes.replays>=99?"sem limite":restam+" restantes")+")")+
-    "</button>"+votacaoReplayHTML()+
-    '<p class="small muted">🔁 O trecho repete '+(audioNaTvAtivo()?"na TV":"no celular do anfitrião")+
-    " ("+limiteTxt+" nesta rodada"+usadosTxt+").</p>";
+    (podeClicar?"":" disabled")+">"+rotulo+"</button>"+
+    contadorReplayHTML()+votacaoReplayHTML()+
+    '<p class="small muted">🔁 O trecho repete '+destino+
+    (mp.opcoes.replayModo==="direto"
+      ?" — qualquer jogador clica no próprio celular e repete na hora."
+      :" quando mais de 50% dos jogadores votarem.")+"</p>";
 }
 function notaAudioMpHTML(){
   return '<p class="small muted">'+esc(notaOndeSaiAudio())+'.</p>';
@@ -8904,9 +8928,10 @@ function mpHostChecarVotosReplay(){
   if(mudou){ mpHostEscreverEstado(); renderizarPartidaMp(); }
 }
 function votacaoReplayHTML(){
-  if(mp.opcoes.replays<=0||mp.estado!=="tocando") return "";
+  if(limitarReplays(mp.opcoes.replays)<=0||mp.estado!=="tocando") return "";
+  if(mp.opcoes.replayModo==="direto") return ""; /* direto não é votação */
   const votos=(mp.rodadaDados&&mp.rodadaDados.votosReplay)||[];
-  if(!votos.length&&mp.opcoes.replayModo!=="direto") return "";
+  if(!votos.length) return "";
   const total=jogadoresReais().length;
   const nomes=jogadoresReais().filter(j=>votos.includes(j.id)).map(j=>j.nome);
   return '<div class="votacao-pular"><b>🔁 Votação para ouvir de novo</b>'+
@@ -9224,7 +9249,7 @@ function renderizarPartidaTv(){
     tvChecarAudio(); renderizarPartidaMp();
   };
   const btnReplay=$("mp-btn-replay");
-  if(btnReplay) btnReplay.onclick=()=>(mp.souTv||mp.opcoes.replayModo==="direto")?tocarDeNovoMp():TransporteReal.votarReplay();
+  if(btnReplay) btnReplay.onclick=()=>TransporteReal.votarReplay();
   const btnTocar=$("mp-loading-tocar");
   if(btnTocar) btnTocar.onclick=()=>audioMotor.tentarDeNovo(true);
 }
@@ -9343,7 +9368,7 @@ function renderizarPartidaMp(){
   if(inputDepois&&textoDigitado) inputDepois.value=textoDigitado;
   if(inputDepois&&focoDigitando) inputDepois.focus();
   const btnReplay=$("mp-btn-replay");
-  if(btnReplay) btnReplay.onclick=()=>(mp.souTv||mp.opcoes.replayModo==="direto")?tocarDeNovoMp():TransporteReal.votarReplay();
+  if(btnReplay) btnReplay.onclick=()=>TransporteReal.votarReplay();
   const btnVotarPular=$("mp-btn-votar-pular");
   if(btnVotarPular) btnVotarPular.onclick=()=>TransporteReal.votarPular();
   const btnEncerrar=$("mp-btn-encerrar-rodada");

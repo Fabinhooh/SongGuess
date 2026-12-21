@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6.1, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 3.6.2, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -304,6 +304,12 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 **Som somente na tela da sala (3.3.3):** se existe uma tela da sala marcada (TV ou qualquer aparelho/usuário que entrou como tela) com o som liberado, a música sai **somente nela** — o anfitrião nunca toca por ser anfitrião, nem em paralelo, nem no replay, nem no reveal, nem como fallback silencioso. A presença da tela na sala manda no destino do áudio e corrige o estado do anfitrião na hora (inclusive após reconexão ou se a tela entrar numa sala criada sem TV, que é promovida para Com TV). O anfitrião só toca quando não há tela escolhida ou quando ele escolhe explicitamente “começar/continuar sem TV” no modal.
 
 
+## Novidades da 3.6.2
+
+- **Botão de ouvir de novo sempre nos celulares:** com ou sem TV, o botão fica no celular de cada jogador (anfitrião e jogadora) — nunca só na TV. No modo direto, qualquer jogador clica no próprio celular e o trecho repete na hora no destino do som (TV ou anfitrião sem TV); no modo votação, continua precisando de mais de 50%. A TV só mostra o contador e a votação.
+- **Contador de ouvir de novo para todos:** TV, jogadora e anfitrião veem quantas vezes ainda podem ouvir de novo na rodada, atualizando para todos quando alguém usa. Ilimitado mostra **∞ (ilimitado)**.
+- **Bug do “3” corrigido:** o ilimitado é o valor 99; quando ele vinha como texto (“99”) de configurações antigas, a validação caía no padrão 3. Agora o valor é normalizado com número em todo o caminho (perfil, lobby e sala).
+
 ## Novidades da 3.6.1
 
 - **Sessão expirada não bloqueia mais a sala:** o token da conta da casa é renovado automaticamente antes das chamadas (entrar/criar sala, sincronização/carimbo, histórico, convites); se o servidor responder que expirou, o jogo renova e repete a chamada uma vez. Token vencido nunca é anexado — era ele que fazia aparecer “Jwt expired” ao entrar na sala. Se a renovação falhar de verdade, a sala ainda entra sem a sessão vencida e as telas que exigem login pedem para entrar de novo em português claro, sem perder dados locais nem o código digitado.
@@ -322,7 +328,7 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 - **Loading até sair música de verdade:** a causa do trecho vazio de ~10s era o jogo liberar a rodada quando o YouTube reportava estado "playing", ainda bufferizando/buscando o ponto inicial. Agora "começou" só quando o tempo da mídia passou do ponto inicial e está avançando; cronômetro/trecho só contam depois. **Tempo máximo de espera configurável de 1 a 60s (padrão 20s)** no perfil, no single e no lobby (anfitrião, vale para todos); estourou sem tocar, tenta a fonte reserva sem contar erro. Sem detecção de anúncio/keepalive.
 - **Trecho de 5 a 30s** (presets: Fácil 20s, Normal 15s, Hardcore 5s) e **quantidade padrão de 10 músicas/rodadas** no single e multiplayer para quem nunca configurou.
 - **Pular música:** botão no single; no multiplayer, **votação dos jogadores por padrão** (mais de 50% pula; modo direto opcional no lobby). **A TV não tem botão de pular** — só mostra a votação. Música pulada **não é contabilizada**: sem erro, sem ponto, não conta como rodada respondida; entra outra no lugar (sem substituta, a rodada sai do total). Ativar/desativar (padrão ligado) e quantidade de pulos de 1 a 9999 — para pulos ilimitados é só colocar 9999 (padrão); sem botão de ilimitado. Com pular desativado, as opções dependentes ficam com opacidade de inativo e não funcionam.
-- **Ouvir de novo com opções próprias, separadas do pular:** ativar/desativar pelo limite de replays (padrão +3), modo **votação** (padrão: cada jogador vota no celular, >50% repete) ou **direto pela TV/anfitrião** (botão na tela que toca). O som sempre reproduz no destino (TV/tela ou anfitrião sem TV), nunca no celular de quem votou.
+- **Ouvir de novo com opções próprias, separadas do pular:** ativar/desativar pelo limite de replays (padrão +3), modo **votação** (padrão: cada jogador vota no celular, >50% repete) ou **direto** (qualquer jogador clica no próprio celular e repete na hora; o botão fica sempre nos celulares, com ou sem TV, e a TV só mostra contador/votação). O som sempre reproduz no destino (TV/tela ou anfitrião sem TV), nunca no celular de quem votou.
 - **Contagem regressiva automática por padrão** quando todos estão prontos (5–30s, padrão 10s; anfitrião pode voltar para confirmar na mão; desfazer pronto/entrar/sair/cancelar cancela), com **números verdes bem grandes** no meio da tela, pouca transparência, em todos os aparelhos e na TV.
 - **TV Bro:** ativar “reprodução automática de mídia” nas configurações do navegador é o passo recomendado (Fábio ativou na TV Box dele em 2026-12-20). Forçar/diagnosticar som na TV ficou fora da 3.5 a pedido dele; o desenho está guardado no dossiê para uma próxima, se precisar.
 - **Admin busca completa:** qualquer informação da música e do pacote (autor inclusive), vários termos, filtros combináveis de pacote, autor, gênero, ano/década, idioma, tag, estado ✅/⚠️/❌ e fonte disponível, junto de ordenar/paginação, sem travar com 5.500 músicas.
