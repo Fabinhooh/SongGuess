@@ -611,6 +611,8 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <label class="switch"><input type="checkbox" id="set-mostrar-estatisticas" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
       <label class="switch"><input type="checkbox" id="set-scoring"><span class="track"></span></label></div>
+    <div class="switch-row" id="row-mostrar-pontuacao-compartilhar"><div class="txt"><b>🔗 Mostrar pontuação ao compartilhar</b><span>Ligado (padrão): o texto compartilhado inclui os pontos, quando a pontuação está ativa na partida. Desligado: compartilha só acertos, erros e desistências.</span></div>
+      <label class="switch"><input type="checkbox" id="set-mostrar-pontuacao-compartilhar" checked><span class="track"></span></label></div>
     <div class="input-group"><label for="set-auto-advance">Avanço depois de responder: <b id="auto-advance-label" class="highlight">Automático em 5s</b></label>
       <input type="range" id="set-auto-advance" min="0" max="10" step="1" value="5">
       <p class="small muted" style="margin:0">Padrão: avança sozinho em 5 segundos. Manual = só avança no botão Próxima. De 1 a 10 = avança sozinho depois desse tempo (dá pra avançar antes).</p></div>
@@ -1273,7 +1275,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "3.6.7";
+const APP_VERSION = "3.6.8";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -2075,7 +2077,7 @@ const SETTINGS_PADRAO={ theme:"dark", sfx:true, vibration:true, volume:80, muted
   coverMode:"blur-reveal", blurLevel:"normal", genreHint:true, ocultarProblema:true, scoring:true, autoAdvance:5,
   preset:"normal", mode:"alternativas", answerFormat:"musica", rounds:10, duration:15, replays:9999, autoplay:true,
   filterType:"tudo", filterValues:[], fontePrincipal:"youtube", usarPreviaReserva:true, usarMp3Reserva:true, adminPorPagina:50,
-  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", mostrarEstatisticas:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
+  revelarCorreta:true, tempoResposta:0, esperaAudio:20, pularAtivo:true, pulosMax:9999, pularModo:"votacao", replayModo:"votacao", mostrarEstatisticas:true, mostrarPontuacaoCompartilhar:true, desistirAtivo:true, replaysAtivo:true, inicioAutomatico:true, contagemInicio:10,
   adminOrdenar:"nome", adminOrdem:"asc", adminEstado:"todas" };
 const PRESETS={
   facil:{ rotulo:"Fácil", desc:"Trecho de 20s, capa visível, resposta com música + artista, dica de gênero e ouvir de novo sem limite. 😌",
@@ -2152,6 +2154,8 @@ function normalizarSettings(bruto){
   s.replayModo=(bruto&&bruto.replayModo)==="direto"?"direto":"votacao";
   s.replays=limitarReplays(bruto&&"replays" in bruto?bruto.replays:9999);
   s.mostrarEstatisticas=!(bruto&&bruto.mostrarEstatisticas===false);
+  /* v3.6.8 (Fábio): mostrar pontuação ao compartilhar, ligado por padrão. */
+  s.mostrarPontuacaoCompartilhar=!(bruto&&bruto.mostrarPontuacaoCompartilhar===false);
   s.desistirAtivo=!(bruto&&bruto.desistirAtivo===false);
   /* v3.6.6 (Fábio): "encerrar a rodada" saiu — fazia o mesmo que
      todos desistirem. Campos antigos salvos são ignorados. */
@@ -3098,6 +3102,8 @@ function prepararSettings(){
   $("set-preview-reserve").checked=settings.usarPreviaReserva!==false;
   $("set-mp3-reserve").checked=settings.usarMp3Reserva!==false;
   $("set-scoring").checked=!!settings.scoring;
+  $("set-mostrar-pontuacao-compartilhar").checked=settings.mostrarPontuacaoCompartilhar!==false;
+  atualizarVisibilidadePontuacaoCompartilhar();
   $("set-auto-advance").value=settings.autoAdvance??5;
   atualizarRotuloAvanco();
   $("set-sfx").checked=!!settings.sfx;
@@ -3167,7 +3173,14 @@ $("set-fonte-principal").addEventListener("change",e=>{
 });
 ligarSetting("set-preview-reserve","usarPreviaReserva");
 ligarSetting("set-mp3-reserve","usarMp3Reserva");
-ligarSetting("set-scoring","scoring"); ligarSetting("set-sfx","sfx"); ligarSetting("set-vibration","vibration");
+ligarSetting("set-scoring","scoring"); ligarSetting("set-mostrar-pontuacao-compartilhar","mostrarPontuacaoCompartilhar");
+/* v3.6.8: a opção de pontuação no compartilhar só aparece se a
+   pontuação estiver ativa; sem pontuação, nem opção nem pontos. */
+function atualizarVisibilidadePontuacaoCompartilhar(){
+  const row=$("row-mostrar-pontuacao-compartilhar");
+  if(row) row.style.display=settings.scoring?"":"none";
+}
+$("set-scoring").addEventListener("change",atualizarVisibilidadePontuacaoCompartilhar); ligarSetting("set-sfx","sfx"); ligarSetting("set-vibration","vibration");
 ligarSetting("set-blur-level","blurLevel",el=>el.value);
 function atualizarControlesCapa(){
   const borrado=settings.coverMode==="blur-reveal"||settings.coverMode==="blur-always";
@@ -4488,7 +4501,7 @@ function textoShareSingle(){
   let texto="🎧 "+APP_NAME+" — "+(perfilAtual?nomeExibicao(perfilAtual):"Jogador")+"\n";
   const erros=Math.max(0,partida.historico.length-acertos-desistencias);
   texto+="✅ Acertos: "+acertos+"/"+partida.total+" · ❌ Erros: "+erros+" · 🏳️ Desistências: "+desistencias;
-  if(settings.scoring) texto+=" · 🏆 "+partida.pontos+" pontos";
+  if(settings.scoring&&settings.mostrarPontuacaoCompartilhar!==false) texto+=" · 🏆 "+partida.pontos+" pontos";
   texto+="\n"+grid+"\n";
   texto+="🎚️ "+(PRESETS[settings.preset]?.rotulo||"Normal")+" · "+partida.filtroLabel+
          " · resposta: "+ANSWER_FORMAT_LABEL[partida.formato||"musica"];
@@ -9292,7 +9305,7 @@ function textoShareMp(){
     const desistencias=j.desistencias||0;
     const erros=Math.max(0,concluidas-(j.acertos||0)-desistencias);
     texto+=["🥇","🥈","🥉"][i]||(i+1)+"º";
-    texto+=" "+j.nome+" — "+(mp.opcoes.scoring===false?"":j.pontos+" pts · ")+"✅ Acertos: "+(j.acertos||0)+" · ❌ Erros: "+erros+" · 🏳️ Desistências: "+desistencias+"\n";
+    texto+=" "+j.nome+" — "+((mp.opcoes.scoring===false||settings.mostrarPontuacaoCompartilhar===false)?"":j.pontos+" pts · ")+"✅ Acertos: "+(j.acertos||0)+" · ❌ Erros: "+erros+" · 🏳️ Desistências: "+desistencias+"\n";
   });
   texto+="\nJogue também: "+APP_URL;
   return texto;
