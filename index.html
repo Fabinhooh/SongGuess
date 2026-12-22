@@ -528,11 +528,12 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <p class="small muted" style="margin:6px 0 0">O loading “Preparando a música…” fica até o som começar de verdade. Se passar desse tempo sem tocar, o jogo tenta a fonte reserva, sem contar erro. Padrão: 20s.</p></div>
   <div class="switch-row"><div class="txt"><b>⏭️ Poder pular música</b><span>Ligado (padrão): botão para trocar a música sem contar como erro nem como rodada respondida.</span></div>
     <label class="switch"><input type="checkbox" id="check-pular-ativo" checked><span class="track"></span></label></div>
-  <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada</b><span>Ligado (padrão): você desiste só para você, sem responder (conta como não acertou) e a partida vai à próxima rodada. Diferente de pular, que troca a música sem contabilizar e continua na mesma rodada.</span></div>
-    <label class="switch"><input type="checkbox" id="check-desistir-ativo" checked><span class="track"></span></label></div>
   <div class="input-group pular-dependente" id="grupo-pulos-single"><label for="input-pulos-max">Quantos pulos na partida (1 a 9999)</label>
     <input type="number" id="input-pulos-max" value="9999" min="1" max="9999">
     <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
+  <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada</b><span>Ligado (padrão): você desiste só para você, sem responder (conta como não acertou) e a partida vai à próxima rodada. Diferente de pular, que troca a música sem contabilizar e continua na mesma rodada.</span></div>
+    <label class="switch"><input type="checkbox" id="check-desistir-ativo" checked><span class="track"></span></label></div>
+
   <div class="switch-row"><div class="txt"><b>⏩ Avanço automático depois de responder</b><span>Ligado (padrão): ao acertar, errar ou desistir, troca sozinho para a próxima música após os segundos abaixo. Desligado: você troca manualmente no botão Próxima.</span></div>
     <label class="switch"><input type="checkbox" id="check-avanco-ativo" checked><span class="track"></span></label></div>
   <div class="input-group" id="grupo-avanco-single"><label for="input-avanco-segundos">⏩ Avançar sozinho depois de (1 a 15 segundos)</label>
@@ -609,13 +610,14 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <div class="input-group pular-dependente" id="grupo-pulos-set"><label for="set-pulos-max">Quantos pulos por partida (1 a 9999)</label>
       <input type="number" id="set-pulos-max" value="9999" min="1" max="9999">
       <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
+    <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, desistir é individual e sem votação — o anfitrião liga/desliga no lobby.</span></div>
+      <label class="switch"><input type="checkbox" id="set-desistir-ativo" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🔁 Poder ouvir de novo</b><span>Ligado (padrão): no single e nas salas que você criar, dá para repetir o trecho até o limite abaixo.</span></div>
       <label class="switch"><input type="checkbox" id="set-replays-ativo" checked><span class="track"></span></label></div>
     <div class="input-group" id="grupo-replays-set"><label for="set-replays">🔁 Ouvir de novo por rodada (1 a 9999)</label>
       <input type="number" id="set-replays" value="9999" min="1" max="9999">
       <p class="small muted" style="margin:6px 0 0">Sua preferência para single e para salas que você criar. Sem limite = <b>9999</b>; para não poder repetir, desligue o interruptor acima. Padrão: <b>9999</b> (ilimitado). Separado do limite de pulos.</p></div>
-    <div class="switch-row"><div class="txt"><b>🏳️ Botão de desistir da rodada (single)</b><span>Ligado (padrão): no single, botão para encerrar a rodada sem responder. No multiplayer, desistir é individual e sem votação — o anfitrião liga/desliga no lobby.</span></div>
-      <label class="switch"><input type="checkbox" id="set-desistir-ativo" checked><span class="track"></span></label></div>
+
     <div class="switch-row"><div class="txt"><b>🏆 Botão de estatísticas da partida</b><span>Ligado (padrão): botão 🏆 na partida mostra acertos, erros e pontuação — no multiplayer, de todos os jogadores.</span></div>
       <label class="switch"><input type="checkbox" id="set-mostrar-estatisticas" checked><span class="track"></span></label></div>
     <div class="switch-row"><div class="txt"><b>🏆 Pontuação</b><span>Desligado, vale só o número de acertos</span></div>
@@ -1195,16 +1197,17 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
     <div class="input-group pular-dependente" id="grupo-pulos-mp"><label for="mp-opt-pulos-max">Quantos pulos na partida (1 a 9999)</label>
       <input type="number" id="mp-opt-pulos-max" value="9999" min="1" max="9999">
       <p class="small muted" style="margin:6px 0 0">Quer pulos ilimitados? É só colocar <b>9999</b> (padrão). Este número é só dos <b>pulos</b> — ouvir de novo tem o limite dele, separado.</p></div>
+    <div>
+      <div class="switch-row"><div class="txt"><b>🏳️ Poder desistir da rodada</b><span>Ligado (padrão): cada jogador pode desistir <b>só para si</b>, sem votação — só ele fica “não respondeu” nesta rodada; os outros continuam jogando.</span></div>
+        <label class="switch"><input type="checkbox" id="mp-opt-desistir-ativo" checked><span class="track"></span></label></div>
+      <p class="small muted" style="margin:6px 0 0"><b>Duas coisas separadas:</b> ⏭️ pular troca a música sem contar (continua na mesma rodada); 🏳️ desistir é só você, sem votação — se todos desistirem, a rodada acaba e vai à próxima.</p></div>
     <div class="grid-2">
       <div class="input-group pular-dependente" id="grupo-pular-modo-mp"><label for="mp-opt-pular-modo">⏭️ Como pular música</label>
         <select id="mp-opt-pular-modo">
           <option value="votacao">🗳️ Por votação (mais de 50% dos jogadores)</option>
           <option value="direto">👆 Direto: qualquer jogador clica e pula</option>
         </select></div>
-      <div>
-        <div class="switch-row"><div class="txt"><b>🏳️ Poder desistir da rodada</b><span>Ligado (padrão): cada jogador pode desistir <b>só para si</b>, sem votação — só ele fica “não respondeu” nesta rodada; os outros continuam jogando.</span></div>
-          <label class="switch"><input type="checkbox" id="mp-opt-desistir-ativo" checked><span class="track"></span></label></div>
-        <p class="small muted" style="margin:6px 0 0"><b>Duas coisas separadas:</b> ⏭️ pular troca a música sem contar (continua na mesma rodada); 🏳️ desistir é só você, sem votação — se todos desistirem, a rodada acaba e vai à próxima.</p></div>
+
       <div class="input-group"><label for="mp-opt-replay-modo">🔁 Como ouvir de novo</label>
         <select id="mp-opt-replay-modo">
           <option value="direto">👆 Direto (padrão): qualquer jogador clica e repete</option>
@@ -1292,7 +1295,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "4.0";
+const APP_VERSION = "4.0.1";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [

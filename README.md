@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 4.0, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 4.0.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -367,6 +367,10 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 - **TV Bro:** ativar “reprodução automática de mídia” nas configurações do navegador é o passo recomendado (Fábio ativou na TV Box dele em 2026-12-20). Forçar/diagnosticar som na TV ficou fora da 3.5 a pedido dele; o desenho está guardado no dossiê para uma próxima, se precisar.
 - **Admin busca completa:** qualquer informação da música e do pacote (autor inclusive), vários termos, filtros combináveis de pacote, autor, gênero, ano/década, idioma, tag, estado ✅/⚠️/❌ e fonte disponível, junto de ordenar/paginação, sem travar com 5.500 músicas.
 
+
+## Novidades da 4.0.1
+
+- **Ordem das opções corrigida**: **Pular + campo de pulos + Desistir** na montagem da partida, nas Configurações e no lobby — cada interruptor colado no seu número (ouvir de novo e avanço automático conferidos no mesmo padrão).
 
 ## Novidades da 4.0
 
