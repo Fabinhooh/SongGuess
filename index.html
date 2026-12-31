@@ -841,7 +841,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
       <button class="btn btn-outline btn-small btn-conta-casa">🏠 Entrar com a conta da casa (EMOHOUSE)</button>
     </div>
     <div class="storage-meter" id="storage-meter">Calculando armazenamento…</div>
-    <p class="small muted left" style="margin-top:0">Pacotes estilo DLC: cada pacote tem no máximo <b>500 músicas</b> e uma importação aceita até <b>1.000 músicas</b> no total (vários pacotes no mesmo arquivo). Desativar um pacote tira as músicas dele do sorteio sem apagar nada. 📦</p>
+    <p class="small muted left" style="margin-top:0">Pacotes estilo DLC: cada pacote tem no máximo <b>1.000 músicas</b> e uma importação aceita até <b>1.000 músicas</b> no total (um pacote de 1.000 entra inteiro sozinho; vários pacotes no mesmo arquivo somam até 1.000). Desativar um pacote tira as músicas dele do sorteio sem apagar nada. 📦</p>
     <div id="pack-library"></div>
   </div>
   <div class="tab-content" id="aba-playlist">
@@ -991,7 +991,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
   <div class="tab-content" id="aba-banco">
     <h3>Banco de músicas</h3>
     <p class="small muted left">🎧 <b>Fontes de áudio:</b> na prévia, cada vídeo do YouTube é testado (✅ toca incorporado · ⚠️ bloqueado — o dono não deixa tocar dentro de outros sites). Música bloqueada pode importar mesmo assim: com as reservas ligadas nas Configurações, o jogo toca pela <b>prévia da Apple/Deezer</b> (campo <code>preview_url</code>, ou busca automática) ou pelo <b>MP3 direto</b> (campo <code>mp3_url</code>). Exemplos completos no README.</p>
-    <p class="small muted left">Importar mostra uma <b>prévia em dois níveis</b> antes de aplicar: você escolhe os <b>pacotes</b> (máx. 500 músicas cada, até 1.000 por importação) e, dentro de cada um, quais músicas entram. Formato completo no README do repositório.</p>
+    <p class="small muted left">Importar mostra uma <b>prévia em dois níveis</b> antes de aplicar: você escolhe os <b>pacotes</b> (máx. 1.000 músicas cada, até 1.000 por importação — um pacote de 1.000 entra inteiro sozinho) e, dentro de cada um, quais músicas entram. Formato completo no README do repositório.</p>
     <div class="grid-2">
       <button class="btn btn-outline btn-small" id="btn-export-json" style="margin-top:0">📥 Exportar JSON</button>
       <div class="file-btn"><button type="button" class="btn btn-outline btn-small" style="margin-top:0">📤 Importar JSON</button>
@@ -1295,7 +1295,7 @@ details.pack-expand summary{cursor:pointer;font-weight:700;color:var(--primary);
 "use strict";
 /* SongGuess v3.2 — nome de exibição centralizado: troque aqui e muda no app inteiro. */
 const APP_NAME = "SongGuess";
-const APP_VERSION = "4.0.1";
+const APP_VERSION = "4.1";
 const APP_URL = "https://fabinhooh.github.io/SongGuess/";
 const SCHEMA_VERSION = 3;
 const BANCO_PADRAO = [
@@ -1919,10 +1919,25 @@ const BANCO_PADRAO = [
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+/* v4.1 (leitura rápida): normalização e chave de comparação são o
+   caminho quente de biblioteca grande (importação, Admin, sorteio,
+   autocomplete) e repetem os mesmos textos o tempo todo — cache com
+   teto, limpo inteiro ao estourar (sem vazar memória). */
+const _cacheNormalizar=new Map(), _cacheChaveComparacao=new Map();
+const _CACHE_TEXTO_MAX=30000;
 function normalizarTexto(s){
-  return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-    .replace(/['’`]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+  const bruto=String(s||"");
+  let v=_cacheNormalizar.get(bruto);
+  if(v===undefined){
+    /* mesmo resultado da cadeia antiga, em 2 passadas (v4.1) */
+    v=bruto.normalize("NFD").replace(/[\u0300-\u036f'’`]/g,"").toLowerCase()
+      .replace(/[^a-z0-9]+/g," ").trim();
+    if(_cacheNormalizar.size>=_CACHE_TEXTO_MAX) _cacheNormalizar.clear();
+    _cacheNormalizar.set(bruto,v);
+  }
+  return v;
 }
+const _collatorPt=new Intl.Collator("pt-BR",{sensitivity:"base"});
 function distanciaEdicao(a,b){
   const m=a.length,n=b.length; if(Math.abs(m-n)>3) return 99;
   const dp=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
@@ -1954,17 +1969,24 @@ function textoResposta(musica, formato){
    Ignora acento/caixa/pontuação, trechos entre parênteses/colchetes,
    "feat./ft./featuring ..." e sufixos de versão (remaster, live...).
    Para artista, vale o nome principal (antes de &, x, vs, vírgula). */
+const _SUFIXOS_VERSAO=new Set(["remaster","remastered","remasterizado","live","ao","vivo",
+  "acoustic","acustico","acustica","version","versao","edit","radio","single",
+  "original","deluxe","bonus","explicit","clean","instrumental","demo","mix","remix"]);
+const _FEAT=new Set(["feat","ft","featuring","part"]);
 function chaveComparacao(texto, ehArtista){
+  const cacheChave=(ehArtista?"a\u0001":"t\u0001")+String(texto||"");
+  let v=_cacheChaveComparacao.get(cacheChave);
+  if(v!==undefined) return v;
   let t=String(texto||"").replace(/\([^)]*\)/g," ").replace(/\[[^\]]*\]/g," ");
   if(ehArtista) t=t.split(/&|\+|,|\s[xX]\s|\bvs\.?\b/)[0];
   let tokens=normalizarTexto(t).split(" ").filter(Boolean);
-  const corte=tokens.findIndex(x=>["feat","ft","featuring","part"].includes(x));
+  const corte=tokens.findIndex(x=>_FEAT.has(x));
   if(corte>=0) tokens=tokens.slice(0,corte);
-  const sufixos=new Set(["remaster","remastered","remasterizado","live","ao","vivo",
-    "acoustic","acustico","acustica","version","versao","edit","radio","single",
-    "original","deluxe","bonus","explicit","clean","instrumental","demo","mix","remix"]);
-  while(tokens.length>1&&sufixos.has(tokens[tokens.length-1])) tokens.pop();
-  return tokens.join(" ");
+  while(tokens.length>1&&_SUFIXOS_VERSAO.has(tokens[tokens.length-1])) tokens.pop();
+  v=tokens.join(" ");
+  if(_cacheChaveComparacao.size>=_CACHE_TEXTO_MAX) _cacheChaveComparacao.clear();
+  _cacheChaveComparacao.set(cacheChave,v);
+  return v;
 }
 function separarTituloArtista(texto){
   const t=String(texto||"").trim();
@@ -2248,7 +2270,8 @@ function normalizarMusica(m, indice){
   let provedor=(m.provedor||m.provider||"youtube")==="mp3" ? "mp3" : "youtube";
   if(provedor==="youtube"){ const id=extrairYoutubeId(link); if(id) link=id; }
   let erradas=Array.isArray(m.opcoes_erradas)?m.opcoes_erradas.map(x=>String(x).trim()).filter(Boolean):[];
-  erradas=[...new Set(erradas)].filter(x=>normalizarTexto(x)!==normalizarTexto(titulo+" - "+artista)).slice(0,3);
+  const _alvoErradas=normalizarTexto(titulo+" - "+artista);
+  erradas=[...new Set(erradas)].filter(x=>normalizarTexto(x)!==_alvoErradas).slice(0,3);
   const tags=Array.isArray(m.tags)?m.tags.map(x=>String(x).trim()).filter(Boolean)
              : String(m.tags||"").split(",").map(x=>x.trim()).filter(Boolean);
   const ano=parseInt(m.ano||m.year)||null;
@@ -2550,7 +2573,7 @@ async function garantirPrevia(musica,provedor){
    o localStorage com aviso. Modelo pronto para a sincronização futura:
    pacote tem id estável, versão, autor e datas (ver SINCRONIZACAO.md). */
 const PACOTE_PADRAO_ID="pacote-padrao", PACOTE_MANUAL_ID="pacote-minhas-musicas";
-const LIMITE_PACOTE=500, LIMITE_IMPORTACAO=1000;
+const LIMITE_PACOTE=1000, LIMITE_IMPORTACAO=1000;
 let pacotes=[];
 let bibliotecaOrigem="localstorage"; // "indexeddb" | "localstorage"
 function pacotePadrao(){ return {id:PACOTE_PADRAO_ID,nome:"Pacote padrão",descricao:"As 30 músicas que já vêm com o SongGuess.",
@@ -2575,7 +2598,30 @@ function normalizarPacote(bruto, origemPadrao){
     pendenteSync:!!b.pendenteSync,
     importadoPor:b.importadoPor||b.importado_por||null };
 }
-function pacotePorId(id){ return pacotes.find(p=>p.id===id)||null; }
+/* v4.1: pacotePorId era find() linear chamado por música (biblioteca
+   de milhares). Índice Map reconstruído só quando o array de pacotes
+   muda de identidade/tamanho; os objetos são os mesmos, então editar
+   nome/ativo aparece na hora. */
+let _indicePacotes={ref:null,tamanho:-1,mapa:new Map()};
+function indicePacotes(){
+  if(_indicePacotes.ref!==pacotes||_indicePacotes.tamanho!==pacotes.length)
+    _indicePacotes={ref:pacotes,tamanho:pacotes.length,
+      mapa:new Map(pacotes.map(x=>[x.id,x]))};
+  return _indicePacotes.mapa;
+}
+function pacotePorId(id){ return indicePacotes().get(id)||null; }
+/* Agrupa as músicas por pacote numa passada só (antes: uma varredura
+   da biblioteca inteira por pacote, duas vezes na tela de pacotes). */
+function agruparMusicasPorPacote(){
+  const mapa=new Map();
+  for(const m of bancoDeMusicas)
+    for(const id of (m.pacotes||[])){
+      let lista=mapa.get(id);
+      if(!lista){ lista=[]; mapa.set(id,lista); }
+      lista.push(m);
+    }
+  return mapa;
+}
 function garantirPacote(pacote){
   let existente=pacotePorId(pacote.id);
   if(!existente){ pacotes.push(pacote); existente=pacote; }
@@ -2598,7 +2644,13 @@ function alternarVeto(id){
 function musicasAtivas(opcoesPartida){
   const ocultar=opcoesPartida?opcoesPartida.ocultarProblema!==false
                               :settings.ocultarProblema!==false;
-  return bancoDeMusicas.filter(m=>musicaAtiva(m)&&!musicaVetada(m)&&
+  const inativos=new Set();
+  for(const p of pacotes) if(p.ativo===false) inativos.add(p.id);
+  const vetos=(perfilAtual&&Array.isArray(perfilAtual.vetos)&&perfilAtual.vetos.length)
+    ? new Set(perfilAtual.vetos) : null;
+  return bancoDeMusicas.filter(m=>
+    (!(m.pacotes&&m.pacotes.length)||m.pacotes.some(id=>!inativos.has(id)))&&
+    !(vetos&&vetos.has(m.id))&&
     !(m.problema&&ocultar&&!temReservaAtiva(m,opcoesPartida)));
 }
 function nomesPacotesDaMusica(m){
@@ -2606,12 +2658,14 @@ function nomesPacotesDaMusica(m){
 }
 function resumoPacote(pacoteId, lista){
   const musicas=lista||musicasDoPacote(pacoteId);
-  const anos=musicas.map(m=>m.ano).filter(Boolean);
+  let anoMin=null, anoMax=null; const anos=[];
+  for(const m of musicas) if(m.ano){ anos.push(m.ano);
+    if(anoMin===null||m.ano<anoMin) anoMin=m.ano;
+    if(anoMax===null||m.ano>anoMax) anoMax=m.ano; }
   const contar=campo=>{ const c={}; musicas.forEach(m=>{ const v=m[campo]; if(v)c[v]=(c[v]||0)+1; });
     return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([v])=>v); };
   const decadas=[...new Set(anos.map(a=>rotuloDecada(a)))].sort();
-  return { total:musicas.length,
-    anoMin:anos.length?Math.min(...anos):null, anoMax:anos.length?Math.max(...anos):null,
+  return { total:musicas.length, anoMin, anoMax,
     decadas, generos:contar("genero"), idiomas:contar("idioma") };
 }
 function textoResumoPacote(r){
@@ -2682,9 +2736,14 @@ function salvarBanco(){
           /* espelho no localStorage só se couber folgado (rede de segurança);
              biblioteca grande fica só no IndexedDB para não estourar a cota */
           try{
-            const json=JSON.stringify(bancoDeMusicas);
-            if(json.length<1500000) localStorage.setItem(LS.musicas,json);
-            else localStorage.removeItem(LS.musicas);
+            /* v4.1: não serializa milhares de músicas só para conferir
+               se o espelho cabe — estima por amostra e só serializa
+               quando está perto do teto. */
+            if(estimarBytesMusicas()<1400000){
+              const json=JSON.stringify(bancoDeMusicas);
+              if(json.length<1500000) localStorage.setItem(LS.musicas,json);
+              else localStorage.removeItem(LS.musicas);
+            } else localStorage.removeItem(LS.musicas);
             localStorage.setItem("songguess_pacotes",JSON.stringify(pacotes));
           }catch(e){}
           resolve(true); return;
@@ -2699,13 +2758,24 @@ function salvarBanco(){
         toast("Armazenamento cheio: não consegui salvar a biblioteca. Exporte um backup e apague pacotes. ⚠️","error");
         resolve(false);
       }
-    },60);
+    },15); /* v4.1: debounce curto (era 60ms) — ainda junta rajadas */
   });
   return salvarBancoPendente;
 }
+/* v4.1: tamanho estimado por amostra (até ~200 músicas serializadas,
+   extrapolado) — antes serializava a biblioteca inteira a cada
+   abertura do Admin/pacotes. O medidor já mostra "≈". */
+function estimarBytesMusicas(){
+  const n=bancoDeMusicas.length;
+  if(!n) return 2;
+  const passo=Math.max(1,Math.ceil(n/200));
+  let soma=0, contadas=0;
+  for(let i=0;i<n;i+=passo){ soma+=JSON.stringify(bancoDeMusicas[i]).length+1; contadas++; }
+  return Math.round(soma/contadas*n)+2;
+}
 function tamanhoBibliotecaBytes(){
-  try{ return new Blob([JSON.stringify({pacotes,musicas:bancoDeMusicas})]).size; }
-  catch(e){ return JSON.stringify(bancoDeMusicas).length; }
+  try{ return estimarBytesMusicas()+JSON.stringify(pacotes).length+24; }
+  catch(e){ return estimarBytesMusicas(); }
 }
 function formatarBytes(n){
   if(n<1024) return n+" B";
@@ -2747,14 +2817,19 @@ async function carregarDados(){
       bancoDeMusicas=BANCO_PADRAO.map(m=>{ const n=normalizarMusica(m); n.pacotes=[PACOTE_PADRAO_ID]; return n; });
     }
   }
-  /* garante metadados de todos os pacotes citados pelas músicas */
+  /* garante metadados de todos os pacotes citados pelas músicas.
+     v4.1: acompanha se a carga mudou algo; vindo do IndexedDB sem
+     mudança, não reescreve a biblioteca inteira a cada abertura. */
+  let bibliotecaMudouNaCarga=bibliotecaOrigem!=="indexeddb";
+  const qtdPacotesAntes=pacotes.length;
   if(bancoDeMusicas.some(m=>(m.pacotes||[]).includes(PACOTE_PADRAO_ID))) garantirPacote(pacotePadrao());
   if(bancoDeMusicas.some(m=>(m.pacotes||[]).includes(PACOTE_MANUAL_ID))) garantirPacote(pacoteManual());
   bancoDeMusicas.forEach(m=>{
-    if(!m.pacotes||!m.pacotes.length) m.pacotes=[PACOTE_MANUAL_ID];
-    m.pacotes.forEach(id=>{ if(!pacotePorId(id))
-      pacotes.push(normalizarPacote({id,nome:id},"importado")); });
+    if(!m.pacotes||!m.pacotes.length){ m.pacotes=[PACOTE_MANUAL_ID]; bibliotecaMudouNaCarga=true; }
+    m.pacotes.forEach(id=>{ if(!pacotePorId(id)){
+      pacotes.push(normalizarPacote({id,nome:id},"importado")); bibliotecaMudouNaCarga=true; } });
   });
+  if(pacotes.length!==qtdPacotesAntes) bibliotecaMudouNaCarga=true;
   if(!pacotes.length) pacotes=[pacotePadrao()];
   perfis=lerLS(LS.perfis,{})||{};
   Object.values(perfis).forEach(p=>{
@@ -2769,12 +2844,29 @@ async function carregarDados(){
   if(!Array.isArray(gameConfig.achievements) || !gameConfig.achievements.length)
     gameConfig.achievements=[{id:"a1",nome:"Mestre da Precisão",tipo:"consecutive",target:10,img:"https://cdn-icons-png.flaticon.com/512/3113/3113054.png"}];
   salvarLS(LS.schema,SCHEMA_VERSION);
-  await salvarBanco(); salvarPerfis(); salvarConfig();
+  if(bibliotecaMudouNaCarga) await salvarBanco();
+  salvarPerfis(); salvarConfig();
   const nomeAtual=lerLS(LS.perfilAtual,null);
   if(nomeAtual && perfis[nomeAtual] && !perfis[nomeAtual].pinHash)
     selecionarPerfil(nomeAtual,false);
   else if(nomeAtual && perfis[nomeAtual]) atualizarHome();
   else aplicarTema(settings.theme);
+  agendarIndicesLeitura();
+}
+/* v4.1 (leitura rápida): com a tela já aberta, aquece em segundo
+   plano (idle, em lotes curtos) os índices que a primeira digitação/
+   importação usaria — a espera sai do caminho do toque. */
+function agendarIndicesLeitura(){
+  if(typeof requestIdleCallback!=="function"||bancoDeMusicas.length<200) return;
+  const formato=formatoValido(settings.answerFormat);
+  let i=0;
+  const passo=()=>{
+    const fim=Math.min(bancoDeMusicas.length,i+400);
+    for(;i<fim;i++){ indiceAutocomplete(bancoDeMusicas[i],formato);
+      chaveDuplicada(bancoDeMusicas[i]); }
+    if(i<bancoDeMusicas.length) requestIdleCallback(passo,{timeout:2000});
+  };
+  requestIdleCallback(passo,{timeout:2000});
 }
 function salvarPerfis(){ salvarLS(LS.perfis,perfis); }
 function salvarConfig(){ salvarLS(LS.config,gameConfig); }
@@ -2972,7 +3064,8 @@ $("btn-home-historico").addEventListener("click",()=>mudarTela("screen-historico
 function valoresFiltro(tipo){
   const vals=new Set();
   if(tipo==="pacote"){
-    pacotes.filter(p=>p.ativo!==false && musicasDoPacote(p.id).length)
+    const porPacote=agruparMusicasPorPacote();
+    pacotes.filter(p=>p.ativo!==false && (porPacote.get(p.id)||[]).length)
       .forEach(p=>vals.add(p.id));
     return [...vals];
   }
@@ -2983,17 +3076,19 @@ function valoresFiltro(tipo){
     if(tipo==="idioma"&&m.idioma) vals.add(m.idioma);
     if(tipo==="tag") m.tags.forEach(t=>vals.add(t));
   });
-  return [...vals].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  return [...vals].sort((a,b)=>_collatorPt.compare(a,b));
 }
 function musicaPassaFiltro(m,tipo,selecionados){
   if(!musicaAtiva(m)) return false;
-  if(tipo==="tudo"||!selecionados.length) return true;
-  if(tipo==="pacote") return (m.pacotes||[]).some(id=>selecionados.includes(id));
-  if(tipo==="genero") return selecionados.includes(m.genero);
-  if(tipo==="artista") return selecionados.includes(m.artista);
-  if(tipo==="decada") return m.ano && selecionados.includes(rotuloDecada(m.ano));
-  if(tipo==="idioma") return selecionados.includes(m.idioma);
-  if(tipo==="tag") return m.tags.some(t=>selecionados.includes(t));
+  const sel=selecionados instanceof Set?selecionados:null;
+  if(tipo==="tudo"||!(sel?sel.size:selecionados.length)) return true;
+  const tem=sel?(v=>sel.has(v)):(v=>selecionados.includes(v));
+  if(tipo==="pacote") return (m.pacotes||[]).some(id=>tem(id));
+  if(tipo==="genero") return tem(m.genero);
+  if(tipo==="artista") return tem(m.artista);
+  if(tipo==="decada") return m.ano && tem(rotuloDecada(m.ano));
+  if(tipo==="idioma") return tem(m.idioma);
+  if(tipo==="tag") return m.tags.some(t=>tem(t));
   return true;
 }
 function rotuloFiltro(tipo,selecionados){
@@ -3895,23 +3990,32 @@ let partida=null;
    gerado do banco (mesmo gênero/década/idioma primeiro, relaxando antes
    de aceitar ambiguidade). Se não houver 3 sem ambiguidade, devolve null
    e a música é pulada na montagem da partida, sem travar. */
+/* v4.1: conjuntos de chaves título/artista por banco (WeakMap), em vez
+   de varrer a biblioteca com chaveComparacao por errada sem separador. */
+const _chavesBancoCache=new WeakMap();
+function chavesDoBanco(banco){
+  let c=_chavesBancoCache.get(banco);
+  if(!c||c.tamanho!==banco.length){
+    c={tamanho:banco.length,titulos:new Set(),artistas:new Set()};
+    for(const m of banco){ c.titulos.add(chaveComparacao(m.titulo));
+      c.artistas.add(chaveComparacao(m.artista,true)); }
+    _chavesBancoCache.set(banco,c);
+  }
+  return c;
+}
 function erradaCadastradaParaFormato(texto, musica, formato, banco){
   const par=separarTituloArtista(texto);
   if(formato==="completo") return par?texto:null;
   if(formato==="musica"){
     if(par) return par.titulo;
     /* sem separador: só serve se for título conhecido (e não só artista) */
-    const k=chaveComparacao(texto);
-    const ehTitulo=banco.some(m=>chaveComparacao(m.titulo)===k);
-    const ehArtista=banco.some(m=>chaveComparacao(m.artista,true)===k);
-    return (ehTitulo||!ehArtista)?texto:null;
+    const k=chaveComparacao(texto), chaves=chavesDoBanco(banco);
+    return (chaves.titulos.has(k)||!chaves.artistas.has(k))?texto:null;
   }
   /* artista */
   if(par) return par.artista;
-  const k=chaveComparacao(texto,true);
-  const ehArtista=banco.some(m=>chaveComparacao(m.artista,true)===k);
-  const ehTitulo=banco.some(m=>chaveComparacao(m.titulo)===k);
-  return (ehArtista||!ehTitulo)?texto:null;
+  const k=chaveComparacao(texto,true), chaves=chavesDoBanco(banco);
+  return (chaves.artistas.has(k)||!chaves.titulos.has(k))?texto:null;
 }
 function opcoesErradasPara(musica, banco, formato){
   formato=formatoValido(formato||"completo");
@@ -3928,14 +4032,26 @@ function opcoesErradasPara(musica, banco, formato){
   (musica.opcoes_erradas||[]).forEach(x=>
     tentar(erradaCadastradaParaFormato(x,musica,formato,banco)));
   if(erradas.length<3){
-    const candidatas=banco.filter(m=>m.id!==musica.id)
-      .map(m=>({m, peso:(m.genero===musica.genero?2:0)+
-                        (decadaDe(m.ano)&&decadaDe(m.ano)===decadaDe(musica.ano)?1:0)+
-                        (m.idioma&&m.idioma===musica.idioma?1:0)}))
-      .sort((a,b)=>b.peso-a.peso||Math.random()-.5);
-    for(const {m} of candidatas){
-      tentar(textoResposta(m,formato));
-      if(erradas.length>=3) break;
+    /* v4.1: baldes por peso numa passada + sorteio parcial dentro do
+       balde (antes: map+sort da biblioteca inteira com comparador
+       aleatório a cada música). Mesma preferência: gênero > década/
+       idioma, desempate aleatório, ambiguidade continua fora. */
+    const decadaCerta=decadaDe(musica.ano);
+    const baldes=[[],[],[],[],[]];
+    for(const m of banco){
+      if(m.id===musica.id) continue;
+      const peso=(m.genero===musica.genero?2:0)+
+        (decadaCerta&&decadaDe(m.ano)===decadaCerta?1:0)+
+        (m.idioma&&m.idioma===musica.idioma?1:0);
+      baldes[peso].push(m);
+    }
+    for(let peso=4;peso>=0&&erradas.length<3;peso--){
+      const balde=baldes[peso];
+      for(let i=balde.length-1;i>=0&&erradas.length<3;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [balde[i],balde[j]]=[balde[j],balde[i]];
+        tentar(textoResposta(balde[i],formato));
+      }
     }
   }
   return erradas.length>=3?erradas.slice(0,3):null;
@@ -3946,11 +4062,14 @@ function montarOpcoes(musica, formato, banco){
   return shuffle([textoResposta(musica,formato),...erradas]);
 }
 function playlistValida(lista, total, modo, formato){
-  /* Monta a partida pulando música sem 3 erradas sem ambiguidade. */
+  /* Monta a partida pulando música sem 3 erradas sem ambiguidade.
+     v4.1: o banco ativo é montado uma vez para a playlist inteira
+     (antes: musicasAtivas() de novo para cada música testada). */
   const embaralhada=shuffle(lista), escolhidas=[];
+  const banco=modo==="alternativas"?musicasAtivas():null;
   for(const m of embaralhada){
     if(escolhidas.length>=total) break;
-    if(modo==="alternativas"&&!opcoesErradasPara(m,null,formato)) continue;
+    if(modo==="alternativas"&&!opcoesErradasPara(m,banco,formato)) continue;
     escolhidas.push(m);
   }
   return escolhidas;
@@ -3959,7 +4078,7 @@ $("btn-start").addEventListener("click",()=>{
   const tipo=$("select-category-type").value;
   const selecionados=[...document.querySelectorAll("#subcategory-chips .chip.selected")].map(c=>c.dataset.valor);
   if(tipo!=="tudo"&&!selecionados.length){ toast("Escolha pelo menos uma opção do filtro. 🙂","error"); return; }
-  const filtradas=musicasAtivas().filter(m=>musicaPassaFiltro(m,tipo,selecionados));
+  const filtradas=musicasAtivas().filter(m=>musicaPassaFiltro(m,tipo,new Set(selecionados)));
   if(!filtradas.length){ toast("Não há músicas nesse filtro.","error"); return; }
   settings.mode=$("select-mode").value;
   settings.answerFormat=formatoValido($("select-answer-format").value);
@@ -4297,11 +4416,13 @@ $("input-answer").addEventListener("input",()=>{
   if(q.length<2){ box.style.display="none"; return; }
   const formato=partida?partida.formato:formatoValido(settings.answerFormat);
   const sugestoes=[], chaves=new Set();
+  /* v4.1: texto/chave/normalizado por música em cache (WeakMap com
+     impressão título|artista|formato) — digitar não renormaliza a
+     biblioteca inteira a cada tecla. */
   for(const m of musicasAtivas()){
-    const txt=textoResposta(m,formato);
-    const chave=chaveRespostaTexto(txt,formato);
-    if(normalizarTexto(txt).includes(q)&&!chaves.has(chave)){
-      chaves.add(chave); sugestoes.push(txt);
+    const idx=indiceAutocomplete(m,formato);
+    if(idx.norm.includes(q)&&!chaves.has(idx.chave)){
+      chaves.add(idx.chave); sugestoes.push(idx.txt);
     }
     if(sugestoes.length>=6) break;
   }
@@ -4317,6 +4438,17 @@ $("input-answer").addEventListener("input",()=>{
 document.addEventListener("click",e=>{
   if(!e.target.closest(".autocomplete")) $("answer-suggestions").style.display="none";
 });
+const _autocompleteCache=new WeakMap();
+function indiceAutocomplete(m,formato){
+  const fp=formato+"\u0001"+m.titulo+"\u0001"+m.artista;
+  let idx=_autocompleteCache.get(m);
+  if(!idx||idx.fp!==fp){
+    const txt=textoResposta(m,formato);
+    idx={fp,txt,chave:chaveRespostaTexto(txt,formato),norm:normalizarTexto(txt)};
+    _autocompleteCache.set(m,idx);
+  }
+  return idx;
+}
 function calcularPontos(acertou){
   if(!acertou) return {pontos:0,detalhe:""};
   const tempoResposta=partida.primeiraOuvidaEm
@@ -4627,8 +4759,9 @@ function renderizarBibliotecaPacotes(){
     area.innerHTML='<p class="small muted">Nenhum pacote instalado. Importe um arquivo na aba Import/Export. 📦</p>';
     return;
   }
+  const porPacote=agruparMusicasPorPacote();
   pacotes.forEach(pacote=>{
-    const musicas=musicasDoPacote(pacote.id);
+    const musicas=porPacote.get(pacote.id)||[];
     const r=resumoPacote(pacote.id,musicas);
     const card=document.createElement("div");
     card.className="pack-card"+(pacote.ativo===false?" inactive":"");
@@ -4692,7 +4825,7 @@ function renderizarBibliotecaPacotes(){
   if(sel){
     const atual=sel.value;
     sel.innerHTML='<option value="">Todos os pacotes</option>'+pacotes.map(p=>
-      '<option value="'+esc(p.id)+'">'+esc(p.nome)+' ('+musicasDoPacote(p.id).length+')</option>').join("");
+      '<option value="'+esc(p.id)+'">'+esc(p.nome)+' ('+(porPacote.get(p.id)||[]).length+')</option>').join("");
     sel.value=pacotes.some(p=>p.id===atual)?atual:"";
   }
 }
@@ -4755,15 +4888,18 @@ function exportarPacoteJSON(id){
     JSON.stringify({pacotes:[pacoteParaExportar(pacote)]},null,2));
   toast("Pacote exportado. 📥","success");
 }
+function chaveOrdenacaoAdmin(m){
+  const campo=settings.adminOrdenar||"nome";
+  if(campo==="artista") return m.artista+"\u0001"+m.titulo;
+  if(campo==="genero") return m.genero+"\u0001"+m.titulo;
+  if(campo==="musica") return m.titulo+"\u0001"+m.artista;
+  return m.titulo+" "+m.artista;
+}
 function compararMusicasAdmin(a,b){
   const campo=settings.adminOrdenar||"nome";
-  const txt=(x,y)=>String(x||"").localeCompare(String(y||""),"pt-BR",{sensitivity:"base"});
   let r=0;
-  if(campo==="ano") r=(a.ano||0)-(b.ano||0)||txt(a.titulo,b.titulo);
-  else if(campo==="artista") r=txt(a.artista,b.artista)||txt(a.titulo,b.titulo);
-  else if(campo==="genero") r=txt(a.genero,b.genero)||txt(a.titulo,b.titulo);
-  else if(campo==="musica") r=txt(a.titulo,b.titulo)||txt(a.artista,b.artista);
-  else r=txt(a.titulo+" "+a.artista,b.titulo+" "+b.artista);
+  if(campo==="ano") r=(a.ano||0)-(b.ano||0)||_collatorPt.compare(a.titulo,b.titulo);
+  else r=_collatorPt.compare(chaveOrdenacaoAdmin(a),chaveOrdenacaoAdmin(b));
   return settings.adminOrdem==="desc"?-r:r;
 }
 /* Admin busca completa (v3.4): qualquer informação da música e do
@@ -4816,7 +4952,7 @@ function preencherFiltrosAdmin(){
   if(assinatura===_adminFiltrosAssinatura) return;
   _adminFiltrosAssinatura=assinatura;
   const unicos=vals=>[...new Set(vals.filter(Boolean))]
-    .sort((a,b)=>String(a).localeCompare(String(b),"pt-BR"));
+    .sort((a,b)=>_collatorPt.compare(String(a),String(b)));
   const preencher=(id,rotulo,vals)=>{
     const sel=$(id); if(!sel) return;
     const atual=sel.value;
@@ -4864,7 +5000,8 @@ function renderizarListaAdmin(){
   if(resumo) resumo.textContent=base.length+" de "+bancoDeMusicas.length+
     " música(s) com busca+filtros atuais.";
   const contagens={funciona:0,alerta:0,"nao-funciona":0};
-  base.forEach(m=>{ contagens[estadoMusica(m)]++; });
+  const estados=new Map();
+  base.forEach(m=>{ const e=estadoMusica(m); estados.set(m.id,e); contagens[e]++; });
   const elCont=$("admin-estado-contagens");
   if(elCont) elCont.textContent="Neste filtro: "+base.length+" música(s) — ✅ "+
     contagens.funciona+" funcionam · ⚠️ "+contagens.alerta+" com alerta · ❌ "+
@@ -4873,8 +5010,15 @@ function renderizarListaAdmin(){
   if(selOrd) selOrd.value=settings.adminOrdenar||"nome";
   if(selOrdem) selOrdem.value=settings.adminOrdem||"asc";
   if(selEstado) selEstado.value=filtroEstado;
-  const lista=base.filter(m=>filtroEstado==="todas"||estadoMusica(m)===filtroEstado)
-    .sort(compararMusicasAdmin);
+  /* v4.1: chave de ordenação pré-calculada por música (antes:
+     localeCompare com opções + concatenações a cada comparação). */
+  const sinalOrdem=settings.adminOrdem==="desc"?-1:1;
+  const lista=base.filter(m=>filtroEstado==="todas"||estados.get(m.id)===filtroEstado)
+    .map(m=>({m,chave:chaveOrdenacaoAdmin(m)}))
+    .sort((x,y)=>sinalOrdem*((settings.adminOrdenar==="ano"
+      ? ((x.m.ano||0)-(y.m.ano||0)||_collatorPt.compare(x.m.titulo,y.m.titulo))
+      : _collatorPt.compare(x.chave,y.chave))))
+    .map(x=>x.m);
   const porPagina=adminPorPagina();
   const selPorPagina=$("admin-por-pagina");
   if(selPorPagina) selPorPagina.value=String(porPagina);
@@ -4888,6 +5032,8 @@ function renderizarListaAdmin(){
   } else {
     div.innerHTML="";
     pagina.forEach(m=>{
+      const estado=estados.get(m.id)||estadoMusica(m);
+      const autores=[...new Set(autoresDaMusica(m))];
       const item=document.createElement("div"); item.className="song-item";
       const prov=m.provedor==="mp3"?'<span class="badge badge-mp3">MP3</span>':'<span class="badge badge-yt">YT</span>';
       item.innerHTML='<label class="check-label" style="padding:0"><input type="checkbox" class="check-delete" value="'+esc(m.id)+'"></label>'+
@@ -4895,13 +5041,13 @@ function renderizarListaAdmin(){
         '<br><small class="muted">'+esc(m.genero)+(m.ano?" · "+m.ano:"")+(m.idioma?" · "+esc(m.idioma):"")+
         (m.tags.length?" · "+esc(m.tags.join(", ")):"")+
         '<br>📦 '+esc(nomesPacotesDaMusica(m).join(", ")||"—")+
-        (autoresDaMusica(m).length?' · ✍️ '+esc([...new Set(autoresDaMusica(m))].join(", ")):"")+
+        (autores.length?' · ✍️ '+esc(autores.join(", ")):"")+
         (musicaAtiva(m)?"":" · 💤 fora do jogo (pacote desativado)")+
         (m.problema?' · <span class="status-err">⚠️ com problema: '+esc(m.problema.motivo)+'</span>':"")+
         (musicaVetada(m)?' · <span class="status-dup">🚫 vetada por você</span>':"")+
-        ' <span class="'+(estadoMusica(m)==="funciona"?"status-new":estadoMusica(m)==="alerta"?"status-dup":"status-err")+
-        '" title="'+ESTADO_MUSICA_ROTULO[estadoMusica(m)]+'">'+
-        ({funciona:"✅",alerta:"⚠️","nao-funciona":"❌"})[estadoMusica(m)]+"</span>"+
+        ' <span class="'+(estado==="funciona"?"status-new":estado==="alerta"?"status-dup":"status-err")+
+        '" title="'+ESTADO_MUSICA_ROTULO[estado]+'">'+
+        ({funciona:"✅",alerta:"⚠️","nao-funciona":"❌"})[estado]+"</span>"+
         seloTesteYt(m)+selosReserva(m)+"</small></div>";
       const btnVeto=document.createElement("button"); btnVeto.className="btn-action";
       btnVeto.textContent=musicaVetada(m)?"↩️":"🚫";
@@ -5276,7 +5422,8 @@ $("btn-export-config").addEventListener("click",()=>{
   toast("Regras exportadas. 📥","success");
 });
 /* ---------- Importação de pacotes DLC (v2.3) ----------
-   Limites: cada pacote até 500 músicas; uma importação até 1.000 no total.
+   Limites (v4.1): cada pacote até 1.000 músicas; uma importação até 1.000 no total
+   (um pacote de 1.000 entra inteiro sozinho; vários pacotes somam até 1.000).
    Duplicada (mesmo vídeo/link + título/artista) não cria cópia: a música
    existente ganha o vínculo com o novo pacote, e a prévia avisa onde ela
    já está. */
@@ -5317,6 +5464,16 @@ function analisarCSV(texto){ // compat: lista achatada
   return pacotesDoCSV(texto,"").flatMap(p=>p.musicas);
 }
 const proximoFrame=()=>new Promise(r=>setTimeout(r,0));
+/* v4.1: cede a vez para a tela só quando o lote já tomou ~12ms
+   (antes: pausa fixa a cada 100 músicas, mesmo terminando em 1ms). */
+function criarPausaPorTempo(){
+  let ultimo=performance.now();
+  return async()=>{
+    const agora=performance.now();
+    if(agora-ultimo>=12){ ultimo=agora; await proximoFrame(); ultimo=performance.now(); return true; }
+    return false;
+  };
+}
 async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
   const total=pacotesBrutos.reduce((s,p)=>s+(p.musicas?p.musicas.length:0),0);
   if(!total){ toast("Nenhuma música encontrada nesse arquivo.","error"); return; }
@@ -5324,7 +5481,7 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
     await abrirModal("Arquivo grande demais 📦",
       "<p>Esse arquivo tem <b>"+total.toLocaleString("pt-BR")+" músicas</b>, e o limite é "+
       "<b>"+LIMITE_IMPORTACAO.toLocaleString("pt-BR")+" por importação</b> (cada pacote, no máximo "+
-      LIMITE_PACOTE+").</p><p>Divida o arquivo em partes menores e importe uma de cada vez — "+
+      LIMITE_PACOTE.toLocaleString("pt-BR")+").</p><p>Divida o arquivo em partes menores e importe uma de cada vez — "+
       "os pacotes vão se somando na biblioteca. 🙂</p>",
       [{rotulo:"Entendi",valor:true}]);
     return;
@@ -5339,6 +5496,7 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
   bancoDeMusicas.forEach(m=>existentes.set(chaveDuplicada(m),m));
   const vistasNoArquivo=new Map(); // chave -> {pacoteNome, musica}
   let processadas=0;
+  const pausarSePreciso=criarPausaPorTempo();
   for(const bruto of pacotesBrutos){
     if(importacaoAtual.cancelada) break;
     const meta=normalizarPacote(bruto.meta,"importado");
@@ -5369,10 +5527,9 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
         }
       }
       processadas++;
-      if(processadas%100===0){
+      if(processadas%50===0&&await pausarSePreciso()){
         $("import-progress-fill").style.width=Math.round(processadas/total*100)+"%";
         $("import-progress-text").textContent="Analisando… "+processadas+" de "+total;
-        await proximoFrame();
       }
     }
     importacaoAtual.pacotes.push({ meta, itens,
@@ -5386,6 +5543,7 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
   }
   /* diff de atualização: pacote com mesmo id já instalado */
   const camposDiff=["titulo","artista","audio_url","inicio_segundos","genero","ano","idioma","capa_url","preview_url","mp3_url"];
+  const porIdDiff=new Map(bancoDeMusicas.map(m=>[m.id,m]));
   importacaoAtual.pacotes.forEach(pac=>{
     const instalado=pacotePorId(pac.meta.id);
     pac.jaExiste=!!instalado; pac.atualizar=true;
@@ -5395,7 +5553,7 @@ async function iniciarImportacao(pacotesBrutos, formato, nomeArquivo){
     const alteradas=[];
     pac.itens.forEach(it=>{
       if(it.status!=="duplicada"||!it.existenteId) return;
-      const atual=bancoDeMusicas.find(m=>m.id===it.existenteId);
+      const atual=porIdDiff.get(it.existenteId);
       if(!atual||!atual.pacotes.includes(instalado.id)) return;
       if(camposDiff.some(c=>String(atual[c]??"")!==String(it.musica[c]??""))){
         it.alterada=true; alteradas.push(it);
@@ -5415,7 +5573,7 @@ async function testarVideosDaPrevia(importacao){
   const itens=importacao.pacotes.flatMap(p=>p.itens)
     .filter(i=>i.musica&&(i.musica.provedor||"youtube")==="youtube"&&i.musica.audio_url&&!i.musica.yt_status);
   if(!itens.length) return;
-  let indice=0, feitas=0;
+  let indice=0, feitas=0, ultimoRender=0;
   async function trabalhador(){
     while(importacaoAtual===importacao&&!importacao.cancelada&&indice<itens.length){
       const item=itens[indice++];
@@ -5424,7 +5582,10 @@ async function testarVideosDaPrevia(importacao){
       item.musica.yt_status=resultado.status;
       item.musica.yt_testado_em=new Date().toISOString();
       feitas++;
-      if(feitas%10===0||feitas===itens.length) renderizarPreviaImportacao();
+      const agora=Date.now();
+      if(feitas===itens.length||agora-ultimoRender>=300){
+        ultimoRender=agora; renderizarPreviaImportacao();
+      }
     }
   }
   await Promise.all([trabalhador(),trabalhador(),trabalhador(),trabalhador()]);
@@ -5446,7 +5607,7 @@ function renderizarPreviaImportacao(){
   $("import-summary").innerHTML="Arquivo <b>"+esc(importacaoAtual.nomeArquivo)+"</b> ("+
     importacaoAtual.formato+"): <b>"+importacaoAtual.pacotes.length+" pacote(s)</b>, "+
     totalItens+" música(s). Escolha os pacotes e, dentro de cada um, as músicas. "+
-    "Limites: "+LIMITE_PACOTE+" por pacote, "+LIMITE_IMPORTACAO.toLocaleString("pt-BR")+" por importação.";
+    "Limites: "+LIMITE_PACOTE.toLocaleString("pt-BR")+" por pacote, "+LIMITE_IMPORTACAO.toLocaleString("pt-BR")+" por importação.";
   $("btn-import-apply").textContent="📥 Importar selecionados ("+totalSel+" música(s))";
   $("btn-import-apply").disabled=totalSel===0;
   const area=$("import-packs"); area.innerHTML="";
@@ -5488,7 +5649,7 @@ function renderizarPreviaImportacao(){
           (bloq?'<br><small>Vídeo bloqueado pode importar mesmo assim: com as reservas ligadas, toca pela prévia da loja ou pelo MP3 direto.</small>':"");
       })()+
       (pacote.acimaDoLimite?'<br><span class="status-err">⛔ Pacote com '+pacote.itens.length+
-        ' músicas: passa do limite de '+LIMITE_PACOTE+' por pacote. Divida este pacote para importar.</span>':"")+
+        ' músicas: passa do limite de '+LIMITE_PACOTE.toLocaleString('pt-BR')+' por pacote. Divida este pacote para importar.</span>':"")+
       '</div></div></div>';
     const actions=document.createElement("div"); actions.className="pack-actions";
     const label=document.createElement("label"); label.className="check-label";
@@ -5544,8 +5705,13 @@ function renderizarMusicasPrevia(pacote,pi){
   botoes.append(btnTodas,btnNenhuma);
   wrap.appendChild(botoes);
   const q=normalizarTexto(pacote.busca||"");
-  const filtrados=pacote.itens.filter(i=>!q||(i.musica&&
-    normalizarTexto(i.musica.titulo+" "+i.musica.artista+" "+i.musica.genero).includes(q)));
+  const filtrados=pacote.itens.filter(i=>{
+    if(!q) return true;
+    if(!i.musica) return false;
+    if(i._buscaNorm===undefined)
+      i._buscaNorm=normalizarTexto(i.musica.titulo+" "+i.musica.artista+" "+i.musica.genero);
+    return i._buscaNorm.includes(q);
+  });
   const visiveis=filtrados.slice(0,pacote.mostrar);
   const lista=document.createElement("div");
   visiveis.forEach(item=>{
@@ -5593,6 +5759,8 @@ async function aplicarImportacao(){
   $("import-progress-wrap").style.display="block";
   importacaoAtual.cancelada=false;
   let feitas=0, novas=0, vinculadas=0, alteradasAplicadas=0, removidasAplicadas=0;
+  const pausarSePreciso=criarPausaPorTempo();
+  const idsParaRemover=new Set();
   const destinosImportados=[];
   const porId=new Map(bancoDeMusicas.map(m=>[m.id,m]));
   for(const pacote of escolhidos){
@@ -5640,10 +5808,9 @@ async function aplicarImportacao(){
         bancoDeMusicas.push(m); porId.set(m.id,m); novas++;
       }
       feitas++;
-      if(feitas%100===0){
+      if(feitas%50===0&&await pausarSePreciso()){
         $("import-progress-fill").style.width=Math.round(feitas/totalSel*100)+"%";
         $("import-progress-text").textContent="Importando… "+feitas+" de "+totalSel;
-        await proximoFrame();
       }
     }
     if(pacote.jaExiste&&pacote.atualizar&&pacote.diff&&!importacaoAtual.cancelada){
@@ -5652,12 +5819,14 @@ async function aplicarImportacao(){
         salva.pacotes=salva.pacotes.filter(id=>id!==destino.id);
         removidasAplicadas++;
         if(!salva.pacotes.length){
-          bancoDeMusicas=bancoDeMusicas.filter(x=>x.id!==salva.id);
+          idsParaRemover.add(salva.id); // remoção em lote abaixo (v4.1)
           porId.delete(salva.id);
         }
       });
     }
   }
+  if(idsParaRemover.size)
+    bancoDeMusicas=bancoDeMusicas.filter(x=>!idsParaRemover.has(x.id));
   /* logado na conta da casa: o pacote importado sobe para a biblioteca
      compartilhada (pendenteSync garante nova tentativa se falhar) */
   if(supaLogado()&&!importacaoAtual.cancelada){
@@ -8160,7 +8329,7 @@ function musicasFiltradasMp(){
         usarMp3Reserva:$("mp-opt-mp3-reserve").checked }
     : mp.opcoes;
   return { tipo, selecionados,
-           lista:musicasAtivas(opcoesFiltro).filter(m=>musicaPassaFiltro(m,tipo,selecionados)) };
+           lista:musicasAtivas(opcoesFiltro).filter(m=>musicaPassaFiltro(m,tipo,new Set(selecionados))) };
 }
 function atualizarContagemFiltroMp(){
   const {lista}=musicasFiltradasMp();

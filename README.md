@@ -1,6 +1,6 @@
 # SongGuess
 
-Jogo web de adivinhar músicas ouvindo um trecho. Versão 4.0.1, publicado via GitHub Pages:
+Jogo web de adivinhar músicas ouvindo um trecho. Versão 4.1, publicado via GitHub Pages:
 
 **https://fabinhooh.github.io/SongGuess/**
 
@@ -129,7 +129,7 @@ A biblioteca é organizada em **pacotes de músicas**, como DLCs: as 30 músicas
 
 **Admin da casa (3.2):** com o SQL do polimento rodado, quem é admin da casa (Fábio e Bruna, semeados dos membros atuais) também pode excluir pacote compartilhado, digitando o nome do pacote — antes era só quem importou. Sem o SQL, vale a regra antiga e o jogo avisa.
 
-**Limites:** cada pacote tem no máximo **500 músicas** e uma importação aceita até **1.000 músicas no total** (vários pacotes no mesmo arquivo). Arquivo maior que isso é recusado com aviso para dividir em partes — os pacotes se somam na biblioteca a cada importação.
+**Limites:** cada pacote tem no máximo **1.000 músicas** e uma importação aceita até **1.000 músicas no total** — ou seja, um pacote de 1.000 entra inteiro sozinho; vários pacotes no mesmo arquivo somam até 1.000 (ex.: 600+400 entra, 600+500 é recusado). Arquivo maior que isso é recusado com aviso para dividir em partes — os pacotes se somam na biblioteca a cada importação. Pacotes antigos (500 ou menos, JSON/CSV) importam igual.
 
 Formato JSON de pacotes (um arquivo pode trazer vários):
 
@@ -367,6 +367,11 @@ Marco do multiplayer completo. O anfitrião cria a sala **Com TV** no celular e 
 - **TV Bro:** ativar “reprodução automática de mídia” nas configurações do navegador é o passo recomendado (Fábio ativou na TV Box dele em 2026-12-20). Forçar/diagnosticar som na TV ficou fora da 3.5 a pedido dele; o desenho está guardado no dossiê para uma próxima, se precisar.
 - **Admin busca completa:** qualquer informação da música e do pacote (autor inclusive), vários termos, filtros combináveis de pacote, autor, gênero, ano/década, idioma, tag, estado ✅/⚠️/❌ e fonte disponível, junto de ordenar/paginação, sem travar com 5.500 músicas.
 
+
+## Novidades da 4.1
+
+- **Pacote de até 1.000 músicas** (antes 500): um pack de 1.000 importa inteiro sozinho, com prévia e diff de atualização iguais; o teto por importação continua 1.000 no total (vários pacotes no mesmo arquivo somam até 1.000). Pack de 1.001 é recusado com aviso para dividir.
+- **Leitura rápida com biblioteca grande** (medição headless, biblioteca sintética de 6.500 músicas + pack de 1.000, mediana antes → depois): autocomplete sem resultado 129 → 6 ms a cada 5 teclas; lista do Admin com busca/ordenação 88 → 8 ms; tela de pacotes 71 → 3 ms; prévia de importação do pack de 1.000 105 → 12–17 ms; aplicar a importação 510 → 80–110 ms; montar alternativas sem erradas cadastradas 38 → 3 ms (10 rodadas). Como: cache de normalização/chave de comparação, índices Map/Set (pacotes, vetos, filtro, agrupamento por pacote numa passada), ordenação do Admin com chave pré-calculada e collator reutilizado, tamanho da biblioteca estimado por amostra (o medidor já dizia "≈"), pausas de importação por tempo em vez de a cada 100 músicas, não reescrever o IndexedDB inteiro a cada abertura e aquecimento dos índices em segundo plano (idle) depois de abrir. A primeira leitura fria da biblioteca também caiu (normalizar 6.500: 92 → 50 ms); o restante é o custo real de montar os objetos.
 
 ## Novidades da 4.0.1
 

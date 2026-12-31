@@ -65,7 +65,7 @@ Sem SDK, só REST com a chave publishable — o mesmo padrão do resto do jogo:
 ## Biblioteca de pacotes e sincronização
 
 Desde a v2.3 a biblioteca local é organizada em **pacotes estilo DLC**
-(máx. 500 músicas por pacote, importação de até 1.000 por vez, prévia
+(máx. 1.000 músicas por pacote, importação de até 1.000 por vez — um pacote de 1.000 entra inteiro sozinho —, prévia
 escolhendo pacotes e músicas, ativar/desativar sem apagar), guardada em
 IndexedDB. O desenho da **biblioteca compartilhada** no Supabase — se um
 importa, aparece para o outro, com login do EMOHOUSE e TV entrando pelo
